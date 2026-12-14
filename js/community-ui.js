@@ -296,8 +296,7 @@
       document.querySelectorAll('[data-auth-slot]').forEach(function (slot) {
         if (session && session.signedIn) {
           slot.innerHTML = '<button class="btn btn--line btn--sm cm-account" type="button" data-cm-open-trips>' +
-            '<span class="cm-account__name">' + esc(session.profile.nickname) + '</span>' +
-            '<span class="cm-account__sub">내 여행기</span></button>';
+            '<span class="cm-account__name">' + esc(session.profile.nickname) + '</span></button>';
         } else {
           slot.innerHTML = '<button class="btn btn--line btn--sm" type="button" data-cm-open-auth>로그인</button>';
         }

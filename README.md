@@ -294,7 +294,7 @@ python3 tools/build.py
 
 ---
 
-<a id="supabase-설정"></a>
+<a id="supabase-설정" name="supabase-설정"></a>
 ## 5. Supabase 설정 — 커뮤니티 DB·회원
 
 커뮤니티는 **Supabase(Postgres + Auth)** 를 씁니다. `js/config.js` 에 URL·anon key 를 넣지 않으면

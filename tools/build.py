@@ -190,7 +190,7 @@ def guide_card(guide: dict, prefix: str, in_guides_dir: bool = False) -> str:
           </div>
         </div>
         <div class="guide-card__body">
-          <h3 class="guide-card__title">{esc(guide['shortTitle'])} — {esc(guide['area'])}</h3>
+          <h3 class="guide-card__title">{esc(guide['title'])}</h3>
           <p class="guide-card__sum">{esc(first_sentence(guide['summary'], 96))}</p>
           <div class="guide-card__foot">
             <span>{esc(' · '.join(guide['themes'][:2]))}</span>

@@ -1,0 +1,197 @@
+<section class="hero">
+  <div class="container hero__grid">
+    <div>
+      <p class="eyebrow">여행 일정 × 실시간 교통</p>
+      <h1>여행의 동선을<br><span class="accent">지도 위에</span> 그려 드립니다</h1>
+      <p class="hero__lead">
+        국내·해외 여행지의 하루하루를 시간 순서로 정리하고, 각 이동 구간을 지도와 대중교통 경로로 바로 연결합니다.
+        렌터카 없이 버스와 전철만으로 다니는 코스를 중심으로 만들었습니다.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#guides">여행 가이드 보기</a>
+        <a class="btn btn--ghost" href="#quick">지금 갈 곳 추천받기</a>
+      </div>
+      <dl class="hero__meta">
+        <div>
+          <dt>등록 가이드</dt>
+          <dd>{{TOTAL_COUNT}}편</dd>
+        </div>
+        <div>
+          <dt>연동 지도</dt>
+          <dd>네이버 · 카카오 · 구글</dd>
+        </div>
+        <div>
+          <dt>실시간 교통</dt>
+          <dd>어댑터 연결됨</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="hero__art">
+      <img src="assets/hero-route.svg" width="620" height="560" alt="지도 위에 여행 경로가 그려지고, 이동 구간의 소요 시간이 표시된 화면 일러스트" fetchpriority="high">
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" id="quick">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">빠른 추천</p>
+      <h2>지금, 어디로 어떻게 갈까요?</h2>
+      <p>지역과 이동 스타일, 시간대를 고르면 그 조건에 맞는 코스와 구간별 소요 시간을 바로 보여 드립니다. 각 구간은 지도 앱 길찾기로 연결됩니다.</p>
+    </div>
+
+    <div class="widget" data-quick-widget>
+      <div class="widget__head">
+        <span class="widget__pulse" aria-hidden="true">🧭</span>
+        <div>
+          <h3>실시간 교통 · 코스 빠른 추천</h3>
+          <p>선택한 조건에 가장 가까운 코스를 골라 구간별 예상 시간과 지도 경로를 함께 보여 줍니다.</p>
+        </div>
+      </div>
+      <div class="widget__body">
+        <form class="widget__fields" data-quick-form>
+          <label class="field">
+            <span>지역</span>
+            <select data-quick-region name="region">
+              <option value="all">전체 지역</option>
+              <option value="jeju">제주</option>
+              <option value="busan">부산</option>
+              <option value="tokyo">도쿄</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>이동 스타일</span>
+            <select data-quick-style name="style">
+              <option value="all">상관없음</option>
+              <option value="walk">뚜벅이 · 대중교통</option>
+              <option value="family">아이와 함께</option>
+              <option value="budget">가성비</option>
+              <option value="food">미식</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>시간대</span>
+            <select data-quick-time name="time">
+              <option value="now">지금 이 시간</option>
+              <option value="morning">오전 (06~12시)</option>
+              <option value="afternoon">오후 (12~17시)</option>
+              <option value="evening">저녁 (17~21시)</option>
+              <option value="night">야간 (21시~)</option>
+            </select>
+          </label>
+          <button class="btn btn--primary widget__go" type="submit">코스 추천받기</button>
+        </form>
+        <div class="widget__result" data-quick-result aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="ad-slot ad-slot--leaderboard" role="complementary" aria-label="광고">
+    <div class="ad-slot__inner">광고 영역 · Google AdSense 리더보드<br><code>data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"</code></div>
+  </div>
+</div>
+
+<section class="section" id="guides">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">여행 가이드</p>
+      <h2>여행 과정을 시간표로 정리했습니다</h2>
+      <p>출발부터 숙소까지, 하루의 순서대로 이동 수단과 소요 시간을 적었습니다. 지역·테마·검색어로 골라 보세요.</p>
+    </div>
+
+    <div data-hub>
+      <div class="filterbar">
+        <div class="segmented" role="group" aria-label="지역 필터">
+          <button type="button" data-region-filter="all" aria-pressed="true">전체</button>
+          <button type="button" data-region-filter="domestic" aria-pressed="false">국내</button>
+          <button type="button" data-region-filter="overseas" aria-pressed="false">해외</button>
+        </div>
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <label class="visually-hidden" for="hub-search">가이드 검색</label>
+          <input id="hub-search" type="search" placeholder="지역·테마로 검색 (예: 제주, 야경, 가성비)" data-hub-search autocomplete="off">
+        </div>
+      </div>
+
+      <div class="theme-chips" role="group" aria-label="테마 필터">
+        <button type="button" data-theme-filter="all" aria-pressed="true">전체 테마</button>
+        {{THEME_CHIPS}}
+      </div>
+
+      <p class="result-count" aria-live="polite"><strong data-hub-count>{{TOTAL_COUNT}}</strong>개의 가이드</p>
+
+      <div class="card-grid">
+        {{GUIDE_CARDS}}
+      </div>
+      <div class="empty-state" data-hub-empty hidden>
+        <strong>조건에 맞는 가이드가 없습니다</strong>
+        검색어를 줄이거나 다른 테마를 골라 보세요.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="transit">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">실시간 교통 연동</p>
+      <h2>이동 구간마다 지도와 교통 정보를 붙였습니다</h2>
+      <p>가이드의 모든 이동 구간에는 네이버 지도·카카오맵·구글 지도 대중교통 경로가 연결되어 있습니다. 실시간 도착 정보는 모듈형 어댑터로 붙이며, 연결되지 않은 구간은 예상 소요 시간으로 표시됩니다.</p>
+    </div>
+
+    <div class="card-grid">
+      <article class="guide-card" style="padding:1.2rem;gap:.5rem">
+        <h3 style="margin:0">🗺️ 지도 딥링크</h3>
+        <p class="guide-card__sum">좌표와 장소 이름으로 경로를 만들어 네이버 지도, 카카오맵, 구글 지도 앱을 바로 엽니다. API 키가 필요 없습니다.</p>
+        <p class="text-small muted" style="margin:0">출발·도착 좌표 + 대중교통 모드</p>
+      </article>
+      <article class="guide-card" style="padding:1.2rem;gap:.5rem">
+        <h3 style="margin:0">🚌 실시간 도착 정보</h3>
+        <p class="guide-card__sum">TAGO 버스도착정보, Google Routes API 같은 프로바이더를 설정하면 구간별 실시간 소요 시간이 표시됩니다.</p>
+        <p class="text-small muted" style="margin:0">현재 상태: 정적 예상치 표시 (키 미설정 시 자동 폴백)</p>
+      </article>
+      <article class="guide-card" style="padding:1.2rem;gap:.5rem">
+        <h3 style="margin:0">🛡️ 끊겨도 안 깨짐</h3>
+        <p class="guide-card__sum">프로바이더가 느리거나 실패하면 예상 소요 시간으로 돌아가고, 화면에는 출처와 조회 시각을 함께 표시합니다.</p>
+        <p class="text-small muted" style="margin:0">4.5초 타임아웃 · 30초 캐시</p>
+      </article>
+    </div>
+    <p class="text-small muted" style="margin-top:1rem">
+      가이드 상세 페이지의 이동 구간 카드에서 <strong>구간 새로고침</strong>을 누르면 그 구간만 다시 조회합니다.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">이용 방법</p>
+      <h2>세 단계로 끝나는 여행 준비</h2>
+    </div>
+    <div class="card-grid">
+      <article class="guide-card" style="padding:1.2rem;gap:.4rem">
+        <p class="eyebrow" style="margin:0">STEP 1</p>
+        <h3 style="margin:0">가이드에서 동선 확인</h3>
+        <p class="guide-card__sum">하루 단위 타임라인으로 이동 순서와 소요 시간을 봅니다. 각 구간의 버스·전철 노선이 함께 적혀 있습니다.</p>
+      </article>
+      <article class="guide-card" style="padding:1.2rem;gap:.4rem">
+        <p class="eyebrow" style="margin:0">STEP 2</p>
+        <h3 style="margin:0">지도로 경로 열기</h3>
+        <p class="guide-card__sum">구간 카드의 지도 버튼을 누르면 그 자리에서 대중교통 경로가 열립니다. 출발 시각을 바꿔 볼 수 있습니다.</p>
+      </article>
+      <article class="guide-card" style="padding:1.2rem;gap:.4rem">
+        <p class="eyebrow" style="margin:0">STEP 3</p>
+        <h3 style="margin:0">현지에서 다시 조회</h3>
+        <p class="guide-card__sum">이동 직전에 구간 새로고침을 눌러 최신 정보를 확인하고, 추천 패널에서 시간대에 맞는 대안 스팟을 고릅니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="ad-slot ad-slot--footer" role="complementary" aria-label="광고">
+    <div class="ad-slot__inner">광고 영역 · Google AdSense<br><code>data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"</code></div>
+  </div>
+</div>

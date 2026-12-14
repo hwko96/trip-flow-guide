@@ -1,0 +1,202 @@
+{
+  "updated": "2026-12-14",
+  "note": "메인 페이지 '빠른 추천' 위젯이 읽는 코스 목록입니다. region/style/time 조건으로 점수를 매겨 하나를 추천합니다. legs 의 좌표는 지도 딥링크 생성에 쓰입니다.",
+  "courses": [
+    {
+      "id": "jeju-bus-to-seongsan",
+      "region": "jeju",
+      "regionLabel": "제주",
+      "styles": ["walk", "budget"],
+      "times": ["morning", "afternoon"],
+      "weight": 3,
+      "title": "공항에서 성산까지, 급행 101번 한 번으로",
+      "summary": "제주공항 2번 승차장에서 101번을 타면 함덕·김녕을 거쳐 성산까지 약 1시간 30분. 렌터카 없이 동부로 내려가는 가장 단순한 방법입니다.",
+      "tip": "제주 시내버스는 현금을 받지 않습니다. 교통카드를 먼저 준비하세요.",
+      "guide": "guides/jeju-east.html",
+      "legs": [
+        {
+          "from": { "name": "제주국제공항", "lat": 33.5104, "lng": 126.4914 },
+          "to": { "name": "함덕해수욕장", "lat": 33.5432, "lng": 126.6693 },
+          "mode": "bus",
+          "route": "급행 101번 · 2번 승차장",
+          "expectedMin": 46
+        },
+        {
+          "from": { "name": "함덕해수욕장", "lat": 33.5432, "lng": 126.6693 },
+          "to": { "name": "김녕해수욕장", "lat": 33.5561, "lng": 126.7565 },
+          "mode": "bus",
+          "route": "급행 101번",
+          "expectedMin": 15
+        },
+        {
+          "from": { "name": "김녕해수욕장", "lat": 33.5561, "lng": 126.7565 },
+          "to": { "name": "성산일출봉 입구", "lat": 33.4586, "lng": 126.9425 },
+          "mode": "bus",
+          "route": "급행 101번",
+          "expectedMin": 25
+        }
+      ]
+    },
+    {
+      "id": "jeju-udo",
+      "region": "jeju",
+      "regionLabel": "제주",
+      "styles": ["family", "nature"],
+      "times": ["morning", "afternoon"],
+      "weight": 2,
+      "title": "성산항에서 우도 반나절",
+      "summary": "배로 15분이면 닿는 섬. 천진항에서 우도봉까지 걸어 올라 성산일출봉을 배경으로 바다를 보고, 서빈백사까지 이어서 걷습니다.",
+      "tip": "우도 입도 시 왕복 승선권을 함께 사고 귀항 시간을 정해 두세요.",
+      "guide": "guides/jeju-east.html",
+      "legs": [
+        {
+          "from": { "name": "성산항 여객터미널", "lat": 33.4726, "lng": 126.9284 },
+          "to": { "name": "우도 천진항", "lat": 33.5051, "lng": 126.949 },
+          "mode": "ferry",
+          "route": "우도 도항선",
+          "expectedMin": 15
+        },
+        {
+          "from": { "name": "우도 천진항", "lat": 33.5051, "lng": 126.949 },
+          "to": { "name": "우도봉", "lat": 33.4993, "lng": 126.9559 },
+          "mode": "walk",
+          "route": "천진항 → 우도봉 도보",
+          "expectedMin": 30
+        },
+        {
+          "from": { "name": "우도봉", "lat": 33.4993, "lng": 126.9559 },
+          "to": { "name": "서빈백사", "lat": 33.5128, "lng": 126.938 },
+          "mode": "walk",
+          "route": "우도 해안길",
+          "expectedMin": 25
+        }
+      ]
+    },
+    {
+      "id": "busan-beach-train",
+      "region": "busan",
+      "regionLabel": "부산",
+      "styles": ["walk", "budget"],
+      "times": ["afternoon"],
+      "weight": 3,
+      "title": "부산역에서 해운대 해변열차까지",
+      "summary": "KTX에서 내려 지하철로 50분이면 미포. 해변열차를 타고 청사포와 송정까지 바다를 따라 내려갑니다.",
+      "tip": "해변열차는 4주 뒤 날짜까지 매주 화요일 07:00에 예매가 열립니다.",
+      "guide": "guides/busan.html",
+      "legs": [
+        {
+          "from": { "name": "부산역", "lat": 35.1151, "lng": 129.0413 },
+          "to": { "name": "중동역", "lat": 35.1663, "lng": 129.1686 },
+          "mode": "subway",
+          "route": "1호선 → 서면 환승 → 2호선",
+          "expectedMin": 50
+        },
+        {
+          "from": { "name": "중동역", "lat": 35.1663, "lng": 129.1686 },
+          "to": { "name": "해운대블루라인파크 미포정거장", "lat": 35.1601, "lng": 129.1719 },
+          "mode": "walk",
+          "route": "7번 출구 도보",
+          "expectedMin": 15
+        },
+        {
+          "from": { "name": "해운대블루라인파크 미포정거장", "lat": 35.1601, "lng": 129.1719 },
+          "to": { "name": "청사포정거장", "lat": 35.1621, "lng": 129.1898 },
+          "mode": "tram",
+          "route": "해운대 해변열차",
+          "expectedMin": 15
+        }
+      ]
+    },
+    {
+      "id": "busan-gwangalli-night",
+      "region": "busan",
+      "regionLabel": "부산",
+      "styles": ["family", "food", "budget"],
+      "times": ["evening", "night"],
+      "weight": 2,
+      "title": "해운대에서 광안리 야경으로",
+      "summary": "2호선 두 정거장이면 광안리. 광안대교 조명이 켜지는 시간에 맞춰 해변 앞 횟집과 포장마차를 둘러봅니다.",
+      "tip": "불꽃축제·드론쇼가 있는 날은 해변이 매우 혼잡합니다.",
+      "guide": "guides/busan.html",
+      "legs": [
+        {
+          "from": { "name": "해운대역", "lat": 35.1638, "lng": 129.1745 },
+          "to": { "name": "광안역", "lat": 35.1531, "lng": 129.1186 },
+          "mode": "subway",
+          "route": "2호선",
+          "expectedMin": 10
+        },
+        {
+          "from": { "name": "광안역", "lat": 35.1531, "lng": 129.1186 },
+          "to": { "name": "광안리해수욕장", "lat": 35.1531, "lng": 129.1186 },
+          "mode": "walk",
+          "route": "3번 출구 도보",
+          "expectedMin": 10
+        }
+      ]
+    },
+    {
+      "id": "tokyo-narita-ueno",
+      "region": "tokyo",
+      "regionLabel": "도쿄",
+      "styles": ["walk", "budget"],
+      "times": ["morning", "afternoon"],
+      "weight": 3,
+      "title": "나리타에서 우에노로, 스카이라이너 41분",
+      "summary": "공항에서 논스톱으로 우에노까지. 짐을 풀고 긴자선으로 두 정거장이면 아사쿠사 센소지, 한 정거장 더 가면 스카이트리입니다.",
+      "tip": "스카이라이너는 전 좌석 지정석입니다. 온라인 예매를 권합니다.",
+      "guide": "guides/tokyo.html",
+      "legs": [
+        {
+          "from": { "name": "나리타공항 제1터미널", "lat": 35.7719, "lng": 140.3929 },
+          "to": { "name": "우에노역", "lat": 35.7138, "lng": 139.7773 },
+          "mode": "train",
+          "route": "게이세이 스카이라이너",
+          "expectedMin": 41
+        },
+        {
+          "from": { "name": "우에노역", "lat": 35.7138, "lng": 139.7773 },
+          "to": { "name": "센소지", "lat": 35.7148, "lng": 139.7967 },
+          "mode": "subway",
+          "route": "도쿄메트로 긴자선",
+          "expectedMin": 5
+        },
+        {
+          "from": { "name": "아사쿠사역", "lat": 35.7118, "lng": 139.7967 },
+          "to": { "name": "도쿄 스카이트리", "lat": 35.7101, "lng": 139.8107 },
+          "mode": "train",
+          "route": "도부 스카이트리 라인",
+          "expectedMin": 5
+        }
+      ]
+    },
+    {
+      "id": "tokyo-shinjuku-night",
+      "region": "tokyo",
+      "regionLabel": "도쿄",
+      "styles": ["food", "walk", "budget"],
+      "times": ["evening", "night"],
+      "weight": 2,
+      "title": "신주쿠 오모이데요코초에서 한 잔",
+      "summary": "야마노테선으로 신주쿠까지 20분. 철로 아래 골목의 야키토리 집과 이자카야가 밤 12시까지 불을 밝힙니다.",
+      "tip": "자리가 좁아 2인 이하가 편합니다. 흡연 가능 여부는 입구에서 확인하세요.",
+      "guide": "guides/tokyo.html",
+      "legs": [
+        {
+          "from": { "name": "우에노역", "lat": 35.7138, "lng": 139.7773 },
+          "to": { "name": "신주쿠역", "lat": 35.6896, "lng": 139.7006 },
+          "mode": "train",
+          "route": "JR 야마노테선",
+          "expectedMin": 20
+        },
+        {
+          "from": { "name": "신주쿠역", "lat": 35.6896, "lng": 139.7006 },
+          "to": { "name": "오모이데요코초", "lat": 35.6927, "lng": 139.6995 },
+          "mode": "walk",
+          "route": "서쪽 출구 도보",
+          "expectedMin": 5
+        }
+      ]
+    }
+  ]
+}

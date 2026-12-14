@@ -1,0 +1,379 @@
+# 트립플로우 (TripFlow) — 여행 가이드 · 실시간 교통 연동 사이트
+
+여행 후기·일정표·실시간 교통 연동·추천을 한 사이트에 담은 **정적 사이트 MVP**입니다.
+빌드 도구 없이 HTML/CSS/JS/JSON만으로 동작하며, GitHub Pages에서 바로 서비스할 수 있습니다.
+
+- 라이브: <https://hwko96.github.io/trip-flow-guide/>
+- 저장소: <https://github.com/hwko96/trip-flow-guide>
+
+---
+
+## 1. 무엇이 들어 있나
+
+| 페이지 | 내용 |
+| --- | --- |
+| `index.html` | 히어로, **실시간 교통·코스 빠른 추천 위젯**, 지역/테마/검색 필터가 있는 가이드 허브, 교통 연동 안내 |
+| `guides/index.html` | 전체 가이드 목록 |
+| `guides/jeju-east.html` | 제주 동부 대중교통 2박 3일 (샘플) |
+| `guides/busan.html` | 부산 1박 2일 KTX·해변열차 (샘플) |
+| `guides/tokyo.html` | 도쿄 3박 4일 공항철도·지하철 (샘플) |
+| `about.html` | 서비스 소개 |
+| `privacy.html` | 개인정보처리방침 (쿠키·애드센스·제3자 지도 안내) |
+| `contact.html` | 문의 안내 |
+| `404.html` | 오류 페이지 |
+| `sitemap.xml` · `robots.txt` · `ads.txt` | 검색/광고 기본 파일 |
+
+가이드 페이지에는 다음 기능이 붙어 있습니다.
+
+1. **여정 타임라인** — 출발/이동/스팟/식사/숙소를 시간 순서로 정리 (요금·소요 시간 포함)
+2. **실시간 교통 패널** — 이동 구간마다 네이버 지도 · 카카오맵 · 구글 지도 대중교통 딥링크 + 구간별 새로고침
+3. **교통 현황 표** — 모든 구간을 한 표에서 확인
+4. **추천 패널** — 이동 스타일(뚜벅이/가족/가성비/미식/자연) × 시간대(오전/오후/저녁) 필터
+5. **대안 코스, 준비물 체크리스트, FAQ(구조화 데이터 포함)**
+6. **광고 슬롯** — 상단/본문 중간/사이드바/푸터 (`min-height`로 CLS 방지)
+
+---
+
+## 2. 폴더 구조
+
+```
+.
+├─ index.html                ← tools/build.py 가 생성 (직접 수정 금지)
+├─ guides/
+│  ├─ index.html             ← 생성됨
+│  ├─ jeju-east.html         ← 생성됨
+│  ├─ busan.html             ← 생성됨
+│  └─ tokyo.html             ← 생성됨
+├─ about.html privacy.html contact.html 404.html   ← 생성됨
+├─ sitemap.xml robots.txt ads.txt .nojekyll
+├─ css/style.css             ← 디자인 (직접 수정)
+├─ js/
+│  ├─ ui.js                  ← 공통 UI (모바일 메뉴)
+│  ├─ main.js                ← 메인: 허브 필터 + 빠른 추천 위젯
+│  ├─ guide.js               ← 가이드: 교통 마운트, 추천 필터, 목차, 공유/인쇄
+│  ├─ transit-adapter.js     ← 실시간 교통 어댑터 (모듈형)
+│  └─ transit-config.js      ← 실시간 교통 설정 (API 키 넣는 곳)
+├─ data/
+│  ├─ guides/*.json          ← 가이드 원본 데이터 (콘텐츠는 여기서 수정)
+│  └─ quick-courses.json     ← 메인 '빠른 추천' 코스 목록
+├─ assets/                   ← 커버·히어로 SVG, 파비콘
+├─ templates/
+│  ├─ page.html              ← 공통 레이아웃 (헤더/푸터/메타)
+│  └─ pages/*.html           ← 페이지별 본문 템플릿
+└─ tools/build.py            ← 정적 생성기 (표준 라이브러리만 사용)
+```
+
+> `index.html`, `guides/*.html`, `sitemap.xml`, `robots.txt`는 **생성 파일**입니다.
+> 직접 고치면 다음 빌드에서 덮어써지므로 `data/`와 `templates/`를 수정하고 다시 빌드하세요.
+
+---
+
+## 3. 로컬에서 보기
+
+```bash
+# 저장소 루트에서
+python3 -m http.server 8000
+# 브라우저에서 http://localhost:8000
+```
+
+`file://`로 열면 JSON(`data/quick-courses.json`)을 읽지 못해 빠른 추천 위젯이 비어 보입니다.
+간단한 서버로 여는 것을 권합니다.
+
+### 다시 빌드하기
+
+```bash
+python3 tools/build.py
+```
+
+- Python 3.8+ 표준 라이브러리만 사용합니다 (별도 설치 없음).
+- 가이드 JSON을 고쳤다면 이 명령을 한 번 실행하고 커밋하면 됩니다.
+- 커스텀 도메인을 연결했다면 주소를 넘겨 빌드하세요:
+  ```bash
+  SITE_URL=https://your-domain.com python3 tools/build.py
+  ```
+
+---
+
+## 4. 새 가이드 추가하기
+
+### 4-1. JSON 파일 만들기
+
+`data/guides/내-가이드.json` 을 만들고 아래 형식을 따릅니다. (기존 파일을 복사해 고치는 것이 가장 빠릅니다)
+
+```jsonc
+{
+  "slug": "gyeongju",                  // 파일명·URL (영문 소문자·하이픈)
+  "title": "경주 1박 2일 …",            // <title>·h1
+  "shortTitle": "경주 1박 2일",
+  "subtitle": "한 줄 소개",
+  "region": "domestic",                // domestic | overseas
+  "regionLabel": "국내",
+  "area": "경주 시내", "city": "경주", "country": "대한민국",
+  "themes": ["대중교통", "역사"],        // 허브 테마 필터에 자동 반영
+  "styles": ["walk", "budget"],        // walk | family | budget | food | nature
+  "duration": "1박 2일",
+  "budget": "1인 18~24만 원",
+  "season": "4~5월 · 9~10월",
+  "fit": "이런 사람에게 맞아요",
+  "updated": "2026-12-14",
+  "cover": "assets/cover-gyeongju.svg",
+  "coverAlt": "커버 이미지 설명",
+  "summary": "카드·메타 설명에 쓰이는 2~3문장 요약",
+  "intro": ["본문 도입 문단 1", "문단 2"],
+  "highlights": ["핵심 포인트 1", "핵심 포인트 2"],
+  "stats": [{ "label": "총 이동", "value": "약 40km" }],
+  "days": [
+    {
+      "id": "day1", "label": "1일차", "title": "동선 제목", "summary": "이 날의 요약",
+      "steps": [
+        {
+          "time": "09:30",
+          "type": "출발",                // 출발 | 이동 | 스팟 | 식사 | 숙소
+          "title": "제목",
+          "meta": "약 20분 · 1,500원",
+          "body": "설명 2~4문장",
+          "tips": ["팁 1", "팁 2"],
+          "leg": {                       // 이동 구간이면 지도 패널이 자동 생성됩니다
+            "from": { "name": "경주역", "lat": 35.7988, "lng": 129.1386 },
+            "to":   { "name": "불국사", "lat": 35.79, "lng": 129.3319 },
+            "mode": "bus",               // bus | subway | train | ferry | flight | walk | car | tram
+            "route": "700번",
+            "expectedMin": 25,
+            "fare": "1,500원",
+            "liveUrl": "https://…",       // (선택) 운영사 실시간 안내 링크
+            "liveLabel": "실시간 도착"
+          }
+        }
+      ]
+    }
+  ],
+  "spots": [
+    {
+      "name": "불국사", "area": "경주", "lat": 35.79, "lng": 129.3319,
+      "styles": ["walk", "family"], "times": ["morning", "afternoon"],
+      "why": "추천 이유 한 줄", "tip": "이용 팁",
+      "cost": "성인 6,000원", "hours": "09:00~18:00"
+    }
+  ],
+  "alternatives": [
+    { "styles": ["family"], "title": "대안 코스 제목", "summary": "요약",
+      "detail": "설명", "extraMin": -20, "costNote": "요금 메모" }
+  ],
+  "checklist": ["준비물 1", "준비물 2"],
+  "faq": [{ "q": "질문", "a": "답변" }],
+  "notes": ["출처·주의사항"],
+  "related": ["busan", "tokyo"]         // 다른 가이드 slug
+}
+```
+
+### 4-2. 빌드
+
+```bash
+python3 tools/build.py
+```
+
+`guides/내-가이드.html` 이 생성되고, 메인·목록·사이트맵에 자동으로 링크가 추가됩니다.
+`lat`/`lng`(위도·경도)는 지도 링크 생성에 쓰이므로 필수입니다. 지도 앱에서 장소를 찾은 뒤
+좌표를 복사해 넣으면 됩니다 (예: 구글 지도에서 우클릭 → 좌표 클릭).
+
+### 4-3. 빠른 추천 코스 추가
+
+메인 위젯은 `data/quick-courses.json` 을 읽습니다.
+
+```jsonc
+{
+  "id": "gyeongju-bus", "region": "gyeongju", "regionLabel": "경주",
+  "styles": ["walk", "budget"], "times": ["morning"],
+  "title": "경주역에서 불국사까지", "summary": "설명", "tip": "팁",
+  "guide": "guides/gyeongju.html",
+  "legs": [
+    { "from": { "name": "경주역", "lat": 35.7988, "lng": 129.1386 },
+      "to": { "name": "불국사", "lat": 35.79, "lng": 129.3319 },
+      "mode": "bus", "route": "700번 ", "expectedMin": 25 }
+  ]
+}
+```
+
+지역을 추가하려면 `data/quick-courses.json` 에 항목을 넣고,
+`templates/pages/index.html` 의 `<select data-quick-region>` 에 `<option value="gyeongju">경주</option>` 을 더한 뒤 다시 빌드하세요.
+
+### 4-4. 이미지 교체
+
+- 지금 커버 이미지는 저작권 걱정이 없는 **SVG 일러스트**입니다.
+- 직접 찍은 사진으로 바꾸려면 `assets/`에 넣고 JSON의 `cover` 경로만 바꾸면 됩니다.
+  - 권장: 가로 1200×675(16:9), WebP 또는 JPG, 200KB 이하
+  - 사진 파일에는 EXIF 위치 정보가 남을 수 있으니 업로드 전 제거를 권합니다.
+
+---
+
+## 5. Google AdSense 붙이기 (승인 후)
+
+1. **게시자 ID 반영**
+   `templates/` 안의 `ca-pub-XXXXXXXXXXXXXXXX` 을 모두 본인 ID로 바꿉니다.
+   ```bash
+   grep -rl "ca-pub-XXXXXXXXXXXXXXXX" templates/ | xargs sed -i 's/ca-pub-XXXXXXXXXXXXXXXX/ca-pub-1234567890123456/g'
+   python3 tools/build.py
+   ```
+2. **ads.txt** — `ads.txt` 의 `pub-0000000000000000` 을 실제 게시자 ID로 교체합니다.
+3. **광고 코드 삽입** — 각 `.ad-slot` 은 자리만 잡아 둔 placeholder입니다.
+   `templates/pages/*.html` 에서 아래처럼 `<ins>` 로 바꾸면 됩니다.
+   ```html
+   <div class="ad-slot ad-slot--inarticle">
+     <ins class="adsbygoogle"
+          style="display:block"
+          data-ad-client="ca-pub-1234567890123456"
+          data-ad-slot="1234567890"
+          data-ad-format="auto"
+          data-full-width-responsive="true"></ins>
+   </div>
+   ```
+   그리고 `templates/page.html` 의 `{{EXTRA_SCRIPTS}}` 뒤에 로더를 한 번 붙입니다.
+   ```html
+   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-123456789012345678" crossorigin="anonymous"></script>
+   ```
+   > 슬롯을 `<ins>` 로 바꾸면 `min-height` 를 유지해 주세요. 광고가 늦게 로드될 때
+   > 화면이 밀리는 현상(CLS)을 막아 Core Web Vitals 점수를 지켜 줍니다.
+4. **승인 전 체크리스트**
+   - [ ] `about` · `privacy` · `contact` 페이지가 실제 운영자 정보로 채워졌는가
+   - [ ] `contact.html` 의 임시 이메일(`contact@example.com`)을 실제 주소로 바꿨는가
+   - [ ] 샘플 문구를 실제 답사·후기 콘텐츠로 교체했는가 (AdSense는 "독창적 콘텐츠"를 봅니다)
+   - [ ] 개인정보처리방침에 쿠키·제3자 광고 안내가 있는가 (있음)
+   - [ ] `sitemap.xml`·`robots.txt` 가 라이브 도메인을 가리키는가 (`SITE_URL`로 재빌드)
+   - [ ] 모바일에서 광고가 본문을 가리지 않는가 (슬롯 `min-height` 유지)
+
+---
+
+## 6. 실시간 교통 API 연결하기
+
+### 6-1. 지금 동작하는 것 (키 없이)
+
+- **지도 딥링크**: 모든 구간에 네이버 지도(대중교통 경로), 카카오맵(길찾기), 구글 지도(`travelmode=transit`) 링크가 생성됩니다.
+- **정적 예상 시간**: 각 구간의 `expectedMin` 을 표시합니다.
+- **폴백**: 실시간 프로바이더가 없거나 실패하면 자동으로 예상치 표시로 돌아갑니다.
+
+### 6-2. 구조
+
+`js/transit-adapter.js` 는 **프로바이더를 꽂는 방식**입니다.
+
+```
+[페이지의 data-leg]  →  Adapter.resolve(leg)
+                          ├─ 프로바이더 priority 순으로 supports() 확인
+                          ├─ fetchEta() 성공 → state: "live"
+                          ├─ 실패/시간초과   → state: "unavailable" + 예상치 폴백
+                          └─ 프로바이더 없음 → state: "estimated" (정적 예상치)
+```
+
+직접 만든 프로바이더도 등록할 수 있습니다.
+
+```js
+const adapter = new TripTransit.Adapter(window.TRIP_TRANSIT_CONFIG);
+adapter.registerProvider({
+  id: 'my-api',
+  label: '우리 동네 버스 API',
+  priority: 1,
+  supports: (leg) => leg.mode === 'bus',
+  fetchEta: async (leg) => ({ minutes: 7, detail: '3정류장 전' })
+});
+adapter.mountAll(document);
+```
+
+### 6-3. 실제 키 넣기
+
+`js/transit-config.js` 를 수정합니다.
+
+```js
+window.TRIP_TRANSIT_CONFIG = {
+  demo: false,
+  cacheTtlMs: 30000,
+  providers: {
+    tago: {
+      enabled: true,
+      apiKey: '공공데이터포털_서비스키',
+      endpoint: 'https://apis.data.go.kr/1613000/ArvlInfoInqireService/getSttnAcctoArvlPrearngeInfoList'
+    },
+    googleRoutes: {
+      enabled: true,
+      apiKey: 'GOOGLE_MAPS_API_KEY',
+      endpoint: ''            // 프록시를 두면 그 주소를 넣으세요
+    }
+  }
+};
+```
+
+TAGO(버스 도착)를 쓰려면 가이드 JSON의 `leg` 에 정류소 정보를 넣어야 합니다.
+
+```json
+"leg": {
+  "mode": "bus",
+  "tago": { "cityCode": "39", "nodeId": "제주_정류소ID", "routeNo": "101" }
+}
+```
+
+> ⚠️ **키 노출·CORS 주의**
+> 브라우저에서 직접 호출하면 API 키가 소스에 노출되고, 공공데이터포털 API는 CORS를 막는 경우가 많습니다.
+> 운영 단계에서는 **서버리스 프록시**(Cloudflare Workers, Vercel Edge Function, Cloudflare Pages Functions 등)를 두고
+> `endpoint` 를 프록시 주소로 지정하세요. 프록시는 키를 숨기고, 응답을 캐시하며, CORS 헤더를 붙입니다.
+> Google Maps Platform 키는 반드시 **HTTP 리퍼러 제한**을 걸어 두세요.
+
+### 6-4. 데모 상태로 UI 확인
+
+키 없이 실시간 표시 상태를 보고 싶다면:
+
+- 주소에 `?live=demo` 를 붙이거나
+- `js/transit-config.js` 의 `demo: true` 로 설정
+
+화면에는 **'데모 데이터'** 라고 표시되므로 실제 서비스에 쓰이지 않습니다. (공개 전 `demo: false`)
+
+---
+
+## 7. 커스텀 도메인 연결하기
+
+1. 도메인 구입 (예: `tripflow.kr`)
+2. 저장소 → **Settings → Pages → Custom domain** 에 도메인 입력 → Save
+   - 저장소 루트에 `CNAME` 파일이 자동 생성됩니다. (직접 만들려면 `CNAME` 파일에 도메인 한 줄)
+3. DNS 설정
+   - apex 도메인: A 레코드 → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - `www` 서브도메인: CNAME → `hwko96.github.io`
+4. **Enforce HTTPS** 체크 (인증서 발급에 최대 24시간)
+5. 주소가 바뀌었으니 다시 빌드합니다.
+   ```bash
+   SITE_URL=https://tripflow.kr python3 tools/build.py
+   git add -A && git commit -m "chore: set custom domain" && git push
+   ```
+
+> 도메인을 바꾸면 `sitemap.xml`, `robots.txt`, canonical, OG 태그가 모두 새 주소로 갱신됩니다.
+> Google Search Console·AdSense에도 새 도메인을 등록하세요.
+
+---
+
+## 8. 배포 (GitHub Pages)
+
+- 저장소 → **Settings → Pages**
+- **Source**: `Deploy from a branch`
+- **Branch**: `main` / 폴더: `/ (root)`
+- 저장 후 1~2분이면 `https://hwko96.github.io/trip-flow-guide/` 에 반영됩니다.
+
+정적 파일만 쓰므로 별도 CI가 필요 없습니다. (`Jekyll` 처리는 `.nojekyll` 로 끕니다)
+
+---
+
+## 9. 성능·SEO 메모
+
+- 외부 폰트/CDN 요청 없음 → 시스템 폰트 스택만 사용, LCP·CLS에 유리
+- 이미지에 `width`/`height` 지정, 커버는 SVG, 카드 이미지는 `loading="lazy"`
+- 모든 페이지에 canonical, OG/Twitter 메타, 구조화 데이터(Article · BreadcrumbList · FAQPage · WebSite)
+- `lang="ko"`, 시맨틱 마크업(h1 1개, header/main/nav/article/section), 스킵 링크, 키보드 포커스 스타일
+- 다크 모드 자동 대응, `prefers-reduced-motion` 존중, 인쇄용 스타일 포함
+- 광고 슬롯은 `min-height` 로 자리를 미리 확보해 CLS를 막습니다
+
+---
+
+## 10. 주의사항
+
+- **현재 3개 가이드는 샘플 콘텐츠입니다.** 서비스 구조를 보여 주기 위한 예시이며,
+  각 페이지 상단에 그 사실이 표시됩니다. 실제 운영 전에는 직접 답사한 내용과 사진으로 교체하세요.
+- 운행 시간·요금은 작성 시점의 공개 자료를 기준으로 했고, 변경될 수 있습니다.
+  (`제주버스정보시스템`, `블루라인파크`, `게이세이`, `JR동일본`, `코레일` 등 공식 자료 확인)
+- 이 저장소에는 개인 이메일·전화번호가 커밋되지 않았습니다. 문의처는 placeholder 이며,
+  운영 시 본인 주소로 바꿔야 합니다.
+- 라이선스: 콘텐츠와 코드는 운영자 소유입니다. 제3자 지도 링크는 각 서비스 약관을 따릅니다.

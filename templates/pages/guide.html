@@ -1,0 +1,180 @@
+<div class="container">
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <a href="../index.html">홈</a>
+    <span aria-hidden="true">›</span>
+    <a href="../guides/index.html">여행 가이드</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{{SHORT_TITLE}}</span>
+  </nav>
+
+  <header class="guide-hero">
+    <p class="eyebrow">{{REGION_LABEL}} · {{AREA}}</p>
+    <h1>{{TITLE}}</h1>
+    <p class="guide-hero__sub">{{SUBTITLE}}</p>
+    <div class="guide-meta">{{META_CHIPS}}</div>
+  </header>
+
+  <figure class="guide-cover">
+    <img src="../{{COVER}}" alt="{{COVER_ALT}}" width="1200" height="675" fetchpriority="high">
+  </figure>
+
+  <div class="guide-layout">
+    <div class="guide-main">
+      <div class="note" role="note">
+        <span class="note__icon" aria-hidden="true">📌</span>
+        <div>
+          <strong>샘플 콘텐츠 안내.</strong> 이 가이드는 서비스 구조와 기능을 보여 주기 위한 예시입니다.
+          실제 방문 전에는 버스·열차·여객선 운영사 공식 안내에서 운행 시각과 요금을 확인하세요.
+        </div>
+      </div>
+
+      <dl class="factbox" style="margin-top:1.2rem">{{FACTS}}</dl>
+
+      <section id="overview" aria-labelledby="overview-h">
+        <h2 id="overview-h">한눈에 보는 여행</h2>
+        <p>{{SUMMARY}}</p>
+        {{INTRO}}
+        <ul class="inline-list" style="margin-top:1rem">
+          {{HIGHLIGHTS}}
+        </ul>
+      </section>
+
+      {{DAY_BLOCKS}}
+
+      <div class="ad-slot ad-slot--inarticle" role="complementary" aria-label="광고">
+        <div class="ad-slot__inner">광고 영역 · 본문 중간<br><code>data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"</code></div>
+      </div>
+
+      <section id="transit" aria-labelledby="transit-h">
+        <h2 id="transit-h">실시간 교통 현황</h2>
+        <p class="text-small muted" style="margin-bottom:1rem">
+          모든 이동 구간을 한 표에 모았습니다. 지도 링크는 네이버 지도 · 카카오맵 · 구글 지도 대중교통 경로로 연결됩니다.
+          <button class="btn btn--ghost btn--sm" type="button" data-refresh-all>전체 새로고침</button>
+          <span class="text-small muted" data-refresh-note></span>
+        </p>
+        <div class="table-wrap">
+          <table class="transit-table">
+            <caption>{{SHORT_TITLE}} 이동 구간별 소요 시간과 지도 링크</caption>
+            <thead>
+              <tr>
+                <th scope="col">구간</th>
+                <th scope="col">수단 · 노선</th>
+                <th scope="col">예상 소요</th>
+                <th scope="col">지도</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{TRANSIT_ROWS}}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-small muted" style="margin-top:.7rem">
+          표시된 시간은 정적 예상치이며, 실시간 프로바이더가 연결되면 구간 카드에 실시간 값이 우선 표시됩니다.
+        </p>
+      </section>
+
+      <section id="recommend" class="panel" aria-labelledby="recommend-h" data-spots>
+        <div class="panel__head">
+          <h2 id="recommend-h">취향·시간대별 추천 스팟</h2>
+          <p>이동 스타일과 시간대를 고르면 지금 조건에 맞는 장소만 남깁니다. 현재 <strong data-spot-count>{{SPOT_COUNT}}</strong>곳이 표시됩니다.</p>
+        </div>
+        <div class="panel__controls">
+          <div class="segmented" role="group" aria-label="이동 스타일">
+            <button type="button" data-spot-style="all" aria-pressed="true">전체</button>
+            <button type="button" data-spot-style="walk" aria-pressed="false">뚜벅이</button>
+            <button type="button" data-spot-style="family" aria-pressed="false">가족</button>
+            <button type="button" data-spot-style="budget" aria-pressed="false">가성비</button>
+            <button type="button" data-spot-style="food" aria-pressed="false">미식</button>
+            <button type="button" data-spot-style="nature" aria-pressed="false">자연</button>
+          </div>
+        </div>
+        <div class="panel__controls">
+          <div class="segmented" role="group" aria-label="시간대">
+            <button type="button" data-spot-time="all" aria-pressed="false">하루 종일</button>
+            <button type="button" data-spot-time="morning" aria-pressed="false">오전</button>
+            <button type="button" data-spot-time="afternoon" aria-pressed="false">오후</button>
+            <button type="button" data-spot-time="evening" aria-pressed="false">저녁</button>
+          </div>
+        </div>
+        <div class="spot-grid">
+          {{SPOT_CARDS}}
+        </div>
+        <p class="panel__empty" data-spot-empty hidden>이 조건에 맞는 스팟이 없습니다. 다른 스타일이나 시간대를 골라 보세요.</p>
+      </section>
+
+      <section id="alternatives" aria-labelledby="alt-h">
+        <h2 id="alt-h">이렇게 바꿔도 됩니다 — 대안 코스</h2>
+        <p class="text-small muted">날씨, 체력, 동행에 따라 코스를 바꿀 때 참고하세요.</p>
+        <div class="alt-list">
+          {{ALT_CARDS}}
+        </div>
+      </section>
+
+      <section id="checklist" aria-labelledby="check-h">
+        <h2 id="check-h">출발 전 준비물</h2>
+        <ul class="checklist">
+          {{CHECKLIST}}
+        </ul>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">자주 묻는 질문</h2>
+        <div class="faq">
+          {{FAQ_HTML}}
+        </div>
+      </section>
+
+      <section id="notes" aria-labelledby="notes-h">
+        <h2 id="notes-h">정보 출처와 주의사항</h2>
+        <ul class="text-small muted" style="padding-left:1.1em">
+          {{NOTES}}
+        </ul>
+        <p class="text-small muted">마지막 업데이트: {{UPDATED}}</p>
+      </section>
+
+      <section class="related" aria-labelledby="related-h" style="margin-top:2rem">
+        <h2 id="related-h">다른 가이드</h2>
+        {{RELATED}}
+      </section>
+    </div>
+
+    <aside class="guide-aside" aria-label="보조 정보">
+      <div class="ad-slot ad-slot--rectangle" role="complementary" aria-label="광고">
+        <div class="ad-slot__inner">광고 영역 · 사이드바<br><code>ca-pub-XXXXXXXXXXXXXXXX</code></div>
+      </div>
+
+      <nav class="toc" aria-labelledby="toc-h">
+        <h2 id="toc-h">목차</h2>
+        <ol>
+          <li><a href="#overview">한눈에 보기</a></li>
+          {{TOC_DAYS}}
+          <li><a href="#transit">실시간 교통 현황</a></li>
+          <li><a href="#recommend">추천 스팟</a></li>
+          <li><a href="#alternatives">대안 코스</a></li>
+          <li><a href="#checklist">준비물</a></li>
+          <li><a href="#faq">자주 묻는 질문</a></li>
+        </ol>
+      </nav>
+
+      <div class="aside-card">
+        <h2>이 가이드 저장하기</h2>
+        <p class="text-small">링크를 복사해 두거나 인쇄해 PDF로 보관할 수 있습니다.</p>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <button class="btn btn--ghost btn--sm" type="button" data-share>이 가이드 공유</button>
+          <button class="btn btn--ghost btn--sm" type="button" data-print>인쇄</button>
+        </div>
+      </div>
+
+      <div class="aside-card">
+        <h2>실시간 연동 상태</h2>
+        <p class="text-small" style="margin-bottom:.5rem">
+          지도 링크: <span class="chip chip--live">연결됨</span><br>
+          실시간 도착: <span class="chip chip--est">예상치</span>
+        </p>
+        <p class="text-small muted" style="margin:0">
+          실시간 프로바이더를 설정하려면 <code>js/transit-config.js</code>를 수정하세요. 설정 전에는 정적 예상 시간으로 표시됩니다.
+        </p>
+      </div>
+    </aside>
+  </div>
+</div>

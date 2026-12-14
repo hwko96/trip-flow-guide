@@ -48,7 +48,7 @@
   function card(post, index) {
     var route = routeLine(post.plan_json);
     var tags = (post.tags || []).slice(0, 3).map(function (tag) {
-      return '<button class="tag tag--btn" type="button" data-cm-tag="' + esc(tag) + '">' + esc(tag) + '</button>';
+      return '<span class="tag">' + esc(tag) + '</span>';
     }).join('');
     return '<article class="cm-card' + (index === 0 ? ' cm-card--lead' : '') + '" data-cm-id="' + esc(post.id) + '">' +
       '<a class="cm-card__link" href="trip.html?id=' + encodeURIComponent(post.id) + '">' +

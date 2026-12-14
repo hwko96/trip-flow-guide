@@ -369,9 +369,13 @@
       if (statusEl) {
         statusEl.setAttribute('data-state', res.state);
         var label = statusEl.querySelector('[data-leg-status-text]') || statusEl;
-        label.textContent = res.state === 'live'
-          ? (res.minutes != null ? '실시간 ' + res.text : res.text)
-          : res.text;
+        if (res.state === 'live') {
+          label.textContent = res.minutes != null ? '실시간 ' + res.text : res.text;
+        } else if (res.minutes != null) {
+          label.textContent = '예상 ' + res.text;
+        } else {
+          label.textContent = res.text;
+        }
       }
       if (sourceEl) {
         var bits = ['출처: ' + res.source];

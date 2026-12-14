@@ -172,16 +172,18 @@ def nav(current: str, root: str) -> str:
     ])
 
 
-def guide_card(guide: dict, prefix: str) -> str:
+def guide_card(guide: dict, prefix: str, in_guides_dir: bool = False) -> str:
     themes = "|".join(guide["themes"])
+    href = f"{guide['slug']}.html" if in_guides_dir else f"guides/{guide['slug']}.html"
+    img_prefix = "../" if in_guides_dir else ""
     haystack = " ".join([
         guide["title"], guide["shortTitle"], guide["area"], guide["city"], guide["regionLabel"],
         " ".join(guide["themes"]), guide["summary"], guide.get("fit", ""),
     ]).lower()
-    return f"""<a class="guide-card" href="{prefix}guides/{guide['slug']}.html" data-guide-card
+    return f"""<a class="guide-card" href="{href}" data-guide-card
          data-region="{esc(guide['region'])}" data-themes="{esc(themes)}" data-search="{esc(haystack)}">
         <div class="guide-card__media">
-          <img src="{prefix}{guide['cover']}" alt="{esc(guide.get('coverAlt') or guide['title'])}" width="1200" height="675" loading="lazy" decoding="async">
+          <img src="{img_prefix}{guide['cover']}" alt="{esc(guide.get('coverAlt') or guide['title'])}" width="1200" height="675" loading="lazy" decoding="async">
           <div class="guide-card__badges">
             <span class="chip">{esc(guide['regionLabel'])}</span>
             <span class="chip chip--sun">{esc(guide['duration'])}</span>
@@ -471,7 +473,7 @@ def main() -> int:
         "NAV": nav("guides", "../"),
         "CONTENT": render(page("guides"), {
             "TOTAL_COUNT": total,
-            "GUIDE_CARDS": "\n      ".join(guide_card(g, "") for g in guides),
+            "GUIDE_CARDS": "\n      ".join(guide_card(g, "", in_guides_dir=True) for g in guides),
         }),
         "EXTRA_SCRIPTS": "",
     }))
@@ -609,7 +611,7 @@ def main() -> int:
             "EXTRA_HEAD": "",
             "READING_BAR": "",
             "NAV": nav(nav_key, ""),
-            "CONTENT": page(tpl),
+            "CONTENT": render(page(tpl), {"SITE_BASE": SITE_URL}),
             "EXTRA_SCRIPTS": "",
         }))
 

@@ -345,7 +345,69 @@ def theme_chips(guides: list) -> str:
     )
 
 
-def leg_block(leg: dict, leg_id: str) -> str:
+def first_leg(guide: dict):
+    """가이드의 첫 이동 구간 — 홈 모바일 캐러셀·티커의 실시간 상태 카드에 씁니다."""
+    for day in guide["days"]:
+        for step in day["steps"]:
+            if step.get("leg"):
+                return step["leg"], f"{day['label']} {step['time']}"
+    return None, ""
+
+
+def expected_label(leg: dict) -> str:
+    if leg.get("expectedMin") is not None:
+        return f"예상 {leg['expectedMin']}분"
+    return "예상치 없음"
+
+
+def now_rail(guides: list) -> str:
+    """홈 모바일 — 옆으로 넘기는 가이드 카드 (다음 카드가 살짝 보입니다)."""
+    cards = []
+    for i, guide in enumerate(guides, start=1):
+        leg, when = first_leg(guide)
+        leg_html = ""
+        if leg:
+            leg_html = f"""<div class="rail-card__leg" data-leg="{json_attr(leg)}">
+              <span class="rail-card__path">{esc(leg['from']['name'])} <span aria-hidden="true">→</span> {esc(leg['to']['name'])}</span>
+              <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>{esc(expected_label(leg))}</span></span>
+            </div>"""
+        cards.append(f"""<a class="rail-card" href="guides/{guide['slug']}.html" data-guide-slide>
+          <figure class="rail-card__media">
+            <img src="{esc(guide['cover'])}" alt="{esc(guide.get('coverAlt') or guide['title'])}" width="1200" height="675" loading="lazy" decoding="async">
+          </figure>
+          <div class="rail-card__body">
+            <p class="rail-card__kicker"><span>{i:02d}</span>{esc(guide['regionLabel'])} · {esc(guide['area'])}</p>
+            <h3 class="rail-card__title">{esc(guide['shortTitle'])}</h3>
+            {leg_html}
+          </div>
+        </a>""")
+    return "\n          ".join(cards)
+
+
+def live_ticker(guides: list) -> str:
+    """홈 모바일 — 구간 상태를 한 줄로 훑는 티커."""
+    items = []
+    for guide in guides:
+        leg, when = first_leg(guide)
+        if not leg:
+            continue
+        items.append(f"""<a class="ticker__item" href="guides/{guide['slug']}.html" data-leg="{json_attr(leg)}">
+            <span class="ticker__label">{esc(guide['shortTitle'])}<b>{esc(leg['from']['name'])} → {esc(leg['to']['name'])}</b></span>
+            <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>{esc(expected_label(leg))}</span></span>
+          </a>""")
+    return "\n          ".join(items)
+
+
+def day_tabs(guide: dict) -> str:
+    """가이드 모바일 — 일차 세그먼트 버튼."""
+    labels = [("all", "전체")] + [(str(i), f"{i}일차") for i in range(1, len(guide["days"]) + 1)]
+    return "\n            ".join(
+        f'<button class="seg__btn" type="button" data-day-tab="{key}" aria-pressed="{"true" if key == "all" else "false"}">{label}</button>'
+        for key, label in labels
+    )
+
+
+def leg_block(leg: dict, leg_id: str, when: str = "", tip: str = "") -> str:
     links = map_links(leg)
     mode = leg.get("mode")
     detail_bits = []
@@ -362,7 +424,7 @@ def leg_block(leg: dict, leg_id: str) -> str:
         )
     expected = f"예상 {leg['expectedMin']}분" if leg.get("expectedMin") is not None else "예상치 없음"
     detail_html = f'<p class="leg__detail">{detail}</p>' if detail else ""
-    return f"""<div class="leg" id="{leg_id}" data-leg="{json_attr(leg)}">
+    return f"""<div class="leg" id="{leg_id}" data-leg="{json_attr(leg)}" data-leg-when="{esc(when)}" data-leg-tip="{esc(tip)}">
               <div class="leg__top">
                 <span class="leg__lines">{badges_html(leg)}<span class="leg__mode">{mode_icon(mode)}{esc(MODE_LABEL.get(mode, '이동'))}</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>{expected}</span></span>
@@ -392,7 +454,11 @@ def day_block(day: dict, counter: dict, index: int) -> str:
             items = "".join(f"<li>{esc(t)}</li>" for t in step["tips"])
             tips = f'<ul class="step__tips">{items}</ul>'
         meta = f'<span class="step__meta">{esc(step["meta"])}</span>' if step.get("meta") else ""
-        leg_html = leg_block(step["leg"], leg_id) if step.get("leg") else ""
+        leg_html = (
+            leg_block(step["leg"], leg_id, when=f"{day['label']} {step['time']}",
+                      tip=(step.get("tips") or [""])[0])
+            if step.get("leg") else ""
+        )
         step_type = step.get("type") or "이동"
         steps_html.append(f"""<li class="step" data-type="{esc(step_type)}">
             <div class="step__time">{esc(step['time'])}</div>
@@ -409,7 +475,7 @@ def day_block(day: dict, counter: dict, index: int) -> str:
           </li>""")
 
     summary = f'<p class="day__summary">{esc(day["summary"])}</p>' if day.get("summary") else ""
-    return f"""<section class="day" id="{esc(day['id'])}" aria-labelledby="{esc(day['id'])}-h">
+    return f"""<section class="day" id="{esc(day['id'])}" data-day-index="{index}" data-day-label="{esc(day['label'])}" aria-labelledby="{esc(day['id'])}-h">
         <header class="day__head">
           <p class="day__label">DAY {index:02d}<span>{esc(day['label'])}</span></p>
           <h2 id="{esc(day['id'])}-h">{esc(day['title'])}</h2>
@@ -434,7 +500,7 @@ def transit_list(guide: dict) -> str:
             if leg.get("fare"):
                 detail += f" · {esc(leg['fare'])}"
             expected = f"예상 {leg['expectedMin']}분" if leg.get("expectedMin") is not None else "—"
-            rows.append(f"""<li class="tt" data-leg="{json_attr(leg)}">
+            rows.append(f"""<li class="tt" data-leg="{json_attr(leg)}" data-leg-when="{esc(day['label']) + ' ' + esc(step['time'])}" data-leg-tip="{esc((step.get('tips') or [''])[0])}">
                 <span class="tt__when">{esc(day['label'])}<b>{esc(step['time'])}</b></span>
                 <span class="tt__badges">{badges_html(leg)}<span class="tt__mode">{esc(MODE_LABEL.get(mode, '이동'))}</span></span>
                 <span class="tt__path"><b>{esc(leg['from']['name'])}</b><i aria-hidden="true">→</i><b>{esc(leg['to']['name'])}</b><small>{detail}</small></span>
@@ -650,6 +716,8 @@ def main() -> int:
         "CONTENT": render(page("index"), {
             "TOTAL_COUNT": total,
             "THEME_CHIPS": chips,
+            "LIVE_TICKER": live_ticker(guides),
+            "NOW_RAIL": now_rail(guides),
             "GUIDE_CARDS": "\n        ".join(
                 guide_card(g, "", index=i)
                 for i, g in enumerate(guides, start=1)
@@ -717,6 +785,7 @@ def main() -> int:
             "UPDATED": esc(guide["updated"]),
             "RELATED": related_cards(guide, guides),
             "TOC_DAYS": toc_days,
+            "DAY_TABS": day_tabs(guide),
         })
 
         write(f"guides/{guide['slug']}.html", render(page_tpl, {

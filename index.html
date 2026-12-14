@@ -94,6 +94,72 @@
   </div>
 </section>
 
+<section class="section section--now" id="now" aria-labelledby="now-h">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">NOW — 한 손으로</p>
+      <h2 id="now-h">지금, 손끝에서</h2>
+    </div>
+    <div class="ticker" role="group" aria-label="가이드 첫 구간 상태">
+      <a class="ticker__item" href="guides/busan.html" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;서울역&quot;,&quot;lat&quot;:37.5547,&quot;lng&quot;:126.9707},&quot;to&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;KTX 경부선&quot;,&quot;expectedMin&quot;:150,&quot;fare&quot;:&quot;59,800원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 승차권 조회&quot;}">
+            <span class="ticker__label">부산 1박 2일<b>서울역 → 부산역</b></span>
+            <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 150분</span></span>
+          </a>
+          <a class="ticker__item" href="guides/jeju-east.html" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;제주국제공항&quot;,&quot;lat&quot;:33.5104,&quot;lng&quot;:126.4914},&quot;to&quot;:{&quot;name&quot;:&quot;함덕해수욕장&quot;,&quot;lat&quot;:33.5432,&quot;lng&quot;:126.6693},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번 · 2번 승차장&quot;,&quot;expectedMin&quot;:46,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+            <span class="ticker__label">제주 동부 2박 3일<b>제주국제공항 → 함덕해수욕장</b></span>
+            <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 46분</span></span>
+          </a>
+          <a class="ticker__item" href="guides/tokyo.html" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;나리타공항 제1터미널&quot;,&quot;lat&quot;:35.7719,&quot;lng&quot;:140.3929},&quot;to&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 스카이라이너&quot;,&quot;expectedMin&quot;:41,&quot;fare&quot;:&quot;2,580엔&quot;,&quot;liveUrl&quot;:&quot;https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이라이너 운행 안내&quot;}">
+            <span class="ticker__label">도쿄 3박 4일<b>나리타공항 제1터미널 → 우에노역</b></span>
+            <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 41분</span></span>
+          </a>
+      <button class="ticker__refresh" type="button" data-live-refresh><span class="live-dot" aria-hidden="true"></span><span data-live-count>실시간 조회</span></button>
+    </div>
+    <p class="rail-hint">옆으로 넘겨 보세요 · 가이드 <strong>3</strong>편</p>
+    <div class="rail" role="list" aria-label="가이드 카드">
+      <a class="rail-card" href="guides/busan.html" data-guide-slide>
+          <figure class="rail-card__media">
+            <img src="assets/cover-busan.svg" alt="부산 해안선과 KTX·해변열차 노선을 가는 선으로 그린 에디토리얼 커버" width="1200" height="675" loading="lazy" decoding="async">
+          </figure>
+          <div class="rail-card__body">
+            <p class="rail-card__kicker"><span>01</span>국내 · 부산 해운대·원도심</p>
+            <h3 class="rail-card__title">부산 1박 2일</h3>
+            <div class="rail-card__leg" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;서울역&quot;,&quot;lat&quot;:37.5547,&quot;lng&quot;:126.9707},&quot;to&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;KTX 경부선&quot;,&quot;expectedMin&quot;:150,&quot;fare&quot;:&quot;59,800원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 승차권 조회&quot;}">
+              <span class="rail-card__path">서울역 <span aria-hidden="true">→</span> 부산역</span>
+              <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 150분</span></span>
+            </div>
+          </div>
+        </a>
+          <a class="rail-card" href="guides/jeju-east.html" data-guide-slide>
+          <figure class="rail-card__media">
+            <img src="assets/cover-jeju.svg" alt="제주 동부 해안선과 101번 버스 노선을 가는 선으로 그린 에디토리얼 커버" width="1200" height="675" loading="lazy" decoding="async">
+          </figure>
+          <div class="rail-card__body">
+            <p class="rail-card__kicker"><span>02</span>국내 · 제주 동부</p>
+            <h3 class="rail-card__title">제주 동부 2박 3일</h3>
+            <div class="rail-card__leg" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;제주국제공항&quot;,&quot;lat&quot;:33.5104,&quot;lng&quot;:126.4914},&quot;to&quot;:{&quot;name&quot;:&quot;함덕해수욕장&quot;,&quot;lat&quot;:33.5432,&quot;lng&quot;:126.6693},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번 · 2번 승차장&quot;,&quot;expectedMin&quot;:46,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <span class="rail-card__path">제주국제공항 <span aria-hidden="true">→</span> 함덕해수욕장</span>
+              <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 46분</span></span>
+            </div>
+          </div>
+        </a>
+          <a class="rail-card" href="guides/tokyo.html" data-guide-slide>
+          <figure class="rail-card__media">
+            <img src="assets/cover-tokyo.svg" alt="도쿄의 거리 격자와 순환선 노선을 가는 선으로 그린 에디토리얼 커버" width="1200" height="675" loading="lazy" decoding="async">
+          </figure>
+          <div class="rail-card__body">
+            <p class="rail-card__kicker"><span>03</span>해외 · 도쿄 우에노·아사쿠사·시부야·신주쿠</p>
+            <h3 class="rail-card__title">도쿄 3박 4일</h3>
+            <div class="rail-card__leg" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;나리타공항 제1터미널&quot;,&quot;lat&quot;:35.7719,&quot;lng&quot;:140.3929},&quot;to&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 스카이라이너&quot;,&quot;expectedMin&quot;:41,&quot;fare&quot;:&quot;2,580엔&quot;,&quot;liveUrl&quot;:&quot;https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이라이너 운행 안내&quot;}">
+              <span class="rail-card__path">나리타공항 제1터미널 <span aria-hidden="true">→</span> 우에노역</span>
+              <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 41분</span></span>
+            </div>
+          </div>
+        </a>
+    </div>
+  </div>
+</section>
+
 <section class="section section--tool" id="quick">
   <div class="container">
     <div class="section-head section-head--split">
@@ -314,6 +380,117 @@
     <p class="ad-slot__label">ADVERTISEMENT</p>
     <div class="ad-slot__inner">Google AdSense · 728×90</div>
   </div>
+</div>
+
+<!-- 모바일 엄지 독 — 하단에 붙어 있는 빠른 실행 -->
+<div class="dock" role="group" aria-label="빠른 실행">
+  <button class="dock__btn" type="button" data-sheet-open="filters">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+    필터
+  </button>
+  <button class="dock__btn dock__btn--solid" type="button" data-sheet-open="quick">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 6 12h4.5L10 20.5 18 11h-4.5z"/></svg>
+    코스 추천
+  </button>
+</div>
+
+<!-- 바텀 시트: 필터 -->
+<div class="sheet-layer" data-sheet-layer="filters">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-filters-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">FILTER</p>
+      <h2 id="sheet-filters-h">가이드 걸러 보기</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body">
+      <label class="visually-hidden" for="sheet-hub-search">가이드 검색</label>
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="sheet-hub-search" type="search" placeholder="지역·테마 검색" data-hub-search autocomplete="off">
+      </div>
+      <p class="sheet__label">지역</p>
+      <div class="chips-scroll" role="group" aria-label="지역 필터 (시트)">
+        <button class="chip-filter" type="button" data-region-filter="all" aria-pressed="true">전체</button>
+        <button class="chip-filter" type="button" data-region-filter="domestic" aria-pressed="false">국내</button>
+        <button class="chip-filter" type="button" data-region-filter="overseas" aria-pressed="false">해외</button>
+      </div>
+      <p class="sheet__label">테마</p>
+      <div class="chips-scroll" role="group" aria-label="테마 필터 (시트)">
+        <button class="chip-filter" type="button" data-theme-filter="all" aria-pressed="true">전체 테마</button>
+        <button class="chip-filter" type="button" data-theme-filter="대중교통" aria-pressed="false">대중교통</button>
+        <button class="chip-filter" type="button" data-theme-filter="야경" aria-pressed="false">야경</button>
+        <button class="chip-filter" type="button" data-theme-filter="가성비" aria-pressed="false">가성비</button>
+        <button class="chip-filter" type="button" data-theme-filter="도시" aria-pressed="false">도시</button>
+        <button class="chip-filter" type="button" data-theme-filter="맛집" aria-pressed="false">맛집</button>
+        <button class="chip-filter" type="button" data-theme-filter="미식" aria-pressed="false">미식</button>
+        <button class="chip-filter" type="button" data-theme-filter="자연" aria-pressed="false">자연</button>
+      </div>
+      <p class="sheet__count"><strong data-hub-count>3</strong>개의 가이드</p>
+    </div>
+    <div class="sheet__foot">
+      <button class="btn btn--solid" type="button" data-sheet-apply>결과 보기</button>
+    </div>
+  </section>
+</div>
+
+<!-- 바텀 시트: 코스 추천 -->
+<div class="sheet-layer" data-sheet-layer="quick">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-quick-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">TOOL 01</p>
+      <h2 id="sheet-quick-h">지금, 어디로 어떻게 갈까</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body">
+      <div class="tool tool--compact" data-quick-widget>
+        <form class="tool__form" data-quick-form>
+          <label class="field">
+            <span class="field__label">지역</span>
+            <span class="field__control">
+              <select data-quick-region name="region-sheet">
+                <option value="all">전체 지역</option>
+                <option value="jeju">제주</option>
+                <option value="busan">부산</option>
+                <option value="tokyo">도쿄</option>
+              </select>
+            </span>
+          </label>
+          <label class="field">
+            <span class="field__label">이동 스타일</span>
+            <span class="field__control">
+              <select data-quick-style name="style-sheet">
+                <option value="all">상관없음</option>
+                <option value="walk">뚜벅이 · 대중교통</option>
+                <option value="family">아이와 함께</option>
+                <option value="budget">가성비</option>
+                <option value="food">미식</option>
+              </select>
+            </span>
+          </label>
+          <label class="field">
+            <span class="field__label">시간대</span>
+            <span class="field__control">
+              <select data-quick-time name="time-sheet">
+                <option value="now">지금 이 시간</option>
+                <option value="morning">오전 06–12시</option>
+                <option value="afternoon">오후 12–17시</option>
+                <option value="evening">저녁 17–21시</option>
+                <option value="night">야간 21시 이후</option>
+              </select>
+            </span>
+          </label>
+          <button class="btn btn--solid tool__submit" type="submit">코스 추천받기</button>
+        </form>
+        <div class="tool__result" data-quick-result aria-live="polite">
+          <p class="tool__hint">조건을 고르면 코스와 구간별 예상 시간이 여기에 표시됩니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
 </main>

@@ -83,7 +83,28 @@
   </header>
 
   <div class="article-layout">
-    <article class="article">
+    <article class="article" data-article>
+      <div class="daytabs" data-daytabs>
+        <div class="daytabs__row">
+          <div class="seg seg--days" role="group" aria-label="일차 선택" data-day-seg>
+            <span class="seg__ind" aria-hidden="true"></span>
+            <button class="seg__btn" type="button" data-day-tab="all" aria-pressed="true">전체</button>
+            <button class="seg__btn" type="button" data-day-tab="1" aria-pressed="false">1일차</button>
+            <button class="seg__btn" type="button" data-day-tab="2" aria-pressed="false">2일차</button>
+            <button class="seg__btn" type="button" data-day-tab="3" aria-pressed="false">3일차</button>
+          </div>
+          <button class="livechip" type="button" data-live-refresh>
+            <span class="live-dot" aria-hidden="true"></span><span data-live-count>실시간 조회</span>
+          </button>
+        </div>
+        <div class="seg seg--views" role="group" aria-label="보기 전환" data-view-seg>
+          <span class="seg__ind" aria-hidden="true"></span>
+          <button class="seg__btn" type="button" data-view-tab="timeline" aria-pressed="true">타임라인</button>
+          <button class="seg__btn" type="button" data-view-tab="transit" aria-pressed="false">실시간 교통</button>
+          <button class="seg__btn" type="button" data-view-tab="spots" aria-pressed="false">추천 스팟</button>
+        </div>
+      </div>
+
       <figure class="article-cover">
         <img src="../assets/cover-jeju.svg" alt="제주 동부 해안선과 101번 버스 노선을 가는 선으로 그린 에디토리얼 커버" width="1200" height="675" fetchpriority="high">
         <figcaption>제주 동부 해안선과 101번 버스 노선을 가는 선으로 그린 에디토리얼 커버</figcaption>
@@ -107,7 +128,7 @@
           <li class="tag">2박 모두 성산 숙소에 고정해 짐을 두고 다니는 동선</li></ul>
       </section>
 
-      <section class="day" id="day1" aria-labelledby="day1-h">
+      <section class="day" id="day1" data-day-index="1" data-day-label="1일차" aria-labelledby="day1-h">
         <header class="day__head">
           <p class="day__label">DAY 01<span>1일차</span></p>
           <h2 id="day1-h">공항 → 함덕 → 김녕 → 성산, 해안선을 따라</h2>
@@ -137,7 +158,7 @@
               <h3 class="step__title">제주국제공항 → 함덕해수욕장</h3>
               <p class="step__body">101번 급행버스는 공항을 출발해 제주버스터미널, 조천을 거쳐 함덕해수욕장까지 10개 정류장만 섭니다. 첫차는 06:55, 막차는 21:38이고 낮에는 30~60분 간격입니다.</p>
               <ul class="step__tips"><li>짐이 있으면 기사님께 한 마디 하고 짐칸을 이용하고, 내릴 때도 미리 알려 주세요.</li><li>함덕 정류장은 &#39;함덕해수욕장&#39;과 &#39;함덕환승정류장&#39; 두 곳입니다. 해변은 &#39;함덕해수욕장&#39;에서 내리는 편이 가깝습니다.</li></ul>
-              <div class="leg" id="leg-1" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;제주국제공항&quot;,&quot;lat&quot;:33.5104,&quot;lng&quot;:126.4914},&quot;to&quot;:{&quot;name&quot;:&quot;함덕해수욕장&quot;,&quot;lat&quot;:33.5432,&quot;lng&quot;:126.6693},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번 · 2번 승차장&quot;,&quot;expectedMin&quot;:46,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <div class="leg" id="leg-1" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;제주국제공항&quot;,&quot;lat&quot;:33.5104,&quot;lng&quot;:126.4914},&quot;to&quot;:{&quot;name&quot;:&quot;함덕해수욕장&quot;,&quot;lat&quot;:33.5432,&quot;lng&quot;:126.6693},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번 · 2번 승차장&quot;,&quot;expectedMin&quot;:46,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="1일차 09:40" data-leg-tip="짐이 있으면 기사님께 한 마디 하고 짐칸을 이용하고, 내릴 때도 미리 알려 주세요.">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--bus">101</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13.5" rx="2.5"/><path d="M4 9.5h16"/><path d="M7.5 17v2.5M16.5 17v2.5"/><path d="M7.8 13.2h.01M16.2 13.2h.01"/></svg>버스</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 46분</span></span>
@@ -191,7 +212,7 @@
               <h3 class="step__title">함덕 → 김녕해수욕장</h3>
               <p class="step__body">같은 101번을 이어 타고 김녕으로 내려갑니다. 김녕은 해수욕장, 김녕미로공원, 만장굴로 갈라지는 갈림길이라 짐을 잠시 맡기거나 이동하기 편한 거점입니다.</p>
               
-              <div class="leg" id="leg-2" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;함덕해수욕장&quot;,&quot;lat&quot;:33.5432,&quot;lng&quot;:126.6693},&quot;to&quot;:{&quot;name&quot;:&quot;김녕해수욕장&quot;,&quot;lat&quot;:33.5561,&quot;lng&quot;:126.7565},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <div class="leg" id="leg-2" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;함덕해수욕장&quot;,&quot;lat&quot;:33.5432,&quot;lng&quot;:126.6693},&quot;to&quot;:{&quot;name&quot;:&quot;김녕해수욕장&quot;,&quot;lat&quot;:33.5561,&quot;lng&quot;:126.7565},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="1일차 13:30" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--bus">101</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13.5" rx="2.5"/><path d="M4 9.5h16"/><path d="M7.5 17v2.5M16.5 17v2.5"/><path d="M7.8 13.2h.01M16.2 13.2h.01"/></svg>버스</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 15분</span></span>
@@ -232,7 +253,7 @@
               <h3 class="step__title">김녕 → 성산일출봉 입구</h3>
               <p class="step__body">101번으로 세화를 지나 성산일출봉입구까지 이동합니다. 숙소가 성산항 쪽이라면 성산항입구에서 내리는 편이 가깝습니다.</p>
               
-              <div class="leg" id="leg-3" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;김녕해수욕장&quot;,&quot;lat&quot;:33.5561,&quot;lng&quot;:126.7565},&quot;to&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:25,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <div class="leg" id="leg-3" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;김녕해수욕장&quot;,&quot;lat&quot;:33.5561,&quot;lng&quot;:126.7565},&quot;to&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:25,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="1일차 15:20" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--bus">101</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13.5" rx="2.5"/><path d="M4 9.5h16"/><path d="M7.5 17v2.5M16.5 17v2.5"/><path d="M7.8 13.2h.01M16.2 13.2h.01"/></svg>버스</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 25분</span></span>
@@ -278,7 +299,7 @@
           </li>
         </ol>
       </section>
-      <section class="day" id="day2" aria-labelledby="day2-h">
+      <section class="day" id="day2" data-day-index="2" data-day-label="2일차" aria-labelledby="day2-h">
         <header class="day__head">
           <p class="day__label">DAY 02<span>2일차</span></p>
           <h2 id="day2-h">성산일출봉 → 우도 → 광치기해변</h2>
@@ -308,7 +329,7 @@
               <h3 class="step__title">성산일출봉 → 성산항 여객터미널 (도보)</h3>
               <p class="step__body">일출봉 입구에서 성산항까지는 해안도로를 따라 걸어 20분입니다. 배 표는 현장 발권도 되지만 주말·성수기에는 온라인 예매가 안전합니다. 신분증(여권 아님, 주민등록증·운전면허증)을 챙기세요.</p>
               
-              <div class="leg" id="leg-4" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;to&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;해안도로 도보&quot;,&quot;expectedMin&quot;:20,&quot;fare&quot;:&quot;무료&quot;}">
+              <div class="leg" id="leg-4" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;to&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;해안도로 도보&quot;,&quot;expectedMin&quot;:20,&quot;fare&quot;:&quot;무료&quot;}" data-leg-when="2일차 08:30" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.2" cy="4.6" r="1.6"/><path d="M11.4 8.2 8.6 13l3.4 1.8 1.2 5.2"/><path d="M11.4 8.2l4 2.1 1.2 3.4"/><path d="M10.5 20l-3 1"/></svg>도보</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 20분</span></span>
@@ -336,7 +357,7 @@
               <h3 class="step__title">성산항 → 우도 천진항 (여객선)</h3>
               <p class="step__body">우도로 들어가는 배는 성산항에서 30~60분 간격으로 뜹니다. 도항 시간이 짧은 대신 배편이 날씨에 민감하니, 출항 전 여객터미널 안내와 기상 상황을 확인하세요. 우도 안에서는 섬버스, 전동 카트, 자전거 중 하나를 고르면 됩니다.</p>
               <ul class="step__tips"><li>우도 입도 시 왕복 승선권을 함께 사고, 귀항 시간을 정해 두면 하루가 편해집니다.</li><li>우도 내 전동카트는 국제운전면허가 필요합니다. 한국 면허만 있다면 섬버스나 자전거를 권합니다.</li><li>강풍·풍랑주의보에는 결항될 수 있습니다. 결항 시 성산 코스로 대체하세요.</li></ul>
-              <div class="leg" id="leg-5" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;to&quot;:{&quot;name&quot;:&quot;우도 천진항&quot;,&quot;lat&quot;:33.5051,&quot;lng&quot;:126.949},&quot;mode&quot;:&quot;ferry&quot;,&quot;route&quot;:&quot;성산항 ↔ 우도 도항선&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;왕복 11,000원&quot;,&quot;liveUrl&quot;:&quot;https://www.udofamily.co.kr&quot;,&quot;liveLabel&quot;:&quot;우도 도항선 운항 안내&quot;}">
+              <div class="leg" id="leg-5" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;to&quot;:{&quot;name&quot;:&quot;우도 천진항&quot;,&quot;lat&quot;:33.5051,&quot;lng&quot;:126.949},&quot;mode&quot;:&quot;ferry&quot;,&quot;route&quot;:&quot;성산항 ↔ 우도 도항선&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;왕복 11,000원&quot;,&quot;liveUrl&quot;:&quot;https://www.udofamily.co.kr&quot;,&quot;liveLabel&quot;:&quot;우도 도항선 운항 안내&quot;}" data-leg-when="2일차 09:30" data-leg-tip="우도 입도 시 왕복 승선권을 함께 사고, 귀항 시간을 정해 두면 하루가 편해집니다.">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--ferry">도항선</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 14.5h17l-2.2 4.5H5.7L3.5 14.5Z"/><path d="M8 14.5V6.5h4.6l2.9 8"/><path d="M12 6.5V3.5"/></svg>여객선</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 15분</span></span>
@@ -390,7 +411,7 @@
               <h3 class="step__title">우도 천진항 → 성산항</h3>
               <p class="step__body">오후 3시 전후 배로 돌아옵니다. 성산항에 내리면 광치기해변까지 도보 25분, 택시로 5분 거리입니다.</p>
               
-              <div class="leg" id="leg-6" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우도 천진항&quot;,&quot;lat&quot;:33.5051,&quot;lng&quot;:126.949},&quot;to&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;mode&quot;:&quot;ferry&quot;,&quot;route&quot;:&quot;우도 → 성산 도항선&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;승선권 포함&quot;}">
+              <div class="leg" id="leg-6" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우도 천진항&quot;,&quot;lat&quot;:33.5051,&quot;lng&quot;:126.949},&quot;to&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;mode&quot;:&quot;ferry&quot;,&quot;route&quot;:&quot;우도 → 성산 도항선&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;승선권 포함&quot;}" data-leg-when="2일차 14:30" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--ferry">도항선</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 14.5h17l-2.2 4.5H5.7L3.5 14.5Z"/><path d="M8 14.5V6.5h4.6l2.9 8"/><path d="M12 6.5V3.5"/></svg>여객선</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 15분</span></span>
@@ -436,7 +457,7 @@
           </li>
         </ol>
       </section>
-      <section class="day" id="day3" aria-labelledby="day3-h">
+      <section class="day" id="day3" data-day-index="3" data-day-label="3일차" aria-labelledby="day3-h">
         <header class="day__head">
           <p class="day__label">DAY 03<span>3일차</span></p>
           <h2 id="day3-h">성산 → 세화 → 비자림 → 공항</h2>
@@ -453,7 +474,7 @@
               <h3 class="step__title">성산 → 세화환승정류장</h3>
               <p class="step__body">101번을 타고 세화로 올라옵니다. 세화환승정류장은 711-1번이 서는 거점이라 환승이 쉽습니다.</p>
               
-              <div class="leg" id="leg-7" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;to&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:20,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <div class="leg" id="leg-7" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;to&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:20,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="3일차 08:40" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--bus">101</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13.5" rx="2.5"/><path d="M4 9.5h16"/><path d="M7.5 17v2.5M16.5 17v2.5"/><path d="M7.8 13.2h.01M16.2 13.2h.01"/></svg>버스</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 20분</span></span>
@@ -481,7 +502,7 @@
               <h3 class="step__title">세화 → 비자림 (711-1번)</h3>
               <p class="step__body">김녕에서 송당을 거쳐 비자림으로 가는 읍면지선버스입니다. 하루 6회, 배차 간격이 1시간 이상이라 이 시간표가 이날 일정의 기준입니다. 비자림 정류장에 내리면 입구까지 도보 3분입니다.</p>
               <ul class="step__tips"><li>버스가 작아 만차일 수 있습니다. 정류장에 10분 전 도착하세요.</li><li>세화 기준 09:54 → 비자림 10:05 편이 오전 관람에 가장 알맞습니다.</li></ul>
-              <div class="leg" id="leg-8" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;to&quot;:{&quot;name&quot;:&quot;비자림&quot;,&quot;lat&quot;:33.4656,&quot;lng&quot;:126.8394},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;읍면지선 711-1번&quot;,&quot;expectedMin&quot;:11,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <div class="leg" id="leg-8" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;to&quot;:{&quot;name&quot;:&quot;비자림&quot;,&quot;lat&quot;:33.4656,&quot;lng&quot;:126.8394},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;읍면지선 711-1번&quot;,&quot;expectedMin&quot;:11,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="3일차 09:54" data-leg-tip="버스가 작아 만차일 수 있습니다. 정류장에 10분 전 도착하세요.">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--bus">711-1</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13.5" rx="2.5"/><path d="M4 9.5h16"/><path d="M7.5 17v2.5M16.5 17v2.5"/><path d="M7.8 13.2h.01M16.2 13.2h.01"/></svg>버스</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 11분</span></span>
@@ -522,7 +543,7 @@
               <h3 class="step__title">비자림 → 세화 → 성산 방향 (711-1번)</h3>
               <p class="step__body">비자림에서 11:26 편을 타면 세화에 11:37에 도착합니다. 여기서 101번으로 갈아타 공항까지 한 번에 갑니다. 이 편을 놓치면 다음 차는 12:07이라 점심과 공항 도착 시간이 함께 밀립니다.</p>
               
-              <div class="leg" id="leg-9" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;비자림&quot;,&quot;lat&quot;:33.4656,&quot;lng&quot;:126.8394},&quot;to&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;읍면지선 711-1번&quot;,&quot;expectedMin&quot;:11,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <div class="leg" id="leg-9" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;비자림&quot;,&quot;lat&quot;:33.4656,&quot;lng&quot;:126.8394},&quot;to&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;읍면지선 711-1번&quot;,&quot;expectedMin&quot;:11,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="3일차 11:26" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--bus">711-1</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13.5" rx="2.5"/><path d="M4 9.5h16"/><path d="M7.5 17v2.5M16.5 17v2.5"/><path d="M7.8 13.2h.01M16.2 13.2h.01"/></svg>버스</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 11분</span></span>
@@ -563,7 +584,7 @@
               <h3 class="step__title">세화 → 제주국제공항</h3>
               <p class="step__body">101번 급행버스로 공항까지 한 번에 갑니다. 도중에 함덕, 조천을 지나며, 공항에는 출발 20분 전쯤 도착합니다. 짐이 많다면 한 정거장 전인 제주버스터미널에서 내려 택시를 타는 방법도 있습니다.</p>
               <ul class="step__tips"><li>막차가 21:38이므로 늦은 비행기라도 대중교통으로 공항 이동이 가능합니다.</li><li>공항 도착 후 탑승 수속까지 40분 정도를 잡아 두세요.</li></ul>
-              <div class="leg" id="leg-10" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;to&quot;:{&quot;name&quot;:&quot;제주국제공항&quot;,&quot;lat&quot;:33.5104,&quot;lng&quot;:126.4914},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:77,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <div class="leg" id="leg-10" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;to&quot;:{&quot;name&quot;:&quot;제주국제공항&quot;,&quot;lat&quot;:33.5104,&quot;lng&quot;:126.4914},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:77,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="3일차 13:30" data-leg-tip="막차가 21:38이므로 늦은 비행기라도 대중교통으로 공항 이동이 가능합니다.">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--bus">101</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13.5" rx="2.5"/><path d="M4 9.5h16"/><path d="M7.5 17v2.5M16.5 17v2.5"/><path d="M7.8 13.2h.01M16.2 13.2h.01"/></svg>버스</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 77분</span></span>
@@ -599,7 +620,7 @@
           <span class="section-note__stamp" data-refresh-note></span>
         </p>
         <ol class="tt-list">
-          <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;제주국제공항&quot;,&quot;lat&quot;:33.5104,&quot;lng&quot;:126.4914},&quot;to&quot;:{&quot;name&quot;:&quot;함덕해수욕장&quot;,&quot;lat&quot;:33.5432,&quot;lng&quot;:126.6693},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번 · 2번 승차장&quot;,&quot;expectedMin&quot;:46,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+          <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;제주국제공항&quot;,&quot;lat&quot;:33.5104,&quot;lng&quot;:126.4914},&quot;to&quot;:{&quot;name&quot;:&quot;함덕해수욕장&quot;,&quot;lat&quot;:33.5432,&quot;lng&quot;:126.6693},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번 · 2번 승차장&quot;,&quot;expectedMin&quot;:46,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="1일차 09:40" data-leg-tip="짐이 있으면 기사님께 한 마디 하고 짐칸을 이용하고, 내릴 때도 미리 알려 주세요.">
                 <span class="tt__when">1일차<b>09:40</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--bus">101</span><span class="tt__mode">버스</span></span>
                 <span class="tt__path"><b>제주국제공항</b><i aria-hidden="true">→</i><b>함덕해수욕장</b><small>급행 101번 · 2번 승차장 · 2,000원</small></span>
@@ -610,7 +631,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=33.5104,126.4914&destination=33.5432,126.6693&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;함덕해수욕장&quot;,&quot;lat&quot;:33.5432,&quot;lng&quot;:126.6693},&quot;to&quot;:{&quot;name&quot;:&quot;김녕해수욕장&quot;,&quot;lat&quot;:33.5561,&quot;lng&quot;:126.7565},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;함덕해수욕장&quot;,&quot;lat&quot;:33.5432,&quot;lng&quot;:126.6693},&quot;to&quot;:{&quot;name&quot;:&quot;김녕해수욕장&quot;,&quot;lat&quot;:33.5561,&quot;lng&quot;:126.7565},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="1일차 13:30" data-leg-tip="">
                 <span class="tt__when">1일차<b>13:30</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--bus">101</span><span class="tt__mode">버스</span></span>
                 <span class="tt__path"><b>함덕해수욕장</b><i aria-hidden="true">→</i><b>김녕해수욕장</b><small>급행 101번 · 1,150원</small></span>
@@ -621,7 +642,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=33.5432,126.6693&destination=33.5561,126.7565&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;김녕해수욕장&quot;,&quot;lat&quot;:33.5561,&quot;lng&quot;:126.7565},&quot;to&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:25,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;김녕해수욕장&quot;,&quot;lat&quot;:33.5561,&quot;lng&quot;:126.7565},&quot;to&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:25,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="1일차 15:20" data-leg-tip="">
                 <span class="tt__when">1일차<b>15:20</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--bus">101</span><span class="tt__mode">버스</span></span>
                 <span class="tt__path"><b>김녕해수욕장</b><i aria-hidden="true">→</i><b>성산일출봉 입구</b><small>급행 101번 · 2,000원</small></span>
@@ -632,7 +653,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=33.5561,126.7565&destination=33.4586,126.9425&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;to&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;해안도로 도보&quot;,&quot;expectedMin&quot;:20,&quot;fare&quot;:&quot;무료&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;to&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;해안도로 도보&quot;,&quot;expectedMin&quot;:20,&quot;fare&quot;:&quot;무료&quot;}" data-leg-when="2일차 08:30" data-leg-tip="">
                 <span class="tt__when">2일차<b>08:30</b></span>
                 <span class="tt__badges"><span class="tt__mode">도보</span></span>
                 <span class="tt__path"><b>성산일출봉 입구</b><i aria-hidden="true">→</i><b>성산항 여객터미널</b><small>해안도로 도보 · 무료</small></span>
@@ -643,7 +664,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=33.4586,126.9425&destination=33.4726,126.9284&travelmode=walking&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;to&quot;:{&quot;name&quot;:&quot;우도 천진항&quot;,&quot;lat&quot;:33.5051,&quot;lng&quot;:126.949},&quot;mode&quot;:&quot;ferry&quot;,&quot;route&quot;:&quot;성산항 ↔ 우도 도항선&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;왕복 11,000원&quot;,&quot;liveUrl&quot;:&quot;https://www.udofamily.co.kr&quot;,&quot;liveLabel&quot;:&quot;우도 도항선 운항 안내&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;to&quot;:{&quot;name&quot;:&quot;우도 천진항&quot;,&quot;lat&quot;:33.5051,&quot;lng&quot;:126.949},&quot;mode&quot;:&quot;ferry&quot;,&quot;route&quot;:&quot;성산항 ↔ 우도 도항선&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;왕복 11,000원&quot;,&quot;liveUrl&quot;:&quot;https://www.udofamily.co.kr&quot;,&quot;liveLabel&quot;:&quot;우도 도항선 운항 안내&quot;}" data-leg-when="2일차 09:30" data-leg-tip="우도 입도 시 왕복 승선권을 함께 사고, 귀항 시간을 정해 두면 하루가 편해집니다.">
                 <span class="tt__when">2일차<b>09:30</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--ferry">도항선</span><span class="tt__mode">여객선</span></span>
                 <span class="tt__path"><b>성산항 여객터미널</b><i aria-hidden="true">→</i><b>우도 천진항</b><small>성산항 ↔ 우도 도항선 · 왕복 11,000원</small></span>
@@ -654,7 +675,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=33.4726,126.9284&destination=33.5051,126.949&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우도 천진항&quot;,&quot;lat&quot;:33.5051,&quot;lng&quot;:126.949},&quot;to&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;mode&quot;:&quot;ferry&quot;,&quot;route&quot;:&quot;우도 → 성산 도항선&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;승선권 포함&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우도 천진항&quot;,&quot;lat&quot;:33.5051,&quot;lng&quot;:126.949},&quot;to&quot;:{&quot;name&quot;:&quot;성산항 여객터미널&quot;,&quot;lat&quot;:33.4726,&quot;lng&quot;:126.9284},&quot;mode&quot;:&quot;ferry&quot;,&quot;route&quot;:&quot;우도 → 성산 도항선&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;승선권 포함&quot;}" data-leg-when="2일차 14:30" data-leg-tip="">
                 <span class="tt__when">2일차<b>14:30</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--ferry">도항선</span><span class="tt__mode">여객선</span></span>
                 <span class="tt__path"><b>우도 천진항</b><i aria-hidden="true">→</i><b>성산항 여객터미널</b><small>우도 → 성산 도항선 · 승선권 포함</small></span>
@@ -665,7 +686,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=33.5051,126.949&destination=33.4726,126.9284&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;to&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:20,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;성산일출봉 입구&quot;,&quot;lat&quot;:33.4586,&quot;lng&quot;:126.9425},&quot;to&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:20,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="3일차 08:40" data-leg-tip="">
                 <span class="tt__when">3일차<b>08:40</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--bus">101</span><span class="tt__mode">버스</span></span>
                 <span class="tt__path"><b>성산일출봉 입구</b><i aria-hidden="true">→</i><b>세화환승정류장</b><small>급행 101번 · 1,150원</small></span>
@@ -676,7 +697,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=33.4586,126.9425&destination=33.5236,126.8496&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;to&quot;:{&quot;name&quot;:&quot;비자림&quot;,&quot;lat&quot;:33.4656,&quot;lng&quot;:126.8394},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;읍면지선 711-1번&quot;,&quot;expectedMin&quot;:11,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;to&quot;:{&quot;name&quot;:&quot;비자림&quot;,&quot;lat&quot;:33.4656,&quot;lng&quot;:126.8394},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;읍면지선 711-1번&quot;,&quot;expectedMin&quot;:11,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="3일차 09:54" data-leg-tip="버스가 작아 만차일 수 있습니다. 정류장에 10분 전 도착하세요.">
                 <span class="tt__when">3일차<b>09:54</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--bus">711-1</span><span class="tt__mode">버스</span></span>
                 <span class="tt__path"><b>세화환승정류장</b><i aria-hidden="true">→</i><b>비자림</b><small>읍면지선 711-1번 · 1,150원</small></span>
@@ -687,7 +708,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=33.5236,126.8496&destination=33.4656,126.8394&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;비자림&quot;,&quot;lat&quot;:33.4656,&quot;lng&quot;:126.8394},&quot;to&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;읍면지선 711-1번&quot;,&quot;expectedMin&quot;:11,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;비자림&quot;,&quot;lat&quot;:33.4656,&quot;lng&quot;:126.8394},&quot;to&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;읍면지선 711-1번&quot;,&quot;expectedMin&quot;:11,&quot;fare&quot;:&quot;1,150원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="3일차 11:26" data-leg-tip="">
                 <span class="tt__when">3일차<b>11:26</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--bus">711-1</span><span class="tt__mode">버스</span></span>
                 <span class="tt__path"><b>비자림</b><i aria-hidden="true">→</i><b>세화환승정류장</b><small>읍면지선 711-1번 · 1,150원</small></span>
@@ -698,7 +719,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=33.4656,126.8394&destination=33.5236,126.8496&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;to&quot;:{&quot;name&quot;:&quot;제주국제공항&quot;,&quot;lat&quot;:33.5104,&quot;lng&quot;:126.4914},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:77,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;세화환승정류장&quot;,&quot;lat&quot;:33.5236,&quot;lng&quot;:126.8496},&quot;to&quot;:{&quot;name&quot;:&quot;제주국제공항&quot;,&quot;lat&quot;:33.5104,&quot;lng&quot;:126.4914},&quot;mode&quot;:&quot;bus&quot;,&quot;route&quot;:&quot;급행 101번&quot;,&quot;expectedMin&quot;:77,&quot;fare&quot;:&quot;2,000원&quot;,&quot;liveUrl&quot;:&quot;https://bus.jeju.go.kr&quot;,&quot;liveLabel&quot;:&quot;제주버스정보 실시간 도착&quot;}" data-leg-when="3일차 13:30" data-leg-tip="막차가 21:38이므로 늦은 비행기라도 대중교통으로 공항 이동이 가능합니다.">
                 <span class="tt__when">3일차<b>13:30</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--bus">101</span><span class="tt__mode">버스</span></span>
                 <span class="tt__path"><b>세화환승정류장</b><i aria-hidden="true">→</i><b>제주국제공항</b><small>급행 101번 · 2,000원</small></span>
@@ -732,7 +753,7 @@
           <button class="chip-filter" type="button" data-spot-time="afternoon" aria-pressed="false">오후</button>
           <button class="chip-filter" type="button" data-spot-time="evening" aria-pressed="false">저녁</button>
         </div>
-        <div class="spot-grid">
+        <div class="spot-grid rail--spots">
           <article class="spot-card" data-spot
                  data-styles="walk|family"
                  data-times="morning">
@@ -830,13 +851,14 @@
             </p>
           </article>
         </div>
+        <p class="rail-hint rail-hint--spots">옆으로 넘겨 보세요</p>
         <p class="panel__empty" data-spot-empty hidden>이 조건에 맞는 스팟이 없습니다. 다른 스타일이나 시간대를 골라 보세요.</p>
       </section>
 
       <section id="alternatives" class="article-section">
         <h2>이렇게 바꿔도 됩니다 — 대안 코스</h2>
         <p class="section-note">날씨, 체력, 동행에 따라 코스를 바꿀 때 참고하세요.</p>
-        <div class="alt-list">
+        <div class="alt-list rail--alts">
           <article class="alt-card">
             <h3>아이와 함께라면: 만장굴·김녕미로공원으로 대체</h3>
             <p>비자림 대신 김녕에서 만장굴과 미로공원을 도는 코스. 버스 이동이 짧고 볼거리가 실내 위주입니다.</p>
@@ -856,6 +878,7 @@
             <p class="alt-card__diff">소요 시간 +60분 · 무료 (버스 1,150원)</p>
           </article>
         </div>
+        <p class="rail-hint rail-hint--alts">옆으로 넘겨 보세요</p>
       </section>
 
       <section id="checklist" class="article-section">
@@ -955,6 +978,20 @@
       </div>
     </aside>
   </div>
+</div>
+
+<!-- 모바일 엄지 시트: 이동 구간 -->
+<div class="sheet-layer" data-sheet-layer="leg">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--leg" role="dialog" aria-modal="true" aria-labelledby="leg-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker" data-leg-sheet-kicker>이동 구간</p>
+      <h2 id="leg-sheet-h" data-leg-sheet-title>구간 정보</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-leg-sheet-body></div>
+  </section>
 </div>
 
 </main>

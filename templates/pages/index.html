@@ -38,6 +38,23 @@
   </div>
 </section>
 
+<section class="section section--now" id="now" aria-labelledby="now-h">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">NOW — 한 손으로</p>
+      <h2 id="now-h">지금, 손끝에서</h2>
+    </div>
+    <div class="ticker" role="group" aria-label="가이드 첫 구간 상태">
+      {{LIVE_TICKER}}
+      <button class="ticker__refresh" type="button" data-live-refresh><span class="live-dot" aria-hidden="true"></span><span data-live-count>실시간 조회</span></button>
+    </div>
+    <p class="rail-hint">옆으로 넘겨 보세요 · 가이드 <strong>{{TOTAL_COUNT}}</strong>편</p>
+    <div class="rail" role="list" aria-label="가이드 카드">
+      {{NOW_RAIL}}
+    </div>
+  </div>
+</section>
+
 <section class="section section--tool" id="quick">
   <div class="container">
     <div class="section-head section-head--split">
@@ -217,4 +234,109 @@
     <p class="ad-slot__label">ADVERTISEMENT</p>
     <div class="ad-slot__inner">Google AdSense · 728×90</div>
   </div>
+</div>
+
+<!-- 모바일 엄지 독 — 하단에 붙어 있는 빠른 실행 -->
+<div class="dock" role="group" aria-label="빠른 실행">
+  <button class="dock__btn" type="button" data-sheet-open="filters">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+    필터
+  </button>
+  <button class="dock__btn dock__btn--solid" type="button" data-sheet-open="quick">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 6 12h4.5L10 20.5 18 11h-4.5z"/></svg>
+    코스 추천
+  </button>
+</div>
+
+<!-- 바텀 시트: 필터 -->
+<div class="sheet-layer" data-sheet-layer="filters">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-filters-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">FILTER</p>
+      <h2 id="sheet-filters-h">가이드 걸러 보기</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body">
+      <label class="visually-hidden" for="sheet-hub-search">가이드 검색</label>
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="sheet-hub-search" type="search" placeholder="지역·테마 검색" data-hub-search autocomplete="off">
+      </div>
+      <p class="sheet__label">지역</p>
+      <div class="chips-scroll" role="group" aria-label="지역 필터 (시트)">
+        <button class="chip-filter" type="button" data-region-filter="all" aria-pressed="true">전체</button>
+        <button class="chip-filter" type="button" data-region-filter="domestic" aria-pressed="false">국내</button>
+        <button class="chip-filter" type="button" data-region-filter="overseas" aria-pressed="false">해외</button>
+      </div>
+      <p class="sheet__label">테마</p>
+      <div class="chips-scroll" role="group" aria-label="테마 필터 (시트)">
+        <button class="chip-filter" type="button" data-theme-filter="all" aria-pressed="true">전체 테마</button>
+        {{THEME_CHIPS}}
+      </div>
+      <p class="sheet__count"><strong data-hub-count>{{TOTAL_COUNT}}</strong>개의 가이드</p>
+    </div>
+    <div class="sheet__foot">
+      <button class="btn btn--solid" type="button" data-sheet-apply>결과 보기</button>
+    </div>
+  </section>
+</div>
+
+<!-- 바텀 시트: 코스 추천 -->
+<div class="sheet-layer" data-sheet-layer="quick">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-quick-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">TOOL 01</p>
+      <h2 id="sheet-quick-h">지금, 어디로 어떻게 갈까</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body">
+      <div class="tool tool--compact" data-quick-widget>
+        <form class="tool__form" data-quick-form>
+          <label class="field">
+            <span class="field__label">지역</span>
+            <span class="field__control">
+              <select data-quick-region name="region-sheet">
+                <option value="all">전체 지역</option>
+                <option value="jeju">제주</option>
+                <option value="busan">부산</option>
+                <option value="tokyo">도쿄</option>
+              </select>
+            </span>
+          </label>
+          <label class="field">
+            <span class="field__label">이동 스타일</span>
+            <span class="field__control">
+              <select data-quick-style name="style-sheet">
+                <option value="all">상관없음</option>
+                <option value="walk">뚜벅이 · 대중교통</option>
+                <option value="family">아이와 함께</option>
+                <option value="budget">가성비</option>
+                <option value="food">미식</option>
+              </select>
+            </span>
+          </label>
+          <label class="field">
+            <span class="field__label">시간대</span>
+            <span class="field__control">
+              <select data-quick-time name="time-sheet">
+                <option value="now">지금 이 시간</option>
+                <option value="morning">오전 06–12시</option>
+                <option value="afternoon">오후 12–17시</option>
+                <option value="evening">저녁 17–21시</option>
+                <option value="night">야간 21시 이후</option>
+              </select>
+            </span>
+          </label>
+          <button class="btn btn--solid tool__submit" type="submit">코스 추천받기</button>
+        </form>
+        <div class="tool__result" data-quick-result aria-live="polite">
+          <p class="tool__hint">조건을 고르면 코스와 구간별 예상 시간이 여기에 표시됩니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>

@@ -20,7 +20,25 @@
   </header>
 
   <div class="article-layout">
-    <article class="article">
+    <article class="article" data-article>
+      <div class="daytabs" data-daytabs>
+        <div class="daytabs__row">
+          <div class="seg seg--days" role="group" aria-label="일차 선택" data-day-seg>
+            <span class="seg__ind" aria-hidden="true"></span>
+            {{DAY_TABS}}
+          </div>
+          <button class="livechip" type="button" data-live-refresh>
+            <span class="live-dot" aria-hidden="true"></span><span data-live-count>실시간 조회</span>
+          </button>
+        </div>
+        <div class="seg seg--views" role="group" aria-label="보기 전환" data-view-seg>
+          <span class="seg__ind" aria-hidden="true"></span>
+          <button class="seg__btn" type="button" data-view-tab="timeline" aria-pressed="true">타임라인</button>
+          <button class="seg__btn" type="button" data-view-tab="transit" aria-pressed="false">실시간 교통</button>
+          <button class="seg__btn" type="button" data-view-tab="spots" aria-pressed="false">추천 스팟</button>
+        </div>
+      </div>
+
       <figure class="article-cover">
         <img src="../{{COVER}}" alt="{{COVER_ALT}}" width="1200" height="675" fetchpriority="high">
         <figcaption>{{COVER_ALT}}</figcaption>
@@ -81,18 +99,20 @@
           <button class="chip-filter" type="button" data-spot-time="afternoon" aria-pressed="false">오후</button>
           <button class="chip-filter" type="button" data-spot-time="evening" aria-pressed="false">저녁</button>
         </div>
-        <div class="spot-grid">
+        <div class="spot-grid rail--spots">
           {{SPOT_CARDS}}
         </div>
+        <p class="rail-hint rail-hint--spots">옆으로 넘겨 보세요</p>
         <p class="panel__empty" data-spot-empty hidden>이 조건에 맞는 스팟이 없습니다. 다른 스타일이나 시간대를 골라 보세요.</p>
       </section>
 
       <section id="alternatives" class="article-section">
         <h2>이렇게 바꿔도 됩니다 — 대안 코스</h2>
         <p class="section-note">날씨, 체력, 동행에 따라 코스를 바꿀 때 참고하세요.</p>
-        <div class="alt-list">
+        <div class="alt-list rail--alts">
           {{ALT_CARDS}}
         </div>
+        <p class="rail-hint rail-hint--alts">옆으로 넘겨 보세요</p>
       </section>
 
       <section id="checklist" class="article-section">
@@ -161,4 +181,18 @@
       </div>
     </aside>
   </div>
+</div>
+
+<!-- 모바일 엄지 시트: 이동 구간 -->
+<div class="sheet-layer" data-sheet-layer="leg">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--leg" role="dialog" aria-modal="true" aria-labelledby="leg-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker" data-leg-sheet-kicker>이동 구간</p>
+      <h2 id="leg-sheet-h" data-leg-sheet-title>구간 정보</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-leg-sheet-body></div>
+  </section>
 </div>

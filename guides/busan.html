@@ -83,7 +83,27 @@
   </header>
 
   <div class="article-layout">
-    <article class="article">
+    <article class="article" data-article>
+      <div class="daytabs" data-daytabs>
+        <div class="daytabs__row">
+          <div class="seg seg--days" role="group" aria-label="일차 선택" data-day-seg>
+            <span class="seg__ind" aria-hidden="true"></span>
+            <button class="seg__btn" type="button" data-day-tab="all" aria-pressed="true">전체</button>
+            <button class="seg__btn" type="button" data-day-tab="1" aria-pressed="false">1일차</button>
+            <button class="seg__btn" type="button" data-day-tab="2" aria-pressed="false">2일차</button>
+          </div>
+          <button class="livechip" type="button" data-live-refresh>
+            <span class="live-dot" aria-hidden="true"></span><span data-live-count>실시간 조회</span>
+          </button>
+        </div>
+        <div class="seg seg--views" role="group" aria-label="보기 전환" data-view-seg>
+          <span class="seg__ind" aria-hidden="true"></span>
+          <button class="seg__btn" type="button" data-view-tab="timeline" aria-pressed="true">타임라인</button>
+          <button class="seg__btn" type="button" data-view-tab="transit" aria-pressed="false">실시간 교통</button>
+          <button class="seg__btn" type="button" data-view-tab="spots" aria-pressed="false">추천 스팟</button>
+        </div>
+      </div>
+
       <figure class="article-cover">
         <img src="../assets/cover-busan.svg" alt="부산 해안선과 KTX·해변열차 노선을 가는 선으로 그린 에디토리얼 커버" width="1200" height="675" fetchpriority="high">
         <figcaption>부산 해안선과 KTX·해변열차 노선을 가는 선으로 그린 에디토리얼 커버</figcaption>
@@ -107,7 +127,7 @@
           <li class="tag">부산역으로 되돌아오는 방향으로만 움직이는 서쪽 코스</li></ul>
       </section>
 
-      <section class="day" id="day1" aria-labelledby="day1-h">
+      <section class="day" id="day1" data-day-index="1" data-day-label="1일차" aria-labelledby="day1-h">
         <header class="day__head">
           <p class="day__label">DAY 01<span>1일차</span></p>
           <h2 id="day1-h">부산역 → 해변열차 → 청사포 → 광안리</h2>
@@ -124,7 +144,7 @@
               <h3 class="step__title">서울역 → 부산역 (KTX)</h3>
               <p class="step__body">토요일 아침 첫 편을 타면 09:30 전후로 부산역에 도착합니다. 주말 KTX는 일주일 전에 매진되는 경우가 많으니 예매는 1개월 전에 하는 편이 안전합니다.</p>
               <ul class="step__tips"><li>부산역 1층 관광안내소에서 지도를 받으면 동선 짜기가 편합니다.</li><li>짐은 부산역 물품보관함에 맡기고 가는 방법도 있습니다. 1일 3,000~5,000원대입니다.</li></ul>
-              <div class="leg" id="leg-1" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;서울역&quot;,&quot;lat&quot;:37.5547,&quot;lng&quot;:126.9707},&quot;to&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;KTX 경부선&quot;,&quot;expectedMin&quot;:150,&quot;fare&quot;:&quot;59,800원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 승차권 조회&quot;}">
+              <div class="leg" id="leg-1" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;서울역&quot;,&quot;lat&quot;:37.5547,&quot;lng&quot;:126.9707},&quot;to&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;KTX 경부선&quot;,&quot;expectedMin&quot;:150,&quot;fare&quot;:&quot;59,800원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 승차권 조회&quot;}" data-leg-when="1일차 07:00" data-leg-tip="부산역 1층 관광안내소에서 지도를 받으면 동선 짜기가 편합니다.">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--rail">KTX</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 150분</span></span>
@@ -152,7 +172,7 @@
               <h3 class="step__title">부산역 → 중동역 (미포 입구)</h3>
               <p class="step__body">1호선으로 서면까지 간 뒤 2호선으로 갈아타 중동역에서 내립니다. 중동역 7번 출구에서 미포정거장까지 도보 15분입니다. 택시를 타면 25분, 1만 5천 원 정도입니다.</p>
               <ul class="step__tips"><li>부산 지하철은 교통카드로 환승 할인이 적용됩니다.</li><li>중동역에서 해변열차까지 걷는 길에 해운대해수욕장 동쪽 끝이 나옵니다.</li></ul>
-              <div class="leg" id="leg-2" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;to&quot;:{&quot;name&quot;:&quot;중동역&quot;,&quot;lat&quot;:35.1663,&quot;lng&quot;:129.1686},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;1호선 → 서면 환승 → 2호선&quot;,&quot;expectedMin&quot;:50,&quot;fare&quot;:&quot;1,700원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}">
+              <div class="leg" id="leg-2" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;to&quot;:{&quot;name&quot;:&quot;중동역&quot;,&quot;lat&quot;:35.1663,&quot;lng&quot;:129.1686},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;1호선 → 서면 환승 → 2호선&quot;,&quot;expectedMin&quot;:50,&quot;fare&quot;:&quot;1,700원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}" data-leg-when="1일차 09:50" data-leg-tip="부산 지하철은 교통카드로 환승 할인이 적용됩니다.">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--rail">1</span><span class="lbadge lbadge--rail">2</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.2-3.2M20 16H7l3.2 3.2"/></svg>환승</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 50분</span></span>
@@ -180,7 +200,7 @@
               <h3 class="step__title">해운대 해변열차 — 미포 → 청사포</h3>
               <p class="step__body">해안 절벽을 따라 달리는 관광열차입니다. 미포에서 청사포까지 2.3km, 청사포에서 송정까지 이어집니다. 동절기(11~2월)는 09:00~19:00 운행하고, 성수기에는 21:30까지 연장됩니다.</p>
               <ul class="step__tips"><li>예매는 4주 뒤 날짜까지 매주 화요일 07:00에 열립니다. 주말은 일찍 마감되니 미리 예약하세요.</li><li>출발 10분 전에 탑승 대기가 마감됩니다. 여유 있게 도착하세요.</li><li>1회권은 내리면 다시 탈 수 없습니다. 여러 번 타려면 2회권(14,000원)이나 모든역권(16,000원)을 사세요.</li></ul>
-              <div class="leg" id="leg-3" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대블루라인파크 미포정거장&quot;,&quot;lat&quot;:35.1601,&quot;lng&quot;:129.1719},&quot;to&quot;:{&quot;name&quot;:&quot;청사포정거장&quot;,&quot;lat&quot;:35.1621,&quot;lng&quot;:129.1898},&quot;mode&quot;:&quot;tram&quot;,&quot;route&quot;:&quot;해운대 해변열차&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;8,000~10,000원&quot;,&quot;liveUrl&quot;:&quot;https://www.bluelinepark.com/beachTramTime.do&quot;,&quot;liveLabel&quot;:&quot;블루라인파크 운행 안내&quot;}">
+              <div class="leg" id="leg-3" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대블루라인파크 미포정거장&quot;,&quot;lat&quot;:35.1601,&quot;lng&quot;:129.1719},&quot;to&quot;:{&quot;name&quot;:&quot;청사포정거장&quot;,&quot;lat&quot;:35.1621,&quot;lng&quot;:129.1898},&quot;mode&quot;:&quot;tram&quot;,&quot;route&quot;:&quot;해운대 해변열차&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;8,000~10,000원&quot;,&quot;liveUrl&quot;:&quot;https://www.bluelinepark.com/beachTramTime.do&quot;,&quot;liveLabel&quot;:&quot;블루라인파크 운행 안내&quot;}" data-leg-when="1일차 11:00" data-leg-tip="예매는 4주 뒤 날짜까지 매주 화요일 07:00에 열립니다. 주말은 일찍 마감되니 미리 예약하세요.">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--rail">해변열차</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5" width="13" height="11" rx="2.5"/><path d="M5.5 11h13"/><path d="M12 5V2.5M9 16v3M15 16v3"/></svg>열차</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 15분</span></span>
@@ -234,7 +254,7 @@
               <h3 class="step__title">청사포 → 송정 (해변열차 계속)</h3>
               <p class="step__body">열차를 다시 타고 종점 송정까지 갑니다. 송정해수욕장은 해운대보다 한적하고, 서핑하는 사람들이 많아 분위기가 다릅니다.</p>
               
-              <div class="leg" id="leg-4" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;청사포정거장&quot;,&quot;lat&quot;:35.1621,&quot;lng&quot;:129.1898},&quot;to&quot;:{&quot;name&quot;:&quot;송정정거장&quot;,&quot;lat&quot;:35.1786,&quot;lng&quot;:129.1996},&quot;mode&quot;:&quot;tram&quot;,&quot;route&quot;:&quot;해운대 해변열차&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;모든역권 포함&quot;,&quot;liveUrl&quot;:&quot;https://www.bluelinepark.com/beachTramTime.do&quot;,&quot;liveLabel&quot;:&quot;블루라인파크 운행 안내&quot;}">
+              <div class="leg" id="leg-4" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;청사포정거장&quot;,&quot;lat&quot;:35.1621,&quot;lng&quot;:129.1898},&quot;to&quot;:{&quot;name&quot;:&quot;송정정거장&quot;,&quot;lat&quot;:35.1786,&quot;lng&quot;:129.1996},&quot;mode&quot;:&quot;tram&quot;,&quot;route&quot;:&quot;해운대 해변열차&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;모든역권 포함&quot;,&quot;liveUrl&quot;:&quot;https://www.bluelinepark.com/beachTramTime.do&quot;,&quot;liveLabel&quot;:&quot;블루라인파크 운행 안내&quot;}" data-leg-when="1일차 14:40" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--rail">해변열차</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5" width="13" height="11" rx="2.5"/><path d="M5.5 11h13"/><path d="M12 5V2.5M9 16v3M15 16v3"/></svg>열차</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 10분</span></span>
@@ -275,7 +295,7 @@
               <h3 class="step__title">송정역 → 해운대역 (동해선)</h3>
               <p class="step__body">동해선을 타고 해운대역으로 돌아옵니다. 해운대역에서 숙소까지는 도보 또는 버스로 10분 거리입니다.</p>
               
-              <div class="leg" id="leg-5" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;동해선 송정역&quot;,&quot;lat&quot;:35.1812,&quot;lng&quot;:129.1987},&quot;to&quot;:{&quot;name&quot;:&quot;동해선 해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;동해선 광역전철&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 열차 시각 조회&quot;}">
+              <div class="leg" id="leg-5" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;동해선 송정역&quot;,&quot;lat&quot;:35.1812,&quot;lng&quot;:129.1987},&quot;to&quot;:{&quot;name&quot;:&quot;동해선 해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;동해선 광역전철&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 열차 시각 조회&quot;}" data-leg-when="1일차 16:40" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--rail">동해선</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 10분</span></span>
@@ -316,7 +336,7 @@
               <h3 class="step__title">광안리 저녁 &amp; 광안대교 야경</h3>
               <p class="step__body">해운대에서 2호선으로 두 정거장, 광안역에서 도보 10분이면 광안리해수욕장입니다. 밤 8시 전후로 광안대교 조명이 켜지고, 해변 앞 횟집과 포장마차가 늘어섭니다.</p>
               <ul class="step__tips"><li>불꽃축제·드론쇼가 있는 날은 해변이 매우 혼잡합니다. 일정과 겹치면 미리 확인하세요.</li><li>광안리에서 해운대로 돌아오는 막차는 24시 전후입니다.</li></ul>
-              <div class="leg" id="leg-6" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;to&quot;:{&quot;name&quot;:&quot;광안역&quot;,&quot;lat&quot;:35.1531,&quot;lng&quot;:129.1186},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;2호선&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}">
+              <div class="leg" id="leg-6" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;to&quot;:{&quot;name&quot;:&quot;광안역&quot;,&quot;lat&quot;:35.1531,&quot;lng&quot;:129.1186},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;2호선&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}" data-leg-when="1일차 19:00" data-leg-tip="불꽃축제·드론쇼가 있는 날은 해변이 매우 혼잡합니다. 일정과 겹치면 미리 확인하세요.">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--rail">2</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7.6 14.6V9.6l4.4 3.5 4.4-3.5v5"/></svg>지하철</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 10분</span></span>
@@ -336,7 +356,7 @@
           </li>
         </ol>
       </section>
-      <section class="day" id="day2" aria-labelledby="day2-h">
+      <section class="day" id="day2" data-day-index="2" data-day-label="2일차" aria-labelledby="day2-h">
         <header class="day__head">
           <p class="day__label">DAY 02<span>2일차</span></p>
           <h2 id="day2-h">감천문화마을 → 자갈치 → 남포동 → 부산역</h2>
@@ -353,7 +373,7 @@
               <h3 class="step__title">해운대 → 감천문화마을</h3>
               <p class="step__body">2호선으로 서면까지 간 뒤 1호선 토성역에서 내려 마을버스 2-2로 갈아탑니다. 토성역에서 감천문화마을 입구까지 버스로 10분, 경사진 골목이 시작됩니다.</p>
               <ul class="step__tips"><li>마을버스 2-2는 15분 간격입니다. 택시를 타면 토성역에서 5분, 5,000원 정도입니다.</li><li>짐은 숙소에 맡기고 오거나 부산역 물품보관함을 이용하세요. 골목이 가파릅니다.</li></ul>
-              <div class="leg" id="leg-7" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;to&quot;:{&quot;name&quot;:&quot;감천문화마을&quot;,&quot;lat&quot;:35.0975,&quot;lng&quot;:129.0106},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;2호선 → 서면 환승 → 1호선 토성역 → 마을버스 2-2&quot;,&quot;expectedMin&quot;:60,&quot;fare&quot;:&quot;1,900원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}">
+              <div class="leg" id="leg-7" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;to&quot;:{&quot;name&quot;:&quot;감천문화마을&quot;,&quot;lat&quot;:35.0975,&quot;lng&quot;:129.0106},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;2호선 → 서면 환승 → 1호선 토성역 → 마을버스 2-2&quot;,&quot;expectedMin&quot;:60,&quot;fare&quot;:&quot;1,900원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}" data-leg-when="2일차 08:30" data-leg-tip="마을버스 2-2는 15분 간격입니다. 택시를 타면 토성역에서 5분, 5,000원 정도입니다.">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--rail">2</span><span class="lbadge lbadge--rail">1</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.2-3.2M20 16H7l3.2 3.2"/></svg>환승</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 60분</span></span>
@@ -394,7 +414,7 @@
               <h3 class="step__title">감천문화마을 → 자갈치시장</h3>
               <p class="step__body">마을버스로 토성역까지 내려와 1호선으로 자갈치역까지 세 정거장. 자갈치역 10번 출구로 나오면 시장 입구입니다.</p>
               
-              <div class="leg" id="leg-8" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;감천문화마을&quot;,&quot;lat&quot;:35.0975,&quot;lng&quot;:129.0106},&quot;to&quot;:{&quot;name&quot;:&quot;자갈치시장&quot;,&quot;lat&quot;:35.0966,&quot;lng&quot;:129.0306},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;마을버스 2-2 → 1호선&quot;,&quot;expectedMin&quot;:25,&quot;fare&quot;:&quot;1,600원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}">
+              <div class="leg" id="leg-8" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;감천문화마을&quot;,&quot;lat&quot;:35.0975,&quot;lng&quot;:129.0106},&quot;to&quot;:{&quot;name&quot;:&quot;자갈치시장&quot;,&quot;lat&quot;:35.0966,&quot;lng&quot;:129.0306},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;마을버스 2-2 → 1호선&quot;,&quot;expectedMin&quot;:25,&quot;fare&quot;:&quot;1,600원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}" data-leg-when="2일차 11:40" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--rail">1</span><span class="lbadge lbadge--bus">2-2</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.2-3.2M20 16H7l3.2 3.2"/></svg>환승</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 25분</span></span>
@@ -448,7 +468,7 @@
               <h3 class="step__title">남포역 → 부산역</h3>
               <p class="step__body">1호선으로 두 정거장이면 부산역입니다. KTX 출발 30분 전에는 역에 도착하도록 시간을 잡으세요.</p>
               
-              <div class="leg" id="leg-9" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;남포역&quot;,&quot;lat&quot;:35.0976,&quot;lng&quot;:129.0344},&quot;to&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;1호선&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}">
+              <div class="leg" id="leg-9" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;남포역&quot;,&quot;lat&quot;:35.0976,&quot;lng&quot;:129.0344},&quot;to&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;1호선&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}" data-leg-when="2일차 15:30" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--rail">1</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7.6 14.6V9.6l4.4 3.5 4.4-3.5v5"/></svg>지하철</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 5분</span></span>
@@ -476,7 +496,7 @@
               <h3 class="step__title">부산역 → 서울역 (KTX)</h3>
               <p class="step__body">일요일 오후 KTX는 만차가 많습니다. 예매한 좌석을 확인하고, 역 안 매장에서 간식을 사 두면 좋습니다. 부산역 맞은편 초량 이바구길을 30분쯤 걷는 일정을 넣어도 좋습니다.</p>
               
-              <div class="leg" id="leg-10" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;to&quot;:{&quot;name&quot;:&quot;서울역&quot;,&quot;lat&quot;:37.5547,&quot;lng&quot;:126.9707},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;KTX 경부선&quot;,&quot;expectedMin&quot;:150,&quot;fare&quot;:&quot;59,800원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 승차권 조회&quot;}">
+              <div class="leg" id="leg-10" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;to&quot;:{&quot;name&quot;:&quot;서울역&quot;,&quot;lat&quot;:37.5547,&quot;lng&quot;:126.9707},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;KTX 경부선&quot;,&quot;expectedMin&quot;:150,&quot;fare&quot;:&quot;59,800원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 승차권 조회&quot;}" data-leg-when="2일차 16:30" data-leg-tip="">
               <div class="leg__top">
                 <span class="leg__lines"><span class="lbadge lbadge--rail">KTX</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 150분</span></span>
@@ -512,7 +532,7 @@
           <span class="section-note__stamp" data-refresh-note></span>
         </p>
         <ol class="tt-list">
-          <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;서울역&quot;,&quot;lat&quot;:37.5547,&quot;lng&quot;:126.9707},&quot;to&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;KTX 경부선&quot;,&quot;expectedMin&quot;:150,&quot;fare&quot;:&quot;59,800원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 승차권 조회&quot;}">
+          <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;서울역&quot;,&quot;lat&quot;:37.5547,&quot;lng&quot;:126.9707},&quot;to&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;KTX 경부선&quot;,&quot;expectedMin&quot;:150,&quot;fare&quot;:&quot;59,800원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 승차권 조회&quot;}" data-leg-when="1일차 07:00" data-leg-tip="부산역 1층 관광안내소에서 지도를 받으면 동선 짜기가 편합니다.">
                 <span class="tt__when">1일차<b>07:00</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">KTX</span><span class="tt__mode">철도</span></span>
                 <span class="tt__path"><b>서울역</b><i aria-hidden="true">→</i><b>부산역</b><small>KTX 경부선 · 59,800원</small></span>
@@ -523,7 +543,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=37.5547,126.9707&destination=35.1151,129.0413&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;to&quot;:{&quot;name&quot;:&quot;중동역&quot;,&quot;lat&quot;:35.1663,&quot;lng&quot;:129.1686},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;1호선 → 서면 환승 → 2호선&quot;,&quot;expectedMin&quot;:50,&quot;fare&quot;:&quot;1,700원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;to&quot;:{&quot;name&quot;:&quot;중동역&quot;,&quot;lat&quot;:35.1663,&quot;lng&quot;:129.1686},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;1호선 → 서면 환승 → 2호선&quot;,&quot;expectedMin&quot;:50,&quot;fare&quot;:&quot;1,700원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}" data-leg-when="1일차 09:50" data-leg-tip="부산 지하철은 교통카드로 환승 할인이 적용됩니다.">
                 <span class="tt__when">1일차<b>09:50</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">1</span><span class="lbadge lbadge--rail">2</span><span class="tt__mode">환승</span></span>
                 <span class="tt__path"><b>부산역</b><i aria-hidden="true">→</i><b>중동역</b><small>1호선 → 서면 환승 → 2호선 · 1,700원</small></span>
@@ -534,7 +554,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.1151,129.0413&destination=35.1663,129.1686&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대블루라인파크 미포정거장&quot;,&quot;lat&quot;:35.1601,&quot;lng&quot;:129.1719},&quot;to&quot;:{&quot;name&quot;:&quot;청사포정거장&quot;,&quot;lat&quot;:35.1621,&quot;lng&quot;:129.1898},&quot;mode&quot;:&quot;tram&quot;,&quot;route&quot;:&quot;해운대 해변열차&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;8,000~10,000원&quot;,&quot;liveUrl&quot;:&quot;https://www.bluelinepark.com/beachTramTime.do&quot;,&quot;liveLabel&quot;:&quot;블루라인파크 운행 안내&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대블루라인파크 미포정거장&quot;,&quot;lat&quot;:35.1601,&quot;lng&quot;:129.1719},&quot;to&quot;:{&quot;name&quot;:&quot;청사포정거장&quot;,&quot;lat&quot;:35.1621,&quot;lng&quot;:129.1898},&quot;mode&quot;:&quot;tram&quot;,&quot;route&quot;:&quot;해운대 해변열차&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;8,000~10,000원&quot;,&quot;liveUrl&quot;:&quot;https://www.bluelinepark.com/beachTramTime.do&quot;,&quot;liveLabel&quot;:&quot;블루라인파크 운행 안내&quot;}" data-leg-when="1일차 11:00" data-leg-tip="예매는 4주 뒤 날짜까지 매주 화요일 07:00에 열립니다. 주말은 일찍 마감되니 미리 예약하세요.">
                 <span class="tt__when">1일차<b>11:00</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">해변열차</span><span class="tt__mode">열차</span></span>
                 <span class="tt__path"><b>해운대블루라인파크 미포정거장</b><i aria-hidden="true">→</i><b>청사포정거장</b><small>해운대 해변열차 · 8,000~10,000원</small></span>
@@ -545,7 +565,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.1601,129.1719&destination=35.1621,129.1898&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;청사포정거장&quot;,&quot;lat&quot;:35.1621,&quot;lng&quot;:129.1898},&quot;to&quot;:{&quot;name&quot;:&quot;송정정거장&quot;,&quot;lat&quot;:35.1786,&quot;lng&quot;:129.1996},&quot;mode&quot;:&quot;tram&quot;,&quot;route&quot;:&quot;해운대 해변열차&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;모든역권 포함&quot;,&quot;liveUrl&quot;:&quot;https://www.bluelinepark.com/beachTramTime.do&quot;,&quot;liveLabel&quot;:&quot;블루라인파크 운행 안내&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;청사포정거장&quot;,&quot;lat&quot;:35.1621,&quot;lng&quot;:129.1898},&quot;to&quot;:{&quot;name&quot;:&quot;송정정거장&quot;,&quot;lat&quot;:35.1786,&quot;lng&quot;:129.1996},&quot;mode&quot;:&quot;tram&quot;,&quot;route&quot;:&quot;해운대 해변열차&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;모든역권 포함&quot;,&quot;liveUrl&quot;:&quot;https://www.bluelinepark.com/beachTramTime.do&quot;,&quot;liveLabel&quot;:&quot;블루라인파크 운행 안내&quot;}" data-leg-when="1일차 14:40" data-leg-tip="">
                 <span class="tt__when">1일차<b>14:40</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">해변열차</span><span class="tt__mode">열차</span></span>
                 <span class="tt__path"><b>청사포정거장</b><i aria-hidden="true">→</i><b>송정정거장</b><small>해운대 해변열차 · 모든역권 포함</small></span>
@@ -556,7 +576,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.1621,129.1898&destination=35.1786,129.1996&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;동해선 송정역&quot;,&quot;lat&quot;:35.1812,&quot;lng&quot;:129.1987},&quot;to&quot;:{&quot;name&quot;:&quot;동해선 해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;동해선 광역전철&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 열차 시각 조회&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;동해선 송정역&quot;,&quot;lat&quot;:35.1812,&quot;lng&quot;:129.1987},&quot;to&quot;:{&quot;name&quot;:&quot;동해선 해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;동해선 광역전철&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 열차 시각 조회&quot;}" data-leg-when="1일차 16:40" data-leg-tip="">
                 <span class="tt__when">1일차<b>16:40</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">동해선</span><span class="tt__mode">철도</span></span>
                 <span class="tt__path"><b>동해선 송정역</b><i aria-hidden="true">→</i><b>동해선 해운대역</b><small>동해선 광역전철 · 1,500원</small></span>
@@ -567,7 +587,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.1812,129.1987&destination=35.1638,129.1745&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;to&quot;:{&quot;name&quot;:&quot;광안역&quot;,&quot;lat&quot;:35.1531,&quot;lng&quot;:129.1186},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;2호선&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;to&quot;:{&quot;name&quot;:&quot;광안역&quot;,&quot;lat&quot;:35.1531,&quot;lng&quot;:129.1186},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;2호선&quot;,&quot;expectedMin&quot;:10,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}" data-leg-when="1일차 19:00" data-leg-tip="불꽃축제·드론쇼가 있는 날은 해변이 매우 혼잡합니다. 일정과 겹치면 미리 확인하세요.">
                 <span class="tt__when">1일차<b>19:00</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">2</span><span class="tt__mode">지하철</span></span>
                 <span class="tt__path"><b>해운대역</b><i aria-hidden="true">→</i><b>광안역</b><small>2호선 · 1,500원</small></span>
@@ -578,7 +598,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.1638,129.1745&destination=35.1531,129.1186&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;to&quot;:{&quot;name&quot;:&quot;감천문화마을&quot;,&quot;lat&quot;:35.0975,&quot;lng&quot;:129.0106},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;2호선 → 서면 환승 → 1호선 토성역 → 마을버스 2-2&quot;,&quot;expectedMin&quot;:60,&quot;fare&quot;:&quot;1,900원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;해운대역&quot;,&quot;lat&quot;:35.1638,&quot;lng&quot;:129.1745},&quot;to&quot;:{&quot;name&quot;:&quot;감천문화마을&quot;,&quot;lat&quot;:35.0975,&quot;lng&quot;:129.0106},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;2호선 → 서면 환승 → 1호선 토성역 → 마을버스 2-2&quot;,&quot;expectedMin&quot;:60,&quot;fare&quot;:&quot;1,900원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}" data-leg-when="2일차 08:30" data-leg-tip="마을버스 2-2는 15분 간격입니다. 택시를 타면 토성역에서 5분, 5,000원 정도입니다.">
                 <span class="tt__when">2일차<b>08:30</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">2</span><span class="lbadge lbadge--rail">1</span><span class="tt__mode">환승</span></span>
                 <span class="tt__path"><b>해운대역</b><i aria-hidden="true">→</i><b>감천문화마을</b><small>2호선 → 서면 환승 → 1호선 토성역 → 마을버스 2-2 · 1,900원</small></span>
@@ -589,7 +609,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.1638,129.1745&destination=35.0975,129.0106&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;감천문화마을&quot;,&quot;lat&quot;:35.0975,&quot;lng&quot;:129.0106},&quot;to&quot;:{&quot;name&quot;:&quot;자갈치시장&quot;,&quot;lat&quot;:35.0966,&quot;lng&quot;:129.0306},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;마을버스 2-2 → 1호선&quot;,&quot;expectedMin&quot;:25,&quot;fare&quot;:&quot;1,600원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;감천문화마을&quot;,&quot;lat&quot;:35.0975,&quot;lng&quot;:129.0106},&quot;to&quot;:{&quot;name&quot;:&quot;자갈치시장&quot;,&quot;lat&quot;:35.0966,&quot;lng&quot;:129.0306},&quot;mode&quot;:&quot;mixed&quot;,&quot;route&quot;:&quot;마을버스 2-2 → 1호선&quot;,&quot;expectedMin&quot;:25,&quot;fare&quot;:&quot;1,600원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}" data-leg-when="2일차 11:40" data-leg-tip="">
                 <span class="tt__when">2일차<b>11:40</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">1</span><span class="lbadge lbadge--bus">2-2</span><span class="tt__mode">환승</span></span>
                 <span class="tt__path"><b>감천문화마을</b><i aria-hidden="true">→</i><b>자갈치시장</b><small>마을버스 2-2 → 1호선 · 1,600원</small></span>
@@ -600,7 +620,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.0975,129.0106&destination=35.0966,129.0306&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;남포역&quot;,&quot;lat&quot;:35.0976,&quot;lng&quot;:129.0344},&quot;to&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;1호선&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;남포역&quot;,&quot;lat&quot;:35.0976,&quot;lng&quot;:129.0344},&quot;to&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;1호선&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;1,500원&quot;,&quot;liveUrl&quot;:&quot;https://busan.gjf.co.kr&quot;,&quot;liveLabel&quot;:&quot;부산 지하철 운행 정보&quot;}" data-leg-when="2일차 15:30" data-leg-tip="">
                 <span class="tt__when">2일차<b>15:30</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">1</span><span class="tt__mode">지하철</span></span>
                 <span class="tt__path"><b>남포역</b><i aria-hidden="true">→</i><b>부산역</b><small>1호선 · 1,500원</small></span>
@@ -611,7 +631,7 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.0976,129.0344&destination=35.1151,129.0413&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;to&quot;:{&quot;name&quot;:&quot;서울역&quot;,&quot;lat&quot;:37.5547,&quot;lng&quot;:126.9707},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;KTX 경부선&quot;,&quot;expectedMin&quot;:150,&quot;fare&quot;:&quot;59,800원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 승차권 조회&quot;}">
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;부산역&quot;,&quot;lat&quot;:35.1151,&quot;lng&quot;:129.0413},&quot;to&quot;:{&quot;name&quot;:&quot;서울역&quot;,&quot;lat&quot;:37.5547,&quot;lng&quot;:126.9707},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;KTX 경부선&quot;,&quot;expectedMin&quot;:150,&quot;fare&quot;:&quot;59,800원&quot;,&quot;liveUrl&quot;:&quot;https://www.letskorail.com&quot;,&quot;liveLabel&quot;:&quot;코레일 승차권 조회&quot;}" data-leg-when="2일차 16:30" data-leg-tip="">
                 <span class="tt__when">2일차<b>16:30</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">KTX</span><span class="tt__mode">철도</span></span>
                 <span class="tt__path"><b>부산역</b><i aria-hidden="true">→</i><b>서울역</b><small>KTX 경부선 · 59,800원</small></span>
@@ -645,7 +665,7 @@
           <button class="chip-filter" type="button" data-spot-time="afternoon" aria-pressed="false">오후</button>
           <button class="chip-filter" type="button" data-spot-time="evening" aria-pressed="false">저녁</button>
         </div>
-        <div class="spot-grid">
+        <div class="spot-grid rail--spots">
           <article class="spot-card" data-spot
                  data-styles="walk|budget"
                  data-times="morning|afternoon">
@@ -743,13 +763,14 @@
             </p>
           </article>
         </div>
+        <p class="rail-hint rail-hint--spots">옆으로 넘겨 보세요</p>
         <p class="panel__empty" data-spot-empty hidden>이 조건에 맞는 스팟이 없습니다. 다른 스타일이나 시간대를 골라 보세요.</p>
       </section>
 
       <section id="alternatives" class="article-section">
         <h2>이렇게 바꿔도 됩니다 — 대안 코스</h2>
         <p class="section-note">날씨, 체력, 동행에 따라 코스를 바꿀 때 참고하세요.</p>
-        <div class="alt-list">
+        <div class="alt-list rail--alts">
           <article class="alt-card">
             <h3>아이와 함께: 스카이캡슐 패키지로 바꾸기</h3>
             <p>해변열차 대신 미포↔청사포 구간 스카이캡슐을 타면 공중에서 바다를 봅니다. 2인 50,000원, 패키지(캡슐+해변열차 모든역) 2인 73,000원.</p>
@@ -769,6 +790,7 @@
             <p class="alt-card__diff">박물관 무료~5,000원</p>
           </article>
         </div>
+        <p class="rail-hint rail-hint--alts">옆으로 넘겨 보세요</p>
       </section>
 
       <section id="checklist" class="article-section">
@@ -867,6 +889,20 @@
       </div>
     </aside>
   </div>
+</div>
+
+<!-- 모바일 엄지 시트: 이동 구간 -->
+<div class="sheet-layer" data-sheet-layer="leg">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--leg" role="dialog" aria-modal="true" aria-labelledby="leg-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker" data-leg-sheet-kicker>이동 구간</p>
+      <h2 id="leg-sheet-h" data-leg-sheet-title>구간 정보</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-leg-sheet-body></div>
+  </section>
 </div>
 
 </main>

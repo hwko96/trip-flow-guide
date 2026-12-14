@@ -3,8 +3,9 @@
 여행 후기·일정표·실시간 교통 연동·추천을 한 사이트에 담은 **정적 사이트 MVP**입니다.
 빌드 도구 없이 HTML/CSS/JS/JSON만으로 동작하며, GitHub Pages에서 바로 서비스할 수 있습니다.
 
-- 라이브: <https://hwko96.github.io/trip-flow-guide/>
+- 라이브: <https://hwko.kr/>
 - 저장소: <https://github.com/hwko96/trip-flow-guide>
+- 커스텀 도메인: `hwko.kr` (저장소 루트 `CNAME`)
 
 ---
 
@@ -18,6 +19,8 @@
 | `guides/busan.html` | 부산 1박 2일 KTX·해변열차 (샘플) |
 | `guides/tokyo.html` | 도쿄 3박 4일 공항철도·지하철 (샘플) |
 | `planner.html` | **플랜 작성 스튜디오** — 지도와 함께 일정을 만드는 편집기 (모바일에서는 실시간 이동 모드) |
+| `community.html` | **커뮤니티** — 여행자들이 올린 여행기 피드 (국내/해외 · 최신/인기 · 검색 · 좋아요 · 로그인) |
+| `trip.html?id=…` | **커뮤니티 여행기 뷰어** — 본문·경로 지도·일차 타임라인·좋아요·공유·내 플랜으로 복사 |
 | `live.html` | **공유된 플랜의 이동 모드** — `#plan=` 링크로 열리는 모바일 라이브 컴패니언 |
 | `about.html` | 서비스 소개 |
 | `privacy.html` | 개인정보처리방침 (쿠키·애드센스·제3자 지도 안내) |
@@ -32,7 +35,7 @@
 3. **구간별 교통 시간표** — 노선 표식(101, KTX, 스카이라이너)과 지도 딥링크를 한 줄에서 확인
 4. **추천 패널** — 이동 스타일(뚜벅이/가족/가성비/미식/자연) × 시간대(오전/오후/저녁) 필터
 5. **대안 코스, 준비물 체크리스트, FAQ(구조화 데이터 포함)**
-6. **광고 슬롯** — 상단/본문 중간/사이드바/푸터 (`min-height`로 CLS 방지)
+6. **광고 슬롯** — 홈 피드 · 본문 중간(1일차/2일차 사이) · 본문 끝 (`min-height`로 CLS 방지, AdSense 미설정 시 조용한 자리만 유지)
 7. **경로 지도** — Leaflet + OpenStreetMap 인터랙티브 지도 (일차 필터·구간 선택과 동기화, 수단별 선 스타일, 번호 마커)
 8. **모바일 라이브 컴패니언** — 단계 완료, 시간 밀림 대응(+15/+30/+60분), 플랜B 교체, 내 위치
 
@@ -43,7 +46,7 @@
 | 화면 | 성격 | 핵심 |
 | --- | --- | --- |
 | 768px 이상 | 에디토리얼 매거진 | 오프화이트 종이(#FAFAF8), 먹색(#121212), 1px 헤어라인, 세리프 라틴 표제 + 산세리프 한글, 비대칭·균등 매거진 그리드, 넓은 판면 |
-| 768px 미만 | 유틸리티 트래블 앱 | 흰 카드 · 회색 바탕, 52px 상단 바, 하단 탭바(홈/실시간 교통/코스 추천/가이드), 스와이프 카드, 엄지 독(필터·코스 추천), 바텀 시트, 16px 안쪽 여백 |
+| 768px 미만 | 유틸리티 트래블 앱 | 흰 카드 · 회색 바탕, 52px 상단 바, 하단 탭바(홈/커뮤니티/실시간 교통/코스 추천/플랜 작성), 스와이프 카드, 엄지 독(필터·코스 추천), 바텀 시트, 16px 안쪽 여백 |
 
 - 강조색은 딥 포레스트(#14532D) 하나만 쓰고, 활성 상태·실시간 표시에만 제한적으로 사용합니다.
 - 그림자·그라디언트·이모지를 쓰지 않습니다. 아이콘은 1.5px 선 SVG(`tools/build.py`의 `MODE_ICON`)입니다.
@@ -70,12 +73,23 @@
 | 플랜B | 구간에 준비된 대안(`leg.alt`)을 1탭 교체. 지도 선·요약·시간표가 같이 바뀌고 `플랜B` 배지가 붙음 | `[data-live-planb]`, `[data-planb-item]`, `[data-planb-apply]` |
 | 내 위치 | `navigator.geolocation`으로 지도에 내 점 + 정확도 원 표시. 권한 거부·실패 시 이유를 토스트로 안내 | `[data-live-locate]` |
 | 플랜 스튜디오 | 왼쪽 편집기(제목·지역·테마·일차, 단계/구간 추가·수정·순서·삭제) + 오른쪽 Leaflet 지도·실시간 요약. 지도를 눌러 좌표를 찍어 지점 추가 | `[data-studio]`, `[data-editor]`, `[data-pstep]`, `[data-addstep]`, `[data-pick]` |
-| 저장·공유·내보내기 | `localStorage`(`tripflow_custom_plans`) 저장 / `live.html#plan=…` 공유 링크 / `tools/build.py` 스키마 JSON 다운로드 | `[data-shareplan]`, `[data-shareurl]`, `[data-exportjson]` |
+| 저장·공유·내보내기 | `localStorage`(`tripflow_custom_plans`) 저장 / `live.html#plan=…` 공유 링크 / `tools/build.py` 스키마 JSON 다운로드 / **커뮤니티 게시** | `[data-shareplan]`, `[data-shareurl]`, `[data-exportjson]`, `[data-publishcommunity]` |
 
 **지도는 CDN 없이 동작합니다.** Leaflet 1.9.4 를 `vendor/leaflet/` 에 넣어 두었고(`leaflet.js` · `leaflet.css` · `images/`),
 타일은 OpenStreetMap 공개 타일을 씁니다. 타일이 막히면(오프라인·차단) 지도는 종이 격자 배경으로 떨어지고
 경로선·마커는 그대로 남습니다(`[data-map-note]` 안내). 상업적으로 트래픽이 커지면 OSM 타일 사용 정책에 맞춰
 자체 타일 서버나 상용 타일로 바꾸세요.
+
+### 1-4. 커뮤니티 · 회원 · 광고
+
+| 기능 | 내용 | DOM 훅 / 파일 |
+| --- | --- | --- |
+| 여행기 피드 | 국내/해외 · 최신/인기 · 검색 · 테마 태그, 작성자·날짜·일수·좋아요·조회·경로 요약 | `community.html`, `js/community-page.js` |
+| 회원 | 이메일 로그인·닉네임 가입·로그아웃, 내 여행기 드로어(삭제 포함) | `js/community-ui.js`, `js/community-db.js` |
+| 게시 | 플랜 스튜디오의 **커뮤니티에 게시하기** → 로그인 확인 → DB 저장 → `trip.html?id=…` | `[data-publishcommunity]` |
+| 여행기 뷰어 | 본문·전체 경로 지도·일차 타임라인·좋아요·공유 링크·**내 플랜으로 복사**·모바일 라이브 모드 | `trip.html`, `js/trip-page.js` |
+| 데이터 | Supabase 설정 시 실제 DB·Auth, 미설정 시 `data/community-demo.json` + `localStorage` | `js/config.js`, `supabase/schema.sql` |
+| 광고 | `adsenseClient` 설정 시 AdSense 로드, 미설정 시 CLS 0 인 빈 자리 | `js/adsense.js` |
 
 ---
 
@@ -90,12 +104,20 @@
 │  ├─ busan.html             ← 생성됨
 │  └─ tokyo.html             ← 생성됨
 ├─ about.html privacy.html contact.html 404.html   ← 생성됨
-├─ sitemap.xml robots.txt ads.txt .nojekyll
+├─ community.html trip.html  ← 생성됨 (커뮤니티 피드 · 여행기 뷰어)
+├─ sitemap.xml robots.txt ads.txt .nojekyll CNAME
+├─ supabase/schema.sql        ← 커뮤니티 DB·회원 스키마 (Supabase SQL Editor)
 ├─ css/style.css             ← 디자인 (직접 수정)
 ├─ css/map.css               ← 경로 지도 · 라이브 바 · 플랜 스튜디오 스타일
 ├─ vendor/leaflet/           ← Leaflet 1.9.4 로컬 사본 (CDN 장애·오프라인 대비)
 ├─ js/
+│  ├─ config.js              ← 중앙 설정 (Supabase · AdSense · siteUrl)
 │  ├─ ui.js                  ← 공통 UI (모바일 메뉴, 바텀 시트, 엄지 독, 실시간 어댑터 공유)
+│  ├─ adsense.js             ← AdSense 로더 · 광고 슬롯 초기화 (미설정 시 CLS 0)
+│  ├─ community-db.js        ← 커뮤니티 DB 어댑터 (Supabase + Local Demo Mode)
+│  ├─ community-ui.js        ← 로그인 모달 · 내 여행기 · 데모 안내 · 게시 흐름
+│  ├─ community-page.js      ← 커뮤니티 피드 (필터·검색·좋아요)
+│  ├─ trip-page.js           ← 여행기 뷰어 (지도·타임라인·좋아요·복사·라이브 모드)
 │  ├─ main.js                ← 메인: 허브 필터 + 빠른 추천 위젯
 │  ├─ guide.js               ← 가이드: 교통 마운트, 추천 필터, 목차, 공유/인쇄
 │  ├─ trip-map.js            ← Leaflet 경로 지도 (수단별 선, 번호 마커, 내 위치)
@@ -106,6 +128,7 @@
 │  └─ transit-config.js      ← 실시간 교통 설정 (API 키 넣는 곳)
 ├─ data/
 │  ├─ guides/*.json          ← 가이드 원본 데이터 (콘텐츠는 여기서 수정)
+│  ├─ community-demo.json    ← Local Demo Mode 샘플 여행기 (build.py 생성)
 │  └─ quick-courses.json     ← 메인 '빠른 추천' 코스 목록
 ├─ assets/                   ← 에디토리얼 커버·도판 SVG, 파비콘
 ├─ templates/
@@ -271,39 +294,88 @@ python3 tools/build.py
 
 ---
 
-## 5. Google AdSense 붙이기 (승인 후)
+<a id="supabase-설정"></a>
+## 5. Supabase 설정 — 커뮤니티 DB·회원
 
-1. **게시자 ID 반영**
-   `templates/` 안의 `ca-pub-XXXXXXXXXXXXXXXX` 을 모두 본인 ID로 바꿉니다.
-   ```bash
-   grep -rl "ca-pub-XXXXXXXXXXXXXXXX" templates/ | xargs sed -i 's/ca-pub-XXXXXXXXXXXXXXXX/ca-pub-1234567890123456/g'
-   python3 tools/build.py
+커뮤니티는 **Supabase(Postgres + Auth)** 를 씁니다. `js/config.js` 에 URL·anon key 를 넣지 않으면
+**Local Demo Mode** 로 동작하므로, 설정 전에도 피드·게시·좋아요를 바로 시험할 수 있습니다.
+
+### 5-1. 프로젝트 만들기
+
+1. <https://supabase.com> 에서 새 프로젝트를 만듭니다. (리전은 `Northeast Asia (Seoul)` 권장)
+2. **SQL Editor** → `supabase/schema.sql` 내용을 붙여 넣고 **Run**.
+   - `profiles` · `travelogues` · `travelogue_likes` 테이블
+   - 회원가입 시 닉네임 프로필 자동 생성 트리거
+   - 공개 글 읽기 / 본인 글 쓰기 RLS 정책
+   - 좋아요 수 자동 동기화 트리거, `toggle_travelogue_like` · `increment_travelogue_views` RPC
+3. **Project Settings → API** 에서 두 값을 복사합니다.
+   - `Project URL` → `supabaseUrl`
+   - `anon public` key → `supabaseAnonKey` (service_role 키는 절대 넣지 마세요)
+
+```js
+// js/config.js
+window.TRIPFLOW_CONFIG = {
+  supabaseUrl: 'https://xxxxxxxx.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOi...',
+  // ...
+};
+```
+
+### 5-2. 이메일 인증 설정
+
+**Authentication → Providers → Email** 에서 Email provider 를 켭니다.
+
+- **테스트·오픈 초기**: `Confirm email` 을 끄면 가입 즉시 로그인됩니다.
+- **운영**: `Confirm email` 을 켜고 **Authentication → URL Configuration** 에서
+  - Site URL: `https://hwko.kr`
+  - Redirect URLs: `https://hwko.kr/**`, `http://localhost:8000/**`
+
+가입 확인 메일을 켜면 `signUp()` 직후 세션이 없으므로, 화면에는 "메일함에서 링크를 확인해 주세요" 안내가 뜽니다.
+
+### 5-3. Local Demo Mode (설정 없이 바로 시험)
+
+- 샘플 여행기: `data/community-demo.json` (빌드 시 `data/guides/*.json` 에서 생성)
+- 내가 올린 글: `localStorage` 의 `tripflow_community_posts`
+- 데모 회원: `tripflow_demo_user` · 좋아요: `tripflow_demo_likes`
+- `community.html` · `planner.html` 상단에 설정 안내 배너가 뜽니다. (닫으면 세션 동안 숨김)
+- 데모 모드의 로그인은 실제 인증이 아니며, 비밀번호는 저장하지 않습니다. 브라우저에만 남습니다.
+
+### 5-4. 게시 흐름
+
+1. `planner.html` 에서 일정을 만듭니다.
+2. **커뮤니티에 게시하기** → 로그인/닉네임 가입 → `travelogues` 에 저장.
+3. `trip.html?id=…` 로 이동해 지도·타임라인·좋아요·공유·**내 플랜으로 복사해서 수정** 을 확인합니다.
+4. **내 여행기** 드로어에서 내가 올린 글을 보고 삭제할 수 있습니다.
+
+> `supabase/schema.sql` 은 여러 번 실행해도 안전합니다. 정책·트리거를 바꾸면 SQL Editor 에서 해당 부분만 다시 실행하세요.
+
+---
+
+## 5-5. Google AdSense 붙이기 (승인 후)
+
+1. **게시자 ID·광고 단위를 `js/config.js` 에 넣습니다.** (템플릿을 고칠 필요 없습니다)
+   ```js
+   adsenseClient: 'ca-pub-1234567890123456',
+   adsenseSlots: {
+     homeFeed: '1111111111',      // index.html · community.html 피드
+     articleMid: '2222222222',    // guides/*.html 1일차/2일차 사이 · trip.html 본문 중간
+     articleBottom: '3333333333'  // guides/*.html · trip.html 본문 끝
+   }
    ```
+   `js/adsense.js` 가 `adsbygoogle.js` 로더를 넣고 `.ad-slot[data-ad-slot]` 자리를 자동으로 채옵니다.
 2. **ads.txt** — `ads.txt` 의 `pub-0000000000000000` 을 실제 게시자 ID로 교체합니다.
-3. **광고 코드 삽입** — 각 `.ad-slot` 은 자리만 잡아 둔 placeholder입니다.
-   `templates/pages/*.html` 에서 아래처럼 `<ins>` 로 바꾸면 됩니다.
-   ```html
-   <div class="ad-slot ad-slot--inarticle">
-     <ins class="adsbygoogle"
-          style="display:block"
-          data-ad-client="ca-pub-1234567890123456"
-          data-ad-slot="1234567890"
-          data-ad-format="auto"
-          data-full-width-responsive="true"></ins>
-   </div>
    ```
-   그리고 `templates/page.html` 의 `{{EXTRA_SCRIPTS}}` 뒤에 로더를 한 번 붙입니다.
-   ```html
-   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-123456789012345678" crossorigin="anonymous"></script>
+   google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0
    ```
-   > 슬롯을 `<ins>` 로 바꾸면 `min-height` 를 유지해 주세요. 광고가 늦게 로드될 때
-   > 화면이 밀리는 현상(CLS)을 막아 Core Web Vitals 점수를 지켜 줍니다.
+3. **승인 전 동작** — `adsenseClient` 가 비어 있으면 광고 요청을 보내지 않고,
+   헤어라인 박스와 `data-ad-status="pending"` 만 남깁니다. `min-height` 로 자리를 미리 잡아 **CLS 0** 입니다.
 4. **승인 전 체크리스트**
    - [ ] `about` · `privacy` · `contact` 페이지가 실제 운영자 정보로 채워졌는가
    - [ ] `contact.html` 의 임시 이메일(`contact@example.com`)을 실제 주소로 바꿨는가
    - [ ] 샘플 문구를 실제 답사·후기 콘텐츠로 교체했는가 (AdSense는 "독창적 콘텐츠"를 봅니다)
-   - [ ] 개인정보처리방침에 쿠키·제3자 광고 안내가 있는가 (있음)
-   - [ ] `sitemap.xml`·`robots.txt` 가 라이브 도메인을 가리키는가 (`SITE_URL`로 재빌드)
+   - [ ] 개인정보처리방침에 **제3자 광고 쿠키·맞춤형 광고·opt-out** 안내가 있는가 (있음)
+   - [ ] 커뮤니티 UGC 운영 정책(신고·삭제)이 준비됐는가 — 스팸·도배 글은 AdSense 정책 위반이 될 수 있습니다
+   - [ ] `sitemap.xml`·`robots.txt` 가 `https://hwko.kr` 를 가리키는가 (`python3 tools/build.py`)
    - [ ] 모바일에서 광고가 본문을 가리지 않는가 (슬롯 `min-height` 유지)
 
 ---
@@ -405,23 +477,24 @@ TAGO(버스 도착)를 쓰려면 가이드 JSON의 `leg` 에 정류소 정보를
 
 ---
 
-## 7. 커스텀 도메인 연결하기
+## 7. 커스텀 도메인 (hwko.kr)
 
-1. 도메인 구입 (예: `tripflow.kr`)
-2. 저장소 → **Settings → Pages → Custom domain** 에 도메인 입력 → Save
-   - 저장소 루트에 `CNAME` 파일이 자동 생성됩니다. (직접 만들려면 `CNAME` 파일에 도메인 한 줄)
-3. DNS 설정
-   - apex 도메인: A 레코드 → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - `www` 서브도메인: CNAME → `hwko96.github.io`
-4. **Enforce HTTPS** 체크 (인증서 발급에 최대 24시간)
-5. 주소가 바뀌었으니 다시 빌드합니다.
+저장소 루트의 `CNAME` 에 `hwko.kr` 이 들어 있고, `tools/build.py` 의 기본 `SITE_URL` 도 `https://hwko.kr` 입니다.
+
+1. 저장소 → **Settings → Pages → Custom domain**: `hwko.kr`
+2. DNS
+   - apex: A 레코드 → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - `www`: CNAME → `hwko96.github.io`
+3. **Enforce HTTPS** 체크 (인증서 발급에 최대 24시간)
+4. 주소를 바꿀 때만 환경변수로 다시 빌드합니다.
    ```bash
-   SITE_URL=https://tripflow.kr python3 tools/build.py
-   git add -A && git commit -m "chore: set custom domain" && git push
+   SITE_URL=https://새도메인 python3 tools/build.py
    ```
+   기본값이 `https://hwko.kr` 이므로 평소에는 `python3 tools/build.py` 만 실행하면 됩니다.
 
+> 모든 링크·스크립트·스타일 경로는 상대 경로라서 `https://hwko.kr/` 루트에서 그대로 동작합니다.
 > 도메인을 바꾸면 `sitemap.xml`, `robots.txt`, canonical, OG 태그가 모두 새 주소로 갱신됩니다.
-> Google Search Console·AdSense에도 새 도메인을 등록하세요.
+> Google Search Console·AdSense에도 `hwko.kr` 을 등록하세요.
 
 ---
 
@@ -430,7 +503,7 @@ TAGO(버스 도착)를 쓰려면 가이드 JSON의 `leg` 에 정류소 정보를
 ```bash
 python3 tools/build.py          # 생성
 python3 tools/check-links.py    # 내부 링크·앵커·sitemap → "깨진 링크 없음 ✓"
-python3 tools/verify.py         # Playwright: 콘솔 오류·가로 오버플로·지도·플랜B + 스크린샷
+python3 tools/verify.py         # Playwright: 콘솔 오류·가로 오버플로·지도·커뮤니티·플랜B + 스크린샷
 ```
 
 `tools/verify.py` 는 로컬 HTTP 서버를 임시로 띄우고 **1280×800(데스크톱)** 과 **390×844(모바일)** 에서
@@ -438,9 +511,14 @@ python3 tools/verify.py         # Playwright: 콘솔 오류·가로 오버플로
 - 모든 페이지의 콘솔 오류·페이지 오류·실패 요청, 가로 스크롤 오버플로
 - 가이드 데스크톱: Leaflet 마커·경로선 렌더, 구간 클릭 시 지도 중심 이동
 - 플랜 스튜디오: 스팟 추가 시 마커 증가, 순서 변경·삭제, 요약 갱신, 공유 링크, localStorage 저장, JSON 내보내기 스키마
+- 커뮤니티: 샘플 피드·국내/해외 필터·검색·인기순, 여행기 지도/타임라인, 비로그인 좋아요 → 로그인 모달, 좋아요 반영
+- 게시: 플랜 스튜디오 → **커뮤니티에 게시하기** → `trip.html?id=local-…` 이동·타임라인 렌더·localStorage 저장
 - 모바일 가이드: 지도 렌더·높이, 일차 필터 동기화, `+30분` 시간 이동, 완료 처리, 구간 시트, 플랜B, 내 위치, 지도 펼치기
+- 모바일 커뮤니티: 피드 카드, 탭바 5개(홈·커뮤니티·실시간 교통·코스 추천·플랜 작성), 여행기 지도/타임라인
 
-를 확인하고 `/workspace/downloads/tripflow-screens-v4/` 에 스크린샷과 `verify-report.json` 을 남깁니다.
+를 확인하고 `/workspace/downloads/tripflow-screens-v5/` 에 스크린샷
+(`community-desktop.png`, `community-mobile.png`, `trip-desktop.png`, `trip-mobile.png` 포함)과
+`verify-report.json` 을 남깁니다.
 (Playwright 브라우저가 없다면 `python3 -m playwright install chromium`.)
 
 ---
@@ -448,17 +526,18 @@ python3 tools/verify.py         # Playwright: 콘솔 오류·가로 오버플로
 ## 7-2. 플랜 스튜디오 → AdSense 글감으로 내보내기
 
 1. `planner.html` 에서 일정을 만듭니다 (샘플 불러오기 → 수정, 또는 빈 플랜).
-2. **JSON 내보내기** → `내-플랜.json` 이 내려받아집니다. 형식은 `data/guides/*.json` 과 같습니다.
-3. 파일을 `data/guides/` 에 넣고 한 번 빌드합니다.
+2. **커뮤니티에 게시하기** → 로그인/가입 → `travelogues` 에 저장되고 `trip.html?id=…` 로 이동합니다.
+   (Supabase 미설정 시에는 Local Demo Mode 로 내 브라우저에만 저장됩니다)
+3. **JSON 내보내기** → `내-플랜.json` 이 내려받아집니다. 형식은 `data/guides/*.json` 과 같습니다.
+4. 파일을 `data/guides/` 에 넣고 한 번 빌드합니다.
    ```bash
    cp ~/Downloads/내-플랜.json data/guides/my-plan.json
    python3 tools/build.py
    ```
-4. `guides/my-plan.html` 이 생성되고 메인·목록·사이트맵에 자동으로 들어갑니다.
+5. `guides/my-plan.html` 이 생성되고 메인·목록·사이트맵에 자동으로 들어갑니다.
    (소개 문단·FAQ·준비물은 내보낼 때 기본 문구가 채워지므로, 발행 전 `data/guides/my-plan.json` 에서 다듬으세요.)
-5. **모바일로 열기 (공유 링크)** 는 편집 중인 플랜을 `live.html#plan=…` 주소로 인코딩합니다.
+6. **모바일로 열기 (공유 링크)** 는 편집 중인 플랜을 `live.html#plan=…` 주소로 인코딩합니다.
    링크를 휴대폰에서 열면 바로 이동 모드(완료·시간 밀림·플랜B·내 위치)가 시작됩니다.
-   링크 길이는 일정 분량에 비례합니다(2박 3일 ≈ 2~3KB).
 
 ---
 
@@ -467,7 +546,7 @@ python3 tools/verify.py         # Playwright: 콘솔 오류·가로 오버플로
 - 저장소 → **Settings → Pages**
 - **Source**: `Deploy from a branch`
 - **Branch**: `main` / 폴더: `/ (root)`
-- 저장 후 1~2분이면 `https://hwko96.github.io/trip-flow-guide/` 에 반영됩니다.
+- 저장 후 1~2분이면 `https://hwko.kr/` 에 반영됩니다.
 
 정적 파일만 쓰므로 별도 CI가 필요 없습니다. (`Jekyll` 처리는 `.nojekyll` 로 끕니다)
 

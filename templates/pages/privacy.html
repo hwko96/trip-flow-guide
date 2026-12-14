@@ -11,18 +11,24 @@
   <div class="prose">
     <h2>1. 수집하는 개인정보 항목</h2>
     <p>
-      사이트는 회원가입 기능이 없으며, 이름·연락처·주민등록번호 같은 개인정보를 직접 입력받지 않습니다.
-      다만 서비스 이용 과정에서 아래 정보가 자동으로 생성되어 수집될 수 있습니다.
+      사이트는 커뮤니티 여행기를 쓰려는 이용자에게서 아래 정보를 입력받습니다. 여행기 열람만 하는 경우에는
+      회원가입 없이 이용할 수 있습니다.
     </p>
     <table>
       <thead>
         <tr><th>구분</th><th>항목</th><th>목적</th></tr>
       </thead>
       <tbody>
+        <tr><td>회원가입</td><td>이메일 주소, 비밀번호(암호화 저장), 닉네임</td><td>회원 인증, 작성자 표시, 내 여행기 관리</td></tr>
+        <tr><td>커뮤니티 활동</td><td>여행기 제목·요약·일정(장소·좌표), 태그, 좋아요 기록, 작성·수정 시각</td><td>여행기 게시·검색·좋아요 기능 제공</td></tr>
         <tr><td>접속 기록</td><td>IP 주소, 접속 시각, 브라우저·기기 정보, 방문 페이지</td><td>서비스 안정성 확보 및 통계</td></tr>
         <tr><td>광고</td><td>쿠키, 광고 식별자, 관심 기반 광고 노출 기록</td><td>Google AdSense 광고 게재</td></tr>
       </tbody>
     </table>
+    <p>
+      회원 인증과 데이터베이스는 Supabase Inc.의 호스팅 서비스를 이용하며, 비밀번호는 사이트가 평문으로 보관하지 않습니다.
+      여행기의 장소 좌표는 이용자가 일정에 추가한 공개 장소 정보입니다.
+    </p>
 
     <h2>2. 쿠키 사용에 관한 사항</h2>
     <p>
@@ -30,15 +36,17 @@
       이용자는 브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있습니다. 다만 쿠키를 차단하면 일부 기능 이용이 제한될 수 있습니다.
     </p>
 
-    <h2>3. Google AdSense 및 제3자 광고</h2>
+    <h2>3. Google AdSense · 제3자 광고 쿠키 및 맞춤형 광고 안내</h2>
     <p>
       사이트는 Google LLC의 광고 서비스(Google AdSense)를 사용합니다. Google을 포함한 제3자 광고 사업자는
-      이용자의 이전 방문 기록을 기반으로 광고를 게재하기 위해 쿠키를 사용할 수 있습니다.
+      이용자의 이전 방문 기록을 바탕으로 맞춤형 광고를 게재하기 위해 쿠키를 사용할 수 있습니다.
     </p>
     <ul>
       <li>Google은 광고 쿠키를 사용하여 사이트 및 다른 사이트 방문 기록을 바탕으로 맞춤 광고를 제공합니다.</li>
-      <li>이용자는 <a href="https://adssettings.google.com" rel="nofollow noopener" target="_blank">Google 광고 설정</a>에서 맞춤 광고를 사용하지 않도록 설정할 수 있습니다.</li>
+      <li>이용자는 <a href="https://adssettings.google.com" rel="nofollow noopener" target="_blank">Google 광고 설정</a>에서 맞춤형 광고를 사용하지 않도록 설정할 수 있습니다. (로그인 없이도 이용 가능)</li>
+      <li>제3자 광고 사업자의 쿠키 사용을 한꺼번에 거부하려면 <a href="https://www.aboutads.info/choices/" rel="nofollow noopener" target="_blank">aboutads.info</a> 또는 <a href="https://www.youronlinechoices.com/" rel="nofollow noopener" target="_blank">Your Online Choices</a>를 이용할 수 있습니다.</li>
       <li>제3자 벤더의 광고 쿠키 사용에 대한 자세한 내용은 <a href="https://policies.google.com/technologies/ads?hl=ko" rel="nofollow noopener" target="_blank">Google 광고 기술 정책</a>을 참고하시기 바랍니다.</li>
+      <li>맞춤형 광고를 거부해도 광고는 계속 표시되지만, 관심사와 무관한 광고가 게재됩니다.</li>
     </ul>
 
     <h2>4. 외부 지도·교통 서비스 연결</h2>
@@ -49,13 +57,16 @@
 
     <h2>5. 개인정보의 보유 및 파기</h2>
     <p>
-      사이트는 개인정보를 별도로 저장하지 않으며, 접속 기록은 호스팅 사업자(GitHub Pages)의 정책에 따라 처리됩니다.
-      향후 분석 도구나 댓글 기능을 도입할 경우 본 방침을 개정하여 사전에 공지합니다.
+      회원 정보와 여행기는 회원이 탈퇴하거나 글을 삭제할 때까지 보관합니다. 이용자가 여행기를 삭제하면
+      해당 글과 좋아요 기록은 지체 없이 삭제되며, 회원 탈퇴는 <a href="contact.html">문의하기</a>로 요청할 수 있습니다.
+      접속 기록은 호스팅 사업자(GitHub Pages)와 광고 사업자(Google)의 정책에 따라 처리됩니다.
+      회원 데이터는 Supabase, 광고 데이터는 Google의 해외 서버에서 처리될 수 있습니다.
     </p>
 
     <h2>6. 이용자의 권리</h2>
     <p>
-      이용자는 언제든지 브라우저 설정을 통해 쿠키 저장을 거부할 수 있고, Google 광고 설정에서 맞춤 광고 수신을 중단할 수 있습니다.
+      이용자는 언제든지 자신의 회원 정보를 조회·수정하거나 탈퇴를 요청할 수 있고, 자신이 올린 여행기를 직접 삭제할 수 있습니다.
+      브라우저 설정에서 쿠키 저장을 거부하거나 Google 광고 설정에서 맞춤 광고 수신을 중단할 수도 있습니다.
       그 밖에 개인정보와 관련한 문의는 <a href="contact.html">문의하기</a>로 연락해 주세요.
     </p>
 

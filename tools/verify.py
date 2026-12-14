@@ -5,7 +5,7 @@
     python3 tools/verify.py --quick    # 콘솔 오류·오버플로만
 
 로컬 HTTP 서버를 임시로 띄워 실제 배포본과 같은 경로에서 확인합니다.
-스크린샷은 /workspace/downloads/tripflow-screens-v4/ 에 저장됩니다.
+스크린샷은 /workspace/downloads/tripflow-screens-v5/ 에 저장됩니다.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = Path(os.environ.get("SHOT_DIR") or "/workspace/downloads/tripflow-screens-v4")
+SHOTS = Path(os.environ.get("SHOT_DIR") or "/workspace/downloads/tripflow-screens-v5")
 PORT = 8791
 
 DESKTOP = {"width": 1280, "height": 800}
@@ -36,6 +36,8 @@ PAGES = [
     ("guides/busan.html", "guide-busan"),
     ("guides/tokyo.html", "guide-tokyo"),
     ("planner.html", "planner"),
+    ("community.html", "community"),
+    ("trip.html?id=demo-jeju-east", "trip"),
     ("live.html", "live"),
     ("about.html", "about"),
     ("contact.html", "contact"),
@@ -122,7 +124,7 @@ def main() -> int:
                     report["overflow"].append({"page": rel, "viewport": "1280x800", **size})
                 if args.quick:
                     continue
-                if name in ("guide-jeju", "planner"):
+                if name in ("guide-jeju", "planner", "community", "trip"):
                     page.screenshot(path=str(SHOTS / f"{name}-desktop.png"), full_page=False)
                     report["shots"].append(str(SHOTS / f"{name}-desktop.png"))
 
@@ -216,6 +218,93 @@ def main() -> int:
                 page.wait_for_timeout(400)
                 page.screenshot(path=str(SHOTS / "planner-desktop.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "planner-desktop.png"))
+
+                # ---------- 커뮤니티 피드 (데스크톱) ----------
+                page.goto(f"{base}/community.html", wait_until="load")
+                page.wait_for_timeout(1800)
+                cards = page.evaluate("() => document.querySelectorAll('.cm-card').length")
+                check("커뮤니티 샘플 피드", cards >= 3, cards)
+                page.screenshot(path=str(SHOTS / "community-desktop.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "community-desktop.png"))
+
+                page.click('[data-cm-region="overseas"]')
+                page.wait_for_timeout(700)
+                overseas = page.evaluate("() => Array.from(document.querySelectorAll('.cm-card')).map(c => c.getAttribute('data-cm-id'))")
+                check("해외 필터", overseas == ["demo-tokyo"], overseas)
+
+                page.click('[data-cm-region="all"]')
+                page.wait_for_timeout(500)
+                page.fill('[data-cm-search]', '부산')
+                page.wait_for_timeout(900)
+                searched = page.evaluate("() => Array.from(document.querySelectorAll('.cm-card')).map(c => c.getAttribute('data-cm-id'))")
+                check("커뮤니티 검색", searched == ["demo-busan"], searched)
+                page.fill('[data-cm-search]', '')
+                page.wait_for_timeout(700)
+
+                page.click('[data-cm-sort="popular"]')
+                page.wait_for_timeout(700)
+                first = page.evaluate("() => { const c = document.querySelector('.cm-card'); return c ? c.getAttribute('data-cm-id') : ''; }")
+                check("인기순 정렬", first == "demo-jeju-east", first)
+
+                # ---------- 여행기 뷰어 + 로그인 + 좋아요 ----------
+                page.goto(f"{base}/trip.html?id=demo-jeju-east", wait_until="load")
+                page.wait_for_timeout(2600)
+                trip_info = page.evaluate(
+                    "() => { const c = document.querySelector('[data-map-canvas]');"
+                    " return { title: document.querySelector('[data-trip-title]').textContent,"
+                    "  steps: document.querySelectorAll('.step[data-step-id]').length,"
+                    "  pins: c.querySelectorAll('.rm-pin').length,"
+                    "  lines: c.querySelectorAll('path.rm-line').length,"
+                    "  days: document.querySelectorAll('[data-timeline] .day').length,"
+                    "  adMid: !!document.querySelector('[data-timeline] .ad-slot[data-ad-slot=\"articleMid\"]'),"
+                    "  livebar: !!document.querySelector('[data-livebar]') }; }"
+                )
+                check("여행기 렌더(지도·타임라인)",
+                      "제주" in trip_info["title"] and trip_info["steps"] > 0 and trip_info["pins"] > 0
+                      and trip_info["lines"] > 0 and trip_info["livebar"], trip_info)
+                check("1·2일차 사이 광고 자리", trip_info["adMid"] and trip_info["days"] >= 2, trip_info)
+                page.screenshot(path=str(SHOTS / "trip-desktop.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "trip-desktop.png"))
+
+                likes_before = page.inner_text("[data-trip-likes]")
+                page.click("[data-trip-like]")
+                page.wait_for_timeout(500)
+                auth_open = page.evaluate("() => !!document.querySelector('[data-cm-layer=\"auth\"]:not([hidden])')")
+                check("비로그인 좋아요 → 로그인 모달", auth_open)
+                page.fill('[data-cm-layer="auth"] [name="email"]', 'demo@tripflow.kr')
+                page.fill('[data-cm-layer="auth"] [name="password"]', 'tripflow')
+                page.click('[data-cm-submit]')
+                page.wait_for_timeout(1400)
+                likes_after = page.inner_text("[data-trip-likes]")
+                liked = page.get_attribute("[data-trip-like]", "aria-pressed")
+                demo_user = page.evaluate("() => !!localStorage.getItem('tripflow_demo_user')")
+                check("로그인 후 좋아요 반영", likes_after != likes_before and liked == "true" and demo_user,
+                      {"before": likes_before, "after": likes_after, "liked": liked})
+
+                # ---------- 내 플랜으로 복사 → 플랜 스튜디오 ----------
+                page.click("[data-trip-copy]")
+                page.wait_for_timeout(2400)
+                copied = page.evaluate("() => { const i = document.querySelector('[data-field=\"title\"]'); return i ? i.value : ''; }")
+                check("내 플랜으로 복사", "제주" in copied and "#plan=" in page.url, {"title": copied, "url": page.url[-60:]})
+
+                # ---------- 플랜 스튜디오 → 커뮤니티 게시 ----------
+                page.click("[data-publishcommunity]")
+                try:
+                    page.wait_for_url("**/trip.html?id=local-*", timeout=6000)
+                except Exception:
+                    pass
+                page.wait_for_timeout(2200)
+                published = page.evaluate(
+                    "() => ({ url: location.href, title: (document.querySelector('[data-trip-title]') || {}).textContent || '',"
+                    "  steps: document.querySelectorAll('.step[data-step-id]').length,"
+                    "  posts: JSON.parse(localStorage.getItem('tripflow_community_posts') || '{}') })"
+                )
+                post_count = len(published["posts"]) if isinstance(published["posts"], dict) else len(published["posts"])
+                check("커뮤니티 게시 → 여행기 이동",
+                      "trip.html?id=local-" in published["url"] and published["steps"] > 0 and post_count >= 1,
+                      {"url": published["url"][-48:], "steps": published["steps"], "posts": post_count})
+                page.screenshot(path=str(SHOTS / "trip-published-desktop.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "trip-published-desktop.png"))
 
                 # ---------- 모바일 ----------
                 mctx = browser.new_context(viewport=MOBILE, device_scale_factor=2,
@@ -328,6 +417,37 @@ def main() -> int:
                 check("공유 링크 모바일 이동 모드", live_info["steps"] > 0 and live_info["pins"] > 0, live_info)
                 mpage.screenshot(path=str(SHOTS / "live-shared-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "live-shared-mobile.png"))
+
+                # 모바일 커뮤니티 · 여행기
+                mpage.goto(f"{base}/community.html", wait_until="load")
+                mpage.wait_for_timeout(1800)
+                m_cards = mpage.evaluate("() => document.querySelectorAll('.cm-card').length")
+                m_tabs = mpage.evaluate("() => document.querySelectorAll('.tabbar a').length")
+                check("모바일 커뮤니티 피드·탭바 5개", m_cards >= 3 and m_tabs == 5, {"cards": m_cards, "tabs": m_tabs})
+                mpage.screenshot(path=str(SHOTS / "community-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "community-mobile.png"))
+
+                mpage.goto(f"{base}/trip.html?id=demo-jeju-east", wait_until="load")
+                mpage.wait_for_timeout(2600)
+                m_trip = mpage.evaluate(
+                    "() => ({ steps: document.querySelectorAll('.step[data-step-id]').length,"
+                    "  pins: document.querySelectorAll('[data-map-canvas] .rm-pin').length,"
+                    "  h: Math.round(document.querySelector('[data-map-canvas]').getBoundingClientRect().height) })"
+                )
+                check("모바일 여행기 지도·타임라인", m_trip["steps"] > 0 and m_trip["pins"] > 0 and 220 <= m_trip["h"] <= 260, m_trip)
+                mpage.screenshot(path=str(SHOTS / "trip-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "trip-mobile.png"))
+
+                m_before = mpage.evaluate("() => Array.from(document.querySelectorAll('.step[data-step-id]')).map(e => e.getAttribute('data-step-time'))")
+                mpage.click('[data-live-shift="30"]')
+                mpage.wait_for_timeout(700)
+                m_after = mpage.evaluate("() => Array.from(document.querySelectorAll('.step[data-step-id]')).map(e => e.getAttribute('data-step-time'))")
+                m_delay = mpage.inner_text("[data-live-delay]") if mpage.query_selector("[data-live-delay]") else ""
+                check("여행기 모바일 라이브 바(+30분)", m_before != m_after and "+30" in m_delay, {"delay": m_delay})
+                mpage.click("[data-live-done]")
+                mpage.wait_for_timeout(600)
+                m_progress = mpage.inner_text("[data-live-progress]")
+                check("여행기 모바일 완료 처리", m_progress.startswith("1/"), m_progress)
 
                 # 모바일 오버플로 검사
                 for rel, name in PAGES:

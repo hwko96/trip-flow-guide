@@ -1,0 +1,74 @@
+<div class="container" data-trip-page>
+  <nav class="crumb" aria-label="현재 위치">
+    <a href="index.html">홈</a>
+    <span aria-hidden="true">/</span>
+    <a href="community.html">커뮤니티</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">여행기</span>
+  </nav>
+
+  <header class="article-head cm-trip-head">
+    <p class="kicker" data-trip-kicker>COMMUNITY TRAVELOGUE</p>
+    <h1 data-trip-title>여행기를 불러오는 중입니다</h1>
+    <p class="standfirst" data-trip-summary>잠시만 기다려 주세요.</p>
+    <div class="article-meta">
+      <span data-trip-author></span>
+      <span data-trip-date></span>
+      <span data-trip-days></span>
+      <span data-trip-views></span>
+    </div>
+    <div class="tags" data-trip-tags></div>
+    <div class="cm-trip-actions" role="group" aria-label="여행기 작업">
+      <button class="btn btn--line cm-like-btn" type="button" data-trip-like aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3 4.9 13.2a4.6 4.6 0 0 1 6.5-6.5l.6.6.6-.6a4.6 4.6 0 0 1 6.5 6.5Z"/></svg>
+        좋아요 <b data-trip-likes>0</b>
+      </button>
+      <button class="btn btn--line" type="button" data-trip-share>공유 링크</button>
+      <button class="btn btn--solid" type="button" data-trip-copy>내 플랜으로 복사해서 수정</button>
+    </div>
+  </header>
+
+  <div class="empty-state" data-trip-missing hidden></div>
+
+  <div data-trip-body>
+    <figure class="routemap" data-routemap>
+      <div class="routemap__bar">
+        <p class="routemap__kicker">ROUTE MAP<span data-map-day-label>여행기 동선</span></p>
+        <div class="routemap__tools">
+          <span class="routemap__legend">
+            <span><i></i>철도</span>
+            <span><i class="is-bus"></i>버스</span>
+            <span><i class="is-ferry"></i>여객선</span>
+            <span><i class="is-walk"></i>도보</span>
+          </span>
+          <button class="routemap__btn" type="button" data-map-expand aria-expanded="false">지도 크게</button>
+        </div>
+      </div>
+      <div class="routemap__canvas" data-map-canvas role="application" aria-label="여행기 경로 지도"></div>
+      <p class="routemap__note" data-map-note hidden>지도 타일을 불러오지 못했습니다. 경로와 지점은 그대로 표시됩니다.</p>
+      <figcaption><b data-trip-route-note>경로 안내</b> 일차를 고르면 그날 동선으로 확대되고, 구간을 누르면 지도가 그 구간으로 이동합니다.</figcaption>
+    </figure>
+
+    <div class="live-timeline" data-timeline></div>
+
+    <div class="ad-slot ad-slot--footer" data-ad-slot="articleBottom" role="complementary" aria-label="광고">
+      <p class="ad-slot__label">ADVERTISEMENT</p>
+      <div class="ad-slot__inner"></div>
+    </div>
+  </div>
+</div>
+
+<div class="livebar" data-livebar aria-label="실시간 이동 대응"></div>
+
+<div class="sheet-layer" data-sheet-layer="live">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--live" role="dialog" aria-modal="true" aria-labelledby="live-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">PLAN B</p>
+      <h2 id="live-sheet-h" data-live-sheet-title>변수 대응 — 구간 바꾸기</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-live-sheet-body></div>
+  </section>
+</div>

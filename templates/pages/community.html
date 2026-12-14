@@ -1,0 +1,50 @@
+<div class="page-head cm-head">
+  <div class="container cm-head__inner">
+    <div class="cm-head__copy">
+      <p class="kicker">COMMUNITY<span>여행기</span></p>
+      <h1>여행자들의 하루를,<br>그대로 따라 걸어요</h1>
+      <p class="standfirst">직접 만든 일정과 이동 동선을 나누는 공간입니다. 지도·타임라인·실시간 이동 모드까지 그대로 열립니다.</p>
+    </div>
+    <div class="cm-head__acts">
+      <div class="cm-auth" data-auth-slot></div>
+      <button class="btn btn--line" type="button" data-cm-open-trips>내 여행기</button>
+      <a class="btn btn--solid" href="planner.html">+ 새 여행기 올리기</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="cm-banner" data-setup-banner hidden></div>
+
+  <section class="cm-toolbar" aria-label="여행기 필터">
+    <div class="cm-toolbar__row">
+      <div class="chips-scroll" role="group" aria-label="지역">
+        <button class="chip-filter" type="button" data-cm-region="all" aria-pressed="true">전체</button>
+        <button class="chip-filter" type="button" data-cm-region="domestic" aria-pressed="false">국내</button>
+        <button class="chip-filter" type="button" data-cm-region="overseas" aria-pressed="false">해외</button>
+      </div>
+      <div class="cm-sort" role="group" aria-label="정렬">
+        <button type="button" data-cm-sort="latest" aria-pressed="true">최신순</button>
+        <button type="button" data-cm-sort="popular" aria-pressed="false">인기순</button>
+      </div>
+    </div>
+    <div class="cm-toolbar__row cm-toolbar__row--sub">
+      <label class="search-field cm-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input type="search" data-cm-search placeholder="지역·작성자·제목으로 검색" aria-label="여행기 검색">
+      </label>
+      <p class="cm-count" data-cm-count aria-live="polite"></p>
+    </div>
+    <div class="chips-scroll cm-tags" data-cm-tags role="group" aria-label="테마 필터"></div>
+  </section>
+
+  <div class="ad-slot ad-slot--feed" data-ad-slot="homeFeed" role="complementary" aria-label="광고">
+    <p class="ad-slot__label">ADVERTISEMENT</p>
+    <div class="ad-slot__inner"></div>
+  </div>
+
+  <section class="cm-feed-wrap" data-community-feed aria-label="커뮤니티 여행기">
+    <div class="cm-feed" data-cm-feed></div>
+    <div class="empty-state" data-cm-empty hidden></div>
+  </section>
+</div>

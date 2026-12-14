@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # ---------------------------------------------------------------------------
 # 사이트 설정 — 커스텀 도메인을 연결하면 SITE_URL 을 바꾸고 다시 빌드하세요.
 # ---------------------------------------------------------------------------
-SITE_URL = (os.environ.get("SITE_URL") or "https://hwko96.github.io/trip-flow-guide").rstrip("/")
+SITE_URL = (os.environ.get("SITE_URL") or "https://hwko.kr").rstrip("/")
 SITE_NAME = "트립플로우"
 SITE_DESC = (
     "국내·해외 여행지의 일정과 이동 동선을 정리하고, 각 구간을 지도·대중교통 경로와 "
@@ -208,6 +208,7 @@ WEEKDAYS = ("월", "화", "수", "목", "금", "토", "일")
 
 TAB_ICON = {
     "home": '<path d="M4 10.5 12 4l8 6.5V20h-5v-5.5H9V20H4z"/>',
+    "community": '<circle cx="9" cy="8.5" r="2.6"/><path d="M4 19c0-2.9 2.2-5 5-5s5 2.1 5 5"/><path d="M15.4 7.2a2.6 2.6 0 0 1 0 5M16.4 14.5c2 .5 3.6 2.3 3.6 4.5"/>',
     "transit": '<rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 10h14M9 16.5 7 20M15 16.5l2 3.5"/>',
     "quick": '<path d="M12 3.5 6 12h4.5L10 20.5 18 11h-4.5z"/>',
     "guides": '<path d="M4.5 5.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4.5z"/><path d="M19.5 5.5H13a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6.5z"/>',
@@ -218,9 +219,9 @@ TAB_ICON = {
 def tabbar(active: str, root: str) -> str:
     items = [
         ("home", "홈", "index.html#top"),
+        ("community", "커뮤니티", "community.html"),
         ("transit", "실시간 교통", "index.html#transit"),
         ("quick", "코스 추천", "index.html#quick"),
-        ("guides", "가이드", "guides/index.html"),
         ("plan", "플랜 작성", "planner.html"),
     ]
     out = []
@@ -304,6 +305,7 @@ def nav(current: str, root: str) -> str:
 
     return "\n      ".join([
         item("guides", "guides/index.html", "가이드"),
+        item("community", "community.html", "커뮤니티"),
         item("planner", "planner.html", "플랜 작성"),
         item("", "index.html#transit", "실시간 교통"),
         item("", "index.html#quick", "코스 추천"),
@@ -691,6 +693,116 @@ def guides_json(guides: list) -> str:
     return raw.replace("</", "<\\/")
 
 
+def ad_slot(name: str, modifier: str) -> str:
+    """광고 자리 — adsense.js 가 설정에 따라 실제 광고로 채웁니다."""
+    return (
+        f'<div class="ad-slot ad-slot--{modifier}" data-ad-slot="{name}" '
+        f'role="complementary" aria-label="광고">\n'
+        f'      <p class="ad-slot__label">ADVERTISEMENT</p>\n'
+        f'      <div class="ad-slot__inner"></div>\n'
+        f'    </div>'
+    )
+
+
+# 커뮤니티 Local Demo Mode 샘플 — 가이드를 여행기처럼 보여 줍니다.
+COMMUNITY_META = {
+    "jeju-east": {
+        "author": "제주바람",
+        "author_id": "seed-jeju",
+        "title": "렌터카 없이 제주 동부 사흘 — 함덕·우도·비자림",
+        "summary": "101번과 711-1번 버스만으로 동부 해안을 이었습니다. 우도 배 시간과 비자림 버스가 하루의 축이라 그 두 개를 먼저 잡고 나머지를 끼워 넣었어요.",
+        "likes": 38, "views": 512, "created": "2026-12-12T09:20:00+09:00",
+    },
+    "busan": {
+        "author": "부산갈매기",
+        "author_id": "seed-busan",
+        "title": "부산 1박 2일, 동쪽 하루 서쪽 하루로 나눠 걷기",
+        "summary": "첫날은 해운대·청사포·광안리, 둘째 날은 감천마을·자갈치·남포동. 부산역을 기준으로 한 방향으로만 흐르게 짜서 이동 시간을 줄였습니다.",
+        "likes": 24, "views": 366, "created": "2026-12-11T18:05:00+09:00",
+    },
+    "tokyo": {
+        "author": "도쿄골목",
+        "author_id": "seed-tokyo",
+        "title": "도쿄 3박 4일 공항철도·지하철 환승만으로",
+        "summary": "스카이라이너로 우에노에 짐을 풀고, 야마노테선과 지하철만 썼습니다. 시부야·신주쿠는 둘째 날, 쓰키지·오다이바는 셋째 날로 묶었어요.",
+        "likes": 31, "views": 447, "created": "2026-12-09T11:40:00+09:00",
+    },
+}
+
+
+def plan_from_guide(guide: dict) -> dict:
+    """가이드 JSON → 플랜 모델 (js/live.js 의 buildPlanFromGuide 와 같은 모양)."""
+    days = []
+    for di, day in enumerate(guide.get("days", []), start=1):
+        day_id = day.get("id") or f"day{di}"
+        steps = []
+        for si, step in enumerate(day.get("steps", []), start=1):
+            steps.append({
+                "id": f"{day_id}-s{si}",
+                "time": step.get("time"),
+                "type": step.get("type") or "이동",
+                "title": step.get("title"),
+                "body": step.get("body") or "",
+                "tips": step.get("tips") or [],
+                "meta": step.get("meta") or "",
+                "place": step.get("place"),
+                "leg": step.get("leg"),
+                "done": False,
+                "altIndex": None,
+            })
+        days.append({
+            "id": day_id,
+            "label": day.get("label") or f"{di}일차",
+            "title": day.get("title") or "",
+            "steps": steps,
+        })
+    return {
+        "v": 1,
+        "id": guide["slug"],
+        "title": guide["title"],
+        "shortTitle": guide.get("shortTitle") or guide["title"],
+        "region": guide["region"],
+        "regionLabel": guide["regionLabel"],
+        "area": guide.get("area"),
+        "city": guide.get("city"),
+        "themes": guide.get("themes") or [],
+        "days": days,
+    }
+
+
+def community_demo(guides: list) -> list:
+    """Local Demo Mode 가 읽는 샘플 여행기 (data/community-demo.json)."""
+    order = ["jeju-east", "busan", "tokyo"]
+    by_slug = {g["slug"]: g for g in guides}
+    posts = []
+    for slug in order:
+        guide = by_slug.get(slug)
+        meta = COMMUNITY_META.get(slug)
+        if not guide or not meta:
+            continue
+        plan = plan_from_guide(guide)
+        plan["title"] = meta["title"]
+        plan["shortTitle"] = meta["title"].split(" — ")[0][:24]
+        posts.append({
+            "id": f"demo-{slug}",
+            "author_id": meta["author_id"],
+            "author_name": meta["author"],
+            "title": meta["title"],
+            "summary": meta["summary"],
+            "region": guide["region"],
+            "region_label": guide["regionLabel"],
+            "tags": (guide.get("themes") or [])[:4],
+            "days_count": len(plan["days"]),
+            "plan_json": plan,
+            "likes_count": meta["likes"],
+            "views_count": meta["views"],
+            "is_public": True,
+            "created_at": meta["created"],
+            "updated_at": meta["created"],
+        })
+    return posts
+
+
 # --------------------------- 메인 ---------------------------
 def main() -> int:
     guide_dir = ROOT / "data" / "guides"
@@ -794,9 +906,10 @@ def main() -> int:
     # 3. 가이드 상세
     for guide in guides:
         counter = {"n": 0}
-        day_blocks = "\n      ".join(
-            day_block(day, counter, index=i) for i, day in enumerate(guide["days"], start=1)
-        )
+        blocks = [day_block(day, counter, index=i) for i, day in enumerate(guide["days"], start=1)]
+        if len(blocks) > 1:
+            blocks.insert(1, ad_slot("articleMid", "inarticle"))
+        day_blocks = "\n      ".join(blocks)
         toc_days = "\n          ".join(
             f'<li><a href="#{esc(day["id"])}">{esc(day["label"])} · {esc(day["title"])}</a></li>'
             for day in guide["days"]
@@ -836,6 +949,7 @@ def main() -> int:
                 f'<li class="tag">{esc(h)}</li>' for h in guide.get("highlights", [])
             ),
             "DAY_BLOCKS": day_blocks,
+            "AD_BOTTOM": ad_slot("articleBottom", "footer"),
             "TRANSIT_ROWS": transit_list(guide),
             "SPOT_COUNT": str(len(guide["spots"])),
             "SPOT_CARDS": spot_cards(guide),
@@ -899,6 +1013,8 @@ def main() -> int:
             '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
             '<script src="js/trip-map.js" defer></script>\n'
             '<script src="js/live.js" defer></script>\n'
+            '<script src="js/community-db.js" defer></script>\n'
+            '<script src="js/community-ui.js" defer></script>\n'
             '<script src="js/planner.js" defer></script>'
         ),
     }))
@@ -925,6 +1041,64 @@ def main() -> int:
             '<script src="js/live-page.js" defer></script>'
         ),
     }))
+
+    # 3.6 커뮤니티 피드 · 여행기 뷰어
+    write("community.html", render(page_tpl, {
+        "ROOT": "",
+        "BODY_CLASS": "page-community",
+        "TITLE": f"커뮤니티 여행기 | {SITE_NAME}",
+        "DESCRIPTION": (
+            "여행자들이 직접 만든 일정과 이동 동선을 나누는 커뮤니티. "
+            "국내·해외 여행기를 지도와 타임라인으로 보고, 내 플랜으로 복사해 수정하세요."
+        ),
+        "OG_TITLE": "커뮤니티 여행기",
+        "OG_TYPE": "website",
+        "CANONICAL": absolute("community.html"),
+        "ROBOTS": "index,follow",
+        "EXTRA_HEAD": "",
+        "READING_BAR": "",
+        "DATELINE": today,
+        "TABBAR": tabbar("community", ""),
+        "NAV": nav("community", ""),
+        "CONTENT": render(page("community"), {}),
+        "EXTRA_SCRIPTS": (
+            '<script src="js/community-db.js" defer></script>\n'
+            '<script src="js/community-ui.js" defer></script>\n'
+            '<script src="js/community-page.js" defer></script>'
+        ),
+    }))
+
+    write("trip.html", render(page_tpl, {
+        "ROOT": "",
+        "BODY_CLASS": "page-trip",
+        "TITLE": f"커뮤니티 여행기 | {SITE_NAME}",
+        "DESCRIPTION": "커뮤니티 여행기의 일정과 경로 지도, 일차별 타임라인을 확인하고 내 플랜으로 복사하세요.",
+        "OG_TITLE": "커뮤니티 여행기",
+        "OG_TYPE": "article",
+        "CANONICAL": absolute("trip.html"),
+        "ROBOTS": "noindex,follow",
+        "EXTRA_HEAD": "",
+        "READING_BAR": "",
+        "DATELINE": today,
+        "TABBAR": tabbar("community", ""),
+        "NAV": nav("community", ""),
+        "CONTENT": render(page("trip"), {}),
+        "EXTRA_SCRIPTS": (
+            '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
+            '<script src="js/trip-map.js" defer></script>\n'
+            '<script src="js/live.js" defer></script>\n'
+            '<script src="js/community-db.js" defer></script>\n'
+            '<script src="js/community-ui.js" defer></script>\n'
+            '<script src="js/trip-page.js" defer></script>'
+        ),
+    }))
+
+    # 3.7 커뮤니티 샘플 (Local Demo Mode)
+    demo_posts = community_demo(guides)
+    write("data/community-demo.json", json.dumps({
+        "generated": BUILD_DATE,
+        "travelogues": demo_posts,
+    }, ensure_ascii=False, indent=2))
 
     # 4. 정적 페이지
     static_pages = [
@@ -962,6 +1136,7 @@ def main() -> int:
         (f"{SITE_URL}/guides/", BUILD_DATE, "0.9", "weekly"),
         *[(f"{SITE_URL}/guides/{g['slug']}.html", g["updated"], "0.8", "monthly") for g in guides],
         (f"{SITE_URL}/planner.html", BUILD_DATE, "0.7", "monthly"),
+        (f"{SITE_URL}/community.html", BUILD_DATE, "0.8", "daily"),
         (f"{SITE_URL}/about.html", "2026-12-14", "0.4", "yearly"),
         (f"{SITE_URL}/contact.html", "2026-12-14", "0.4", "yearly"),
         (f"{SITE_URL}/privacy.html", "2026-12-14", "0.3", "yearly"),

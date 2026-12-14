@@ -258,9 +258,10 @@
       + (day.steps.length ? '' : '<p class="studio__empty">아직 단계가 없습니다. 샘플을 불러오거나 스팟을 추가해 보세요.</p>')
       + '</section>'
       + '<section class="studio__publish" aria-label="저장과 내보내기">'
-      + '<h2>공유 · 내보내기</h2>'
+      + '<h2>공유 · 게시 · 내보내기</h2>'
       + '<div class="studio__publish-acts">'
-      + '<button type="button" class="btn btn--solid" data-shareplan>모바일로 열기 (공유 링크)</button>'
+      + '<button type="button" class="btn btn--solid" data-publishcommunity>커뮤니티에 게시하기</button>'
+      + '<button type="button" class="btn btn--line" data-shareplan>모바일로 열기 (공유 링크)</button>'
       + '<button type="button" class="btn btn--line" data-exportjson>JSON 내보내기</button>'
       + '<button type="button" class="btn btn--line" data-copystore>localStorage에 저장</button>'
       + '</div>'
@@ -639,6 +640,10 @@
         return;
       }
       if (t.closest('[data-exportjson]')) { downloadJson(); return; }
+      if (t.closest('[data-publishcommunity]')) {
+        if (window.TripCommunityUI) window.TripCommunityUI.publishPlan(state.plan);
+        return;
+      }
       if (t.closest('[data-copystore]')) {
         var ok = savePlan(state.plan);
         noteSaved(ok ? 'localStorage(tripflow_custom_plans)에 저장했습니다' : '저장에 실패했습니다 (저장 공간 부족)');

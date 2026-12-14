@@ -30,11 +30,11 @@
 
   var MODE_LABEL = {
     bus: '버스', subway: '지하철', train: '기차', ferry: '여객선',
-    flight: '항공', walk: '도보', car: '자동차', tram: '노면전차', bike: '자전거'
+    flight: '항공', walk: '도보', car: '자동차', tram: '노면전차', bike: '자전거', mixed: '대중교통(환승)'
   };
   var MODE_GLYPH = {
     bus: '🚌', subway: '🚇', train: '🚆', ferry: '⛴', flight: '✈',
-    walk: '🚶', car: '🚗', tram: '🚋', bike: '🚲'
+    walk: '🚶', car: '🚗', tram: '🚋', bike: '🚲', mixed: '🧭'
   };
 
   /* ---------------------------------------------------------------------

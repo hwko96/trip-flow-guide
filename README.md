@@ -309,13 +309,27 @@ TAGO(버스 도착)를 쓰려면 가이드 JSON의 `leg` 에 정류소 정보를
 }
 ```
 
+### 6-4. 붙일 수 있는 데이터 출처
+
+| 데이터 | 제공처 | 용도 | 비고 |
+| --- | --- | --- | --- |
+| TAGO 버스도착정보 | 공공데이터포털 (data.go.kr) | 버스 도착 예정(초) | `createTagoProvider` 로 연결됨. 시·도 코드 + 정류소 ID 필요 |
+| 서울 TOPIS | topis.seoul.go.kr | 서울 시내버스 도착, 교통 소통 | 서울 코스를 추가할 때 `registerProvider` 로 연결 |
+| 제주버스정보 | bus.jeju.go.kr | 제주 버스 도착·시간표 | 현재는 딥링크(`leg.liveUrl`)로 연결 |
+| 부산 버스정보 | bus.busan.go.kr | 부산 시내버스 도착 | 위와 동일 |
+| Google Routes API | Google Maps Platform | 대중교통 경로별 실시간 소요 | `createGoogleRoutesProvider` 로 연결됨 |
+| 코레일·게이세이·JR | 각 운영사 | 열차 시각·운임 | 현재는 공식 조회 페이지 딥링크 |
+
+새 출처를 붙이는 방법은 같습니다. `supports(leg)` 로 담당 구간을 정하고 `fetchEta(leg)` 가
+`{ minutes }` 를 돌려주면, 나머지 UI(상태 칩, 출처 표기, 폴백)는 그대로 동작합니다.
+
 > ⚠️ **키 노출·CORS 주의**
 > 브라우저에서 직접 호출하면 API 키가 소스에 노출되고, 공공데이터포털 API는 CORS를 막는 경우가 많습니다.
 > 운영 단계에서는 **서버리스 프록시**(Cloudflare Workers, Vercel Edge Function, Cloudflare Pages Functions 등)를 두고
 > `endpoint` 를 프록시 주소로 지정하세요. 프록시는 키를 숨기고, 응답을 캐시하며, CORS 헤더를 붙입니다.
 > Google Maps Platform 키는 반드시 **HTTP 리퍼러 제한**을 걸어 두세요.
 
-### 6-4. 데모 상태로 UI 확인
+### 6-5. 데모 상태로 UI 확인
 
 키 없이 실시간 표시 상태를 보고 싶다면:
 

@@ -42,11 +42,12 @@ BUILD_DATE = date.today().isoformat()
 
 MODE_GLYPH = {
     "bus": "🚌", "subway": "🚇", "train": "🚆", "ferry": "⛴", "flight": "✈",
-    "walk": "🚶", "car": "🚗", "tram": "🚋", "bike": "🚲",
+    "walk": "🚶", "car": "🚗", "tram": "🚋", "bike": "🚲", "mixed": "🧭",
 }
 MODE_LABEL = {
     "bus": "버스", "subway": "지하철", "train": "철도", "ferry": "여객선",
     "flight": "항공", "walk": "도보", "car": "자동차", "tram": "열차", "bike": "자전거",
+    "mixed": "대중교통(환승)",
 }
 
 REQUIRED = [
@@ -344,13 +345,17 @@ def alt_cards(guide: dict) -> str:
     cards = []
     for alt in guide.get("alternatives", []):
         extra = alt.get("extraMin") or 0
-        extra_text = f"소요 시간 {extra:+d}분" if extra else ""
-        cost = f"· {esc(alt['costNote'])}" if alt.get("costNote") else ""
+        bits = []
+        if extra:
+            bits.append(f"소요 시간 {extra:+d}분")
+        if alt.get("costNote"):
+            bits.append(esc(alt["costNote"]))
+        extra_text = " · ".join(bits)
         cards.append(f"""<article class="alt-card">
             <h3>{esc(alt['title'])}</h3>
             <p>{esc(alt['summary'])}</p>
             <p class="alt-card__diff">{esc(alt.get('detail', ''))}</p>
-            <p class="alt-card__diff">{extra_text} {cost}</p>
+            <p class="alt-card__diff">{extra_text}</p>
           </article>""")
     return "\n          ".join(cards)
 

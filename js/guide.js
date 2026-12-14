@@ -386,6 +386,13 @@
     printBtn.addEventListener('click', function () { window.print(); });
   }
 
+  /* =====================================================================
+   * 7. 경로 지도 · 라이브 컴패니언 (live.js)
+   * ===================================================================== */
+  if (window.TripLive && window.TripLive.mountGuide) {
+    window.TripLive.mountGuide();
+  }
+
   var bar2 = document.querySelector('[data-reading-bar]');
   if (bar2) {
     var update = function () {

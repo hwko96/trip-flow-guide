@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이동 모드 — 공유된 플랜 | 트립플로우</title>
+<meta name="description" content="플랜 스튜디오에서 만든 일정을 휴대폰에서 실시간으로 따라가는 이동 모드.">
+<meta name="author" content="트립플로우 편집팀">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#FAFAF8">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://hwko96.github.io/trip-flow-guide/live.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="트립플로우">
+<meta property="og:title" content="이동 모드 — 공유된 플랜">
+<meta property="og:description" content="플랜 스튜디오에서 만든 일정을 휴대폰에서 실시간으로 따라가는 이동 모드.">
+<meta property="og:url" content="https://hwko96.github.io/trip-flow-guide/live.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="이동 모드 — 공유된 플랜">
+<meta name="twitter:description" content="플랜 스튜디오에서 만든 일정을 휴대폰에서 실시간으로 따라가는 이동 모드.">
+<meta name="format-detection" content="telephone=no">
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/map.css">
+</head>
+<body class="page-live">
+<a class="skip-link" href="#main">본문 바로가기</a>
+
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="wordmark" href="index.html" aria-label="트립플로우 홈">
+      <svg class="wordmark__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M2.6 18.6c3.2-2.4 4.4-8.2 8.6-8.2 4.2 0 3.4 6.6 10.2 3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="2.6" cy="18.6" r="1.5" fill="currentColor"/>
+        <circle cx="21.4" cy="13.8" r="1.5" stroke="currentColor" stroke-width="1.3"/>
+      </svg>
+      <span class="wordmark__text">
+        <span class="wordmark__latin">TRIPFLOW</span>
+        <span class="wordmark__ko">트립플로우</span>
+      </span>
+    </a>
+    <p class="dateline">2026년 12월 14일 월요일<span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
+    <nav class="site-nav" id="site-nav" data-nav aria-label="주요 메뉴">
+      <a href="guides/index.html">가이드</a>
+      <a href="planner.html" aria-current="page">플랜 작성</a>
+      <a href="index.html#transit">실시간 교통</a>
+      <a href="index.html#quick">코스 추천</a>
+      <a href="about.html">소개</a>
+      <a href="contact.html">문의</a>
+    </nav>
+    <a class="topbar__live" href="index.html#transit"><span class="live-dot" aria-hidden="true"></span>실시간</a>
+    <button class="topbar__menu" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">메뉴</button>
+  </div>
+</header>
+<main id="main">
+<div class="live-page" data-live-page>
+  <header class="live-page__head">
+    <p class="kicker">LIVE COMPANION<span>실시간 이동</span></p>
+    <h1 data-live-title>공유된 플랜</h1>
+    <p class="live-page__meta"><span data-live-sub>플랜을 불러오는 중입니다.</span></p>
+  </header>
+
+  <div class="live-page__empty live-empty" data-live-empty hidden>
+    <p><strong>플랜 링크가 없습니다.</strong> 플랜 스튜디오에서 <em>모바일로 열기(공유 링크)</em>로 만든 주소를 열면 이 화면에서 바로 이동 모드가 시작됩니다.</p>
+    <p><a href="planner.html">플랜 스튜디오로 이동</a></p>
+  </div>
+
+  <figure class="routemap" data-routemap>
+    <div class="routemap__bar">
+      <p class="routemap__kicker">ROUTE MAP<span data-map-day-label>오늘의 동선</span></p>
+      <div class="routemap__tools">
+        <button class="routemap__btn" type="button" data-map-expand aria-expanded="false">지도 크게</button>
+      </div>
+    </div>
+    <div class="routemap__canvas" data-map-canvas role="application" aria-label="플랜 경로 지도"></div>
+    <p class="routemap__note" data-map-note hidden>지도 타일을 불러오지 못했습니다. 경로와 지점은 그대로 표시됩니다.</p>
+    <figcaption><b>이동 모드</b> 단계를 완료로 표시하면 현재 구간이 지도에서 함께 넘어갑니다. 시간이 밀리면 아래에서 바로 조정하세요.</figcaption>
+  </figure>
+
+  <div class="live-timeline" data-timeline></div>
+</div>
+
+<div class="livebar" data-livebar aria-label="실시간 이동 대응"></div>
+
+<div class="sheet-layer" data-sheet-layer="live">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--live" role="dialog" aria-modal="true" aria-labelledby="live-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">PLAN B</p>
+      <h2 id="live-sheet-h" data-live-sheet-title>변수 대응 — 구간 바꾸기</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-live-sheet-body></div>
+  </section>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <p class="footer-brand__mark">TRIPFLOW</p>
+        <p class="footer-brand__name">트립플로우</p>
+        <p class="footer-brand__desc">여행의 하루를 시간표로 정리하고, 이동 구간을 지도와 대중교통 정보로 잇는 여행 가이드입니다.</p>
+      </div>
+      <div>
+        <h2>가이드</h2>
+        <ul>
+          <li><a href="guides/index.html">전체 가이드</a></li>
+          <li><a href="guides/jeju-east.html">제주 동부 2박 3일</a></li>
+          <li><a href="guides/busan.html">부산 1박 2일</a></li>
+          <li><a href="guides/tokyo.html">도쿄 3박 4일</a></li>
+          <li><a href="planner.html">플랜 작성 스튜디오</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>서비스</h2>
+        <ul>
+          <li><a href="about.html">서비스 소개</a></li>
+          <li><a href="privacy.html">개인정보처리방침</a></li>
+          <li><a href="contact.html">문의하기</a></li>
+          <li><a href="sitemap.xml">사이트맵</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-disclosure">
+        트립플로우는 Google AdSense를 통해 광고를 게재하며, 광고 수익으로 운영됩니다.
+        가이드의 운행 시간·요금은 작성 시점 기준이며 현지 사정에 따라 달라질 수 있습니다. 여행 전 공식 안내를 확인하세요.
+      </p>
+      <p>© <span data-year>2026</span> 트립플로우. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+<nav class="tabbar" aria-label="빠른 이동">
+    <a href="index.html#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-5.5H9V20H4z"/></svg><span>홈</span></a>
+    <a href="index.html#transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 10h14M9 16.5 7 20M15 16.5l2 3.5"/></svg><span>실시간 교통</span></a>
+    <a href="index.html#quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 6 12h4.5L10 20.5 18 11h-4.5z"/></svg><span>코스 추천</span></a>
+    <a href="guides/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4.5z"/><path d="M19.5 5.5H13a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6.5z"/></svg><span>가이드</span></a>
+    <a href="planner.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14.5 5.5 18.5 9.5"/></svg><span>플랜 작성</span></a>
+</nav>
+<script src="js/ui.js" defer></script>
+<script src="vendor/leaflet/leaflet.js" defer></script>
+<script src="js/trip-map.js" defer></script>
+<script src="js/live.js" defer></script>
+<script src="js/live-page.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<div class="live-page" data-live-page>
+  <header class="live-page__head">
+    <p class="kicker">LIVE COMPANION<span>실시간 이동</span></p>
+    <h1 data-live-title>공유된 플랜</h1>
+    <p class="live-page__meta"><span data-live-sub>플랜을 불러오는 중입니다.</span></p>
+  </header>
+
+  <div class="live-page__empty live-empty" data-live-empty hidden>
+    <p><strong>플랜 링크가 없습니다.</strong> 플랜 스튜디오에서 <em>모바일로 열기(공유 링크)</em>로 만든 주소를 열면 이 화면에서 바로 이동 모드가 시작됩니다.</p>
+    <p><a href="planner.html">플랜 스튜디오로 이동</a></p>
+  </div>
+
+  <figure class="routemap" data-routemap>
+    <div class="routemap__bar">
+      <p class="routemap__kicker">ROUTE MAP<span data-map-day-label>오늘의 동선</span></p>
+      <div class="routemap__tools">
+        <button class="routemap__btn" type="button" data-map-expand aria-expanded="false">지도 크게</button>
+      </div>
+    </div>
+    <div class="routemap__canvas" data-map-canvas role="application" aria-label="플랜 경로 지도"></div>
+    <p class="routemap__note" data-map-note hidden>지도 타일을 불러오지 못했습니다. 경로와 지점은 그대로 표시됩니다.</p>
+    <figcaption><b>이동 모드</b> 단계를 완료로 표시하면 현재 구간이 지도에서 함께 넘어갑니다. 시간이 밀리면 아래에서 바로 조정하세요.</figcaption>
+  </figure>
+
+  <div class="live-timeline" data-timeline></div>
+</div>
+
+<div class="livebar" data-livebar aria-label="실시간 이동 대응"></div>
+
+<div class="sheet-layer" data-sheet-layer="live">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--live" role="dialog" aria-modal="true" aria-labelledby="live-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">PLAN B</p>
+      <h2 id="live-sheet-h" data-live-sheet-title>변수 대응 — 구간 바꾸기</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-live-sheet-body></div>
+  </section>
+</div>

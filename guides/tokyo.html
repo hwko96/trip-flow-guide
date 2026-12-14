@@ -25,7 +25,9 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "스카이라이너와 N'EX 중 어느 쪽이 좋나요?", "acceptedAnswer": {"@type": "Answer", "text": "숙소가 우에노·아사쿠사라면 스카이라이너(41분, 2,580엔)가 빠릅니다. 신주쿠·도쿄역·요코하마 방면이라면 N'EX가 편합니다."}}, {"@type": "Question", "name": "지하철 환승이 어렵지 않을까요?", "acceptedAnswer": {"@type": "Answer", "text": "도쿄메트로와 도에이는 회사가 달라 개찰구를 나와야 환승하는 역이 있습니다. 지도 앱의 환승 안내를 따라가고, 여유 있게 10분을 잡으면 어렵지 않습니다."}}, {"@type": "Question", "name": "IC 카드는 어디서 만드나요?", "acceptedAnswer": {"@type": "Answer", "text": "나리타·하네다 공항과 주요 역에서 Welcome Suica 또는 PASMO를 만들 수 있습니다. iPhone이라면 모바일 Suica를 미리 Wallet에 추가해 두면 창구에 갈 필요가 없습니다."}}, {"@type": "Question", "name": "3박 4일이면 이 코스가 너무 빡빡한가요?", "acceptedAnswer": {"@type": "Answer", "text": "하루에 큰 이동을 두 번 이내로 묶었기 때문에 무리는 없습니다. 다만 둘째 날 도보 거리가 길어(약 12km) 체력에 따라 하라주쿠나 신주쿠 중 한 곳을 줄이는 편이 좋습니다."}}]}</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/map.css">
 </head>
 <body class="page-guide">
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -46,6 +48,7 @@
     <p class="dateline">2026년 12월 14일 월요일<span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
     <nav class="site-nav" id="site-nav" data-nav aria-label="주요 메뉴">
       <a href="../guides/index.html" aria-current="page">가이드</a>
+      <a href="../planner.html">플랜 작성</a>
       <a href="../index.html#transit">실시간 교통</a>
       <a href="../index.html#quick">코스 추천</a>
       <a href="../about.html">소개</a>
@@ -107,6 +110,24 @@
         </div>
       </div>
 
+      <figure class="routemap" data-routemap>
+        <div class="routemap__bar">
+          <p class="routemap__kicker">ROUTE MAP<span data-map-day-label>3박 4일 · 24개 지점 · 10개 구간</span></p>
+          <div class="routemap__tools">
+            <span class="routemap__legend">
+              <span><i></i>철도</span>
+              <span><i class="is-bus"></i>버스</span>
+              <span><i class="is-ferry"></i>여객선</span>
+              <span><i class="is-walk"></i>도보</span>
+            </span>
+            <button class="routemap__btn" type="button" data-map-expand aria-expanded="false">지도 크게</button>
+          </div>
+        </div>
+        <div class="routemap__canvas" data-map-canvas role="application" aria-label="도쿄 3박 4일 공항철도·지하철 실시간 환승 가이드 경로 지도"></div>
+        <p class="routemap__note" data-map-note hidden>지도 타일을 불러오지 못했습니다. 경로와 지점은 그대로 표시됩니다.</p>
+        <figcaption><b>지도 안내</b> 일차를 고르면 그날 동선으로 확대되고, 구간을 누르면 지도가 그 구간으로 이동합니다. 선은 지점 좌표를 이은 개략 동선입니다.</figcaption>
+      </figure>
+
       <figure class="article-cover">
         <img src="../assets/cover-tokyo.svg" alt="도쿄의 거리 격자와 순환선 노선을 가는 선으로 그린 에디토리얼 커버" width="1200" height="675" fetchpriority="high">
         <figcaption>도쿄의 거리 격자와 순환선 노선을 가는 선으로 그린 에디토리얼 커버</figcaption>
@@ -137,8 +158,8 @@
           <p class="day__summary">비행과 공항철도로 반나절이 지나갑니다. 숙소에 짐을 풀고 가까운 아사쿠사와 스카이트리만 봐도 첫날은 충분합니다.</p>
         </header>
         <ol class="steps">
-          <li class="step" data-type="출발">
-            <div class="step__time">09:20</div>
+          <li class="step" data-type="출발" data-step-id="day1-s1" data-step-time="09:20" data-day-index="1">
+            <div class="step__time" data-step-time-text>09:20</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="출발">출발</span>
@@ -150,8 +171,8 @@
               
             </div>
           </li>
-<li class="step" data-type="이동">
-            <div class="step__time">13:10</div>
+<li class="step" data-type="이동" data-step-id="day1-s2" data-step-time="13:10" data-day-index="1">
+            <div class="step__time" data-step-time-text>13:10</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="이동">이동</span>
@@ -160,9 +181,10 @@
               <h3 class="step__title">나리타공항 → 우에노 (스카이라이너)</h3>
               <p class="step__body">게이세이 스카이라이너는 나리타공항 제1터미널에서 우에노까지 논스톱으로 41분입니다. 지정석이라 앉아서 갈 수 있고, 짐 보관 공간도 넉넉합니다. N&#39;EX(나리타 익스프레스)는 신주쿠·도쿄역 방면이라 숙소가 우에노라면 스카이라이너가 빠릅니다.</p>
               <ul class="step__tips"><li>게이세이 스카이라이너는 전 좌석 지정석입니다. 도착 후 바로 탈 수 있도록 온라인 예매를 권합니다.</li><li>우에노역에는 JR·지하철·게이세이가 모여 있어 출구를 미리 확인하세요. 숙소 방향 출구가 다릅니다.</li></ul>
-              <div class="leg" id="leg-1" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;나리타공항 제1터미널&quot;,&quot;lat&quot;:35.7719,&quot;lng&quot;:140.3929},&quot;to&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 스카이라이너&quot;,&quot;expectedMin&quot;:41,&quot;fare&quot;:&quot;2,580엔&quot;,&quot;liveUrl&quot;:&quot;https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이라이너 운행 안내&quot;}" data-leg-when="1일차 13:10" data-leg-tip="게이세이 스카이라이너는 전 좌석 지정석입니다. 도착 후 바로 탈 수 있도록 온라인 예매를 권합니다.">
+              <div class="leg" id="day1-s2" data-leg-id="day1-s2" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;나리타공항 제1터미널&quot;,&quot;lat&quot;:35.7719,&quot;lng&quot;:140.3929},&quot;to&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 스카이라이너&quot;,&quot;expectedMin&quot;:41,&quot;alt&quot;:{&quot;label&quot;:&quot;게이세이 본선 쾌속 (요금 절약)&quot;,&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 본선 쾌속&quot;,&quot;expectedMin&quot;:75,&quot;note&quot;:&quot;스카이라이너보다 30분쯤 더 걸리지만 1,050엔 선입니다.&quot;},&quot;fare&quot;:&quot;2,580엔&quot;,&quot;liveUrl&quot;:&quot;https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이라이너 운행 안내&quot;}" data-leg-when="1일차 13:10" data-leg-tip="게이세이 스카이라이너는 전 좌석 지정석입니다. 도착 후 바로 탈 수 있도록 온라인 예매를 권합니다.">
               <div class="leg__top">
-                <span class="leg__lines"><span class="lbadge lbadge--rail">스카이라이너</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__lines"><span class="lbadge lbadge--rail">스카이라이너</span><span class="leg__mode" data-leg-mode><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__depart" data-leg-depart>출발 13:10</span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 41분</span></span>
               </div>
               <p class="leg__path"><b>나리타공항 제1터미널</b><span class="arrow" aria-hidden="true">→</span><b>우에노역</b></p>
@@ -178,8 +200,8 @@
             </div>
             </div>
           </li>
-<li class="step" data-type="숙소">
-            <div class="step__time">14:30</div>
+<li class="step" data-type="숙소" data-step-id="day1-s3" data-step-time="14:30" data-day-index="1">
+            <div class="step__time" data-step-time-text>14:30</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="숙소">숙소</span>
@@ -191,8 +213,8 @@
               
             </div>
           </li>
-<li class="step" data-type="스팟">
-            <div class="step__time">16:00</div>
+<li class="step" data-type="스팟" data-step-id="day1-s4" data-step-time="16:00" data-day-index="1">
+            <div class="step__time" data-step-time-text>16:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="스팟">스팟</span>
@@ -201,9 +223,10 @@
               <h3 class="step__title">아사쿠사 센소지 &amp; 나카미세</h3>
               <p class="step__body">도쿄에서 가장 오래된 사찰로, 가미나리몬의 큰 등불과 다섯 겹 탑이 상징입니다. 절 앞 나카미세 상점가는 인형빵, 센베이, 기념품 가게가 이어져 있습니다. 저녁 무렵에는 상점이 하나둘 닫지만 등불이 켜진 경내가 오히려 조용하고 좋습니다.</p>
               <ul class="step__tips"><li>우에노역에서 긴자선으로 두 정거장, 아사쿠사역에서 도보 5분입니다.</li><li>경내는 24시간 열려 있지만 본당은 이른 저녁에 닫습니다.</li></ul>
-              <div class="leg" id="leg-2" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;센소지&quot;,&quot;lat&quot;:35.7148,&quot;lng&quot;:139.7967},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;도쿄메트로 긴자선 2정거장&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;180엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyometro.jp/lang_kr/&quot;,&quot;liveLabel&quot;:&quot;도쿄메트로 운행 정보&quot;}" data-leg-when="1일차 16:00" data-leg-tip="우에노역에서 긴자선으로 두 정거장, 아사쿠사역에서 도보 5분입니다.">
+              <div class="leg" id="day1-s4" data-leg-id="day1-s4" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;센소지&quot;,&quot;lat&quot;:35.7148,&quot;lng&quot;:139.7967},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;도쿄메트로 긴자선 2정거장&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;180엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyometro.jp/lang_kr/&quot;,&quot;liveLabel&quot;:&quot;도쿄메트로 운행 정보&quot;}" data-leg-when="1일차 16:00" data-leg-tip="우에노역에서 긴자선으로 두 정거장, 아사쿠사역에서 도보 5분입니다.">
               <div class="leg__top">
-                <span class="leg__lines"><span class="lbadge lbadge--rail">긴자</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7.6 14.6V9.6l4.4 3.5 4.4-3.5v5"/></svg>지하철</span></span>
+                <span class="leg__lines"><span class="lbadge lbadge--rail">긴자</span><span class="leg__mode" data-leg-mode><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7.6 14.6V9.6l4.4 3.5 4.4-3.5v5"/></svg>지하철</span></span>
+                <span class="leg__depart" data-leg-depart>출발 16:00</span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 5분</span></span>
               </div>
               <p class="leg__path"><b>우에노역</b><span class="arrow" aria-hidden="true">→</span><b>센소지</b></p>
@@ -219,8 +242,8 @@
             </div>
             </div>
           </li>
-<li class="step" data-type="식사">
-            <div class="step__time">18:00</div>
+<li class="step" data-type="식사" data-step-id="day1-s5" data-step-time="18:00" data-day-index="1">
+            <div class="step__time" data-step-time-text>18:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="식사">식사</span>
@@ -232,8 +255,8 @@
               
             </div>
           </li>
-<li class="step" data-type="스팟">
-            <div class="step__time">19:30</div>
+<li class="step" data-type="스팟" data-step-id="day1-s6" data-step-time="19:30" data-day-index="1">
+            <div class="step__time" data-step-time-text>19:30</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="스팟">스팟</span>
@@ -242,9 +265,10 @@
               <h3 class="step__title">도쿄 스카이트리 야경</h3>
               <p class="step__body">아사쿠사에서 도부 스카이트리 라인으로 한 정거장, 오시아게역에서 바로 이어집니다. 전망대는 350m와 450m 두 층으로 나뉘고, 저녁에는 도쿄 시내 불빛이 지평선까지 이어집니다.</p>
               <ul class="step__tips"><li>일몰 30분 전에 올라가면 낮과 밤을 함께 볼 수 있습니다.</li><li>당일권은 대기가 길 수 있습니다. 온라인 예약이 확실합니다.</li></ul>
-              <div class="leg" id="leg-3" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;아사쿠사역&quot;,&quot;lat&quot;:35.7118,&quot;lng&quot;:139.7967},&quot;to&quot;:{&quot;name&quot;:&quot;도쿄 스카이트리&quot;,&quot;lat&quot;:35.7101,&quot;lng&quot;:139.8107},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;도부 스카이트리 라인 1정거장&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;150엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyo-skytree.jp/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이트리 운영 안내&quot;}" data-leg-when="1일차 19:30" data-leg-tip="일몰 30분 전에 올라가면 낮과 밤을 함께 볼 수 있습니다.">
+              <div class="leg" id="day1-s6" data-leg-id="day1-s6" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;아사쿠사역&quot;,&quot;lat&quot;:35.7118,&quot;lng&quot;:139.7967},&quot;to&quot;:{&quot;name&quot;:&quot;도쿄 스카이트리&quot;,&quot;lat&quot;:35.7101,&quot;lng&quot;:139.8107},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;도부 스카이트리 라인 1정거장&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;150엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyo-skytree.jp/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이트리 운영 안내&quot;}" data-leg-when="1일차 19:30" data-leg-tip="일몰 30분 전에 올라가면 낮과 밤을 함께 볼 수 있습니다.">
               <div class="leg__top">
-                <span class="leg__lines"><span class="lbadge lbadge--rail">스카이트리</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__lines"><span class="lbadge lbadge--rail">스카이트리</span><span class="leg__mode" data-leg-mode><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__depart" data-leg-depart>출발 19:30</span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 5분</span></span>
               </div>
               <p class="leg__path"><b>아사쿠사역</b><span class="arrow" aria-hidden="true">→</span><b>도쿄 스카이트리</b></p>
@@ -269,8 +293,8 @@
           <p class="day__summary">야마노테선 한 축으로 서쪽을 훑는 날입니다. 걷는 거리가 가장 긴 날이니 아침을 든든히 하세요.</p>
         </header>
         <ol class="steps">
-          <li class="step" data-type="이동">
-            <div class="step__time">09:00</div>
+          <li class="step" data-type="이동" data-step-id="day2-s1" data-step-time="09:00" data-day-index="2">
+            <div class="step__time" data-step-time-text>09:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="이동">이동</span>
@@ -279,9 +303,10 @@
               <h3 class="step__title">우에노 → 하라주쿠 (야마노테선)</h3>
               <p class="step__body">야마노테선으로 아키하바라, 도쿄, 시부야를 지나 하라주쿠까지 한 번에 갑니다. 환승이 없어 짐 없이 앉아서 갈 수 있는 구간입니다.</p>
               <ul class="step__tips"><li>야마노테선은 순환선이라 반대 방향으로 타면 10분 이상 더 걸립니다. 승강장 안내의 행선지를 확인하세요.</li></ul>
-              <div class="leg" id="leg-4" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;하라주쿠역&quot;,&quot;lat&quot;:35.6702,&quot;lng&quot;:139.7027},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;JR 야마노테선&quot;,&quot;expectedMin&quot;:30,&quot;fare&quot;:&quot;210엔&quot;,&quot;liveUrl&quot;:&quot;https://www.jreast.co.jp/multi/kr/&quot;,&quot;liveLabel&quot;:&quot;JR 동일본 운행 정보&quot;}" data-leg-when="2일차 09:00" data-leg-tip="야마노테선은 순환선이라 반대 방향으로 타면 10분 이상 더 걸립니다. 승강장 안내의 행선지를 확인하세요.">
+              <div class="leg" id="day2-s1" data-leg-id="day2-s1" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;하라주쿠역&quot;,&quot;lat&quot;:35.6702,&quot;lng&quot;:139.7027},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;JR 야마노테선&quot;,&quot;expectedMin&quot;:30,&quot;fare&quot;:&quot;210엔&quot;,&quot;liveUrl&quot;:&quot;https://www.jreast.co.jp/multi/kr/&quot;,&quot;liveLabel&quot;:&quot;JR 동일본 운행 정보&quot;}" data-leg-when="2일차 09:00" data-leg-tip="야마노테선은 순환선이라 반대 방향으로 타면 10분 이상 더 걸립니다. 승강장 안내의 행선지를 확인하세요.">
               <div class="leg__top">
-                <span class="leg__lines"><span class="lbadge lbadge--rail">야마노테</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__lines"><span class="lbadge lbadge--rail">야마노테</span><span class="leg__mode" data-leg-mode><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__depart" data-leg-depart>출발 09:00</span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 30분</span></span>
               </div>
               <p class="leg__path"><b>우에노역</b><span class="arrow" aria-hidden="true">→</span><b>하라주쿠역</b></p>
@@ -297,8 +322,8 @@
             </div>
             </div>
           </li>
-<li class="step" data-type="스팟">
-            <div class="step__time">09:40</div>
+<li class="step" data-type="스팟" data-step-id="day2-s2" data-step-time="09:40" data-day-index="2">
+            <div class="step__time" data-step-time-text>09:40</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="스팟">스팟</span>
@@ -310,8 +335,8 @@
               
             </div>
           </li>
-<li class="step" data-type="식사">
-            <div class="step__time">12:00</div>
+<li class="step" data-type="식사" data-step-id="day2-s3" data-step-time="12:00" data-day-index="2">
+            <div class="step__time" data-step-time-text>12:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="식사">식사</span>
@@ -323,8 +348,8 @@
               
             </div>
           </li>
-<li class="step" data-type="이동">
-            <div class="step__time">13:30</div>
+<li class="step" data-type="이동" data-step-id="day2-s4" data-step-time="13:30" data-day-index="2">
+            <div class="step__time" data-step-time-text>13:30</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="이동">이동</span>
@@ -333,9 +358,10 @@
               <h3 class="step__title">하라주쿠 → 시부야 (도보 또는 지하철)</h3>
               <p class="step__body">하라주쿠에서 시부야까지는 걷는 코스가 좋습니다. 캣스트리트를 따라 걸으면 편집숍과 골목 카페를 지나 시부야 스크램블 교차점에 닿습니다.</p>
               
-              <div class="leg" id="leg-5" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;하라주쿠역&quot;,&quot;lat&quot;:35.6702,&quot;lng&quot;:139.7027},&quot;to&quot;:{&quot;name&quot;:&quot;시부야 스크램블 교차점&quot;,&quot;lat&quot;:35.6595,&quot;lng&quot;:139.7005},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;캣스트리트 도보&quot;,&quot;expectedMin&quot;:20,&quot;fare&quot;:&quot;무료&quot;}" data-leg-when="2일차 13:30" data-leg-tip="">
+              <div class="leg" id="day2-s4" data-leg-id="day2-s4" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;하라주쿠역&quot;,&quot;lat&quot;:35.6702,&quot;lng&quot;:139.7027},&quot;to&quot;:{&quot;name&quot;:&quot;시부야 스크램블 교차점&quot;,&quot;lat&quot;:35.6595,&quot;lng&quot;:139.7005},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;캣스트리트 도보&quot;,&quot;expectedMin&quot;:20,&quot;alt&quot;:{&quot;label&quot;:&quot;지하철 후쿠토신선 (6분)&quot;,&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;도쿄메트로 후쿠토신선&quot;,&quot;expectedMin&quot;:6,&quot;note&quot;:&quot;캣스트리트를 걷기 싫은 날, 더위·비를 피하는 방법입니다.&quot;},&quot;fare&quot;:&quot;무료&quot;}" data-leg-when="2일차 13:30" data-leg-tip="">
               <div class="leg__top">
-                <span class="leg__lines"><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.2" cy="4.6" r="1.6"/><path d="M11.4 8.2 8.6 13l3.4 1.8 1.2 5.2"/><path d="M11.4 8.2l4 2.1 1.2 3.4"/><path d="M10.5 20l-3 1"/></svg>도보</span></span>
+                <span class="leg__lines"><span class="leg__mode" data-leg-mode><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.2" cy="4.6" r="1.6"/><path d="M11.4 8.2 8.6 13l3.4 1.8 1.2 5.2"/><path d="M11.4 8.2l4 2.1 1.2 3.4"/><path d="M10.5 20l-3 1"/></svg>도보</span></span>
+                <span class="leg__depart" data-leg-depart>출발 13:30</span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 20분</span></span>
               </div>
               <p class="leg__path"><b>하라주쿠역</b><span class="arrow" aria-hidden="true">→</span><b>시부야 스크램블 교차점</b></p>
@@ -351,8 +377,8 @@
             </div>
             </div>
           </li>
-<li class="step" data-type="스팟">
-            <div class="step__time">14:00</div>
+<li class="step" data-type="스팟" data-step-id="day2-s5" data-step-time="14:00" data-day-index="2">
+            <div class="step__time" data-step-time-text>14:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="스팟">스팟</span>
@@ -364,8 +390,8 @@
               
             </div>
           </li>
-<li class="step" data-type="이동">
-            <div class="step__time">16:30</div>
+<li class="step" data-type="이동" data-step-id="day2-s6" data-step-time="16:30" data-day-index="2">
+            <div class="step__time" data-step-time-text>16:30</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="이동">이동</span>
@@ -374,9 +400,10 @@
               <h3 class="step__title">시부야 → 신주쿠 (야마노테선)</h3>
               <p class="step__body">야마노테선으로 두 정거장. 신주쿠역은 출구가 매우 많아, 목적지에 따라 나오는 곳이 다릅니다. 지도 앱에서 출구 번호까지 확인하고 내리세요.</p>
               
-              <div class="leg" id="leg-6" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;시부야역&quot;,&quot;lat&quot;:35.658,&quot;lng&quot;:139.7016},&quot;to&quot;:{&quot;name&quot;:&quot;신주쿠역&quot;,&quot;lat&quot;:35.6896,&quot;lng&quot;:139.7006},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;JR 야마노테선&quot;,&quot;expectedMin&quot;:7,&quot;fare&quot;:&quot;160엔&quot;,&quot;liveUrl&quot;:&quot;https://www.jreast.co.jp/multi/kr/&quot;,&quot;liveLabel&quot;:&quot;JR 동일본 운행 정보&quot;}" data-leg-when="2일차 16:30" data-leg-tip="">
+              <div class="leg" id="day2-s6" data-leg-id="day2-s6" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;시부야역&quot;,&quot;lat&quot;:35.658,&quot;lng&quot;:139.7016},&quot;to&quot;:{&quot;name&quot;:&quot;신주쿠역&quot;,&quot;lat&quot;:35.6896,&quot;lng&quot;:139.7006},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;JR 야마노테선&quot;,&quot;expectedMin&quot;:7,&quot;fare&quot;:&quot;160엔&quot;,&quot;liveUrl&quot;:&quot;https://www.jreast.co.jp/multi/kr/&quot;,&quot;liveLabel&quot;:&quot;JR 동일본 운행 정보&quot;}" data-leg-when="2일차 16:30" data-leg-tip="">
               <div class="leg__top">
-                <span class="leg__lines"><span class="lbadge lbadge--rail">야마노테</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__lines"><span class="lbadge lbadge--rail">야마노테</span><span class="leg__mode" data-leg-mode><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__depart" data-leg-depart>출발 16:30</span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 7분</span></span>
               </div>
               <p class="leg__path"><b>시부야역</b><span class="arrow" aria-hidden="true">→</span><b>신주쿠역</b></p>
@@ -392,8 +419,8 @@
             </div>
             </div>
           </li>
-<li class="step" data-type="스팟">
-            <div class="step__time">17:00</div>
+<li class="step" data-type="스팟" data-step-id="day2-s7" data-step-time="17:00" data-day-index="2">
+            <div class="step__time" data-step-time-text>17:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="스팟">스팟</span>
@@ -405,8 +432,8 @@
               
             </div>
           </li>
-<li class="step" data-type="식사">
-            <div class="step__time">19:00</div>
+<li class="step" data-type="식사" data-step-id="day2-s8" data-step-time="19:00" data-day-index="2">
+            <div class="step__time" data-step-time-text>19:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="식사">식사</span>
@@ -427,8 +454,8 @@
           <p class="day__summary">아침은 시장, 낮은 긴자, 저녁은 바다 쪽. 유리카모메를 타고 오다이바로 건너갑니다.</p>
         </header>
         <ol class="steps">
-          <li class="step" data-type="스팟">
-            <div class="step__time">07:30</div>
+          <li class="step" data-type="스팟" data-step-id="day3-s1" data-step-time="07:30" data-day-index="3">
+            <div class="step__time" data-step-time-text>07:30</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="스팟">스팟</span>
@@ -437,9 +464,10 @@
               <h3 class="step__title">쓰키지 장외시장 아침</h3>
               <p class="step__body">도매시장(도요스)이 이전한 뒤에도 장외시장은 그대로 남아 아침부터 붐빕니다. 스시, 타마고야키, 해산물 덮밥, 과일 등 아침부터 먹는 재미가 있습니다.</p>
               <ul class="step__tips"><li>인기 스시집은 7시에 이미 줄이 깁니다. 6시 30분~7시 도착을 권합니다.</li><li>수요일·일요일 휴무 점포가 많습니다. 방문 요일을 확인하세요.</li></ul>
-              <div class="leg" id="leg-7" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;쓰키지 장외시장&quot;,&quot;lat&quot;:35.6655,&quot;lng&quot;:139.7707},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;도쿄메트로 히비야선 · 쓰키지역&quot;,&quot;expectedMin&quot;:12,&quot;fare&quot;:&quot;180엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyometro.jp/lang_kr/&quot;,&quot;liveLabel&quot;:&quot;도쿄메트로 운행 정보&quot;}" data-leg-when="3일차 07:30" data-leg-tip="인기 스시집은 7시에 이미 줄이 깁니다. 6시 30분~7시 도착을 권합니다.">
+              <div class="leg" id="day3-s1" data-leg-id="day3-s1" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;쓰키지 장외시장&quot;,&quot;lat&quot;:35.6655,&quot;lng&quot;:139.7707},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;도쿄메트로 히비야선 · 쓰키지역&quot;,&quot;expectedMin&quot;:12,&quot;fare&quot;:&quot;180엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyometro.jp/lang_kr/&quot;,&quot;liveLabel&quot;:&quot;도쿄메트로 운행 정보&quot;}" data-leg-when="3일차 07:30" data-leg-tip="인기 스시집은 7시에 이미 줄이 깁니다. 6시 30분~7시 도착을 권합니다.">
               <div class="leg__top">
-                <span class="leg__lines"><span class="lbadge lbadge--rail">도쿄메트로</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7.6 14.6V9.6l4.4 3.5 4.4-3.5v5"/></svg>지하철</span></span>
+                <span class="leg__lines"><span class="lbadge lbadge--rail">도쿄메트로</span><span class="leg__mode" data-leg-mode><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7.6 14.6V9.6l4.4 3.5 4.4-3.5v5"/></svg>지하철</span></span>
+                <span class="leg__depart" data-leg-depart>출발 07:30</span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 12분</span></span>
               </div>
               <p class="leg__path"><b>우에노역</b><span class="arrow" aria-hidden="true">→</span><b>쓰키지 장외시장</b></p>
@@ -455,8 +483,8 @@
             </div>
             </div>
           </li>
-<li class="step" data-type="이동">
-            <div class="step__time">09:45</div>
+<li class="step" data-type="이동" data-step-id="day3-s2" data-step-time="09:45" data-day-index="3">
+            <div class="step__time" data-step-time-text>09:45</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="이동">이동</span>
@@ -465,9 +493,10 @@
               <h3 class="step__title">쓰키지 → 긴자 (도보)</h3>
               <p class="step__body">시장에서 긴자 중심가까지는 걸어서 15분입니다. 아침의 시장 골목과 오전의 넓은 대로가 대비됩니다.</p>
               
-              <div class="leg" id="leg-8" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;쓰키지 장외시장&quot;,&quot;lat&quot;:35.6655,&quot;lng&quot;:139.7707},&quot;to&quot;:{&quot;name&quot;:&quot;긴자 사거리&quot;,&quot;lat&quot;:35.6717,&quot;lng&quot;:139.765},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;쇼와도리 도보&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;무료&quot;}" data-leg-when="3일차 09:45" data-leg-tip="">
+              <div class="leg" id="day3-s2" data-leg-id="day3-s2" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;쓰키지 장외시장&quot;,&quot;lat&quot;:35.6655,&quot;lng&quot;:139.7707},&quot;to&quot;:{&quot;name&quot;:&quot;긴자 사거리&quot;,&quot;lat&quot;:35.6717,&quot;lng&quot;:139.765},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;쇼와도리 도보&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;무료&quot;}" data-leg-when="3일차 09:45" data-leg-tip="">
               <div class="leg__top">
-                <span class="leg__lines"><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.2" cy="4.6" r="1.6"/><path d="M11.4 8.2 8.6 13l3.4 1.8 1.2 5.2"/><path d="M11.4 8.2l4 2.1 1.2 3.4"/><path d="M10.5 20l-3 1"/></svg>도보</span></span>
+                <span class="leg__lines"><span class="leg__mode" data-leg-mode><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.2" cy="4.6" r="1.6"/><path d="M11.4 8.2 8.6 13l3.4 1.8 1.2 5.2"/><path d="M11.4 8.2l4 2.1 1.2 3.4"/><path d="M10.5 20l-3 1"/></svg>도보</span></span>
+                <span class="leg__depart" data-leg-depart>출발 09:45</span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 15분</span></span>
               </div>
               <p class="leg__path"><b>쓰키지 장외시장</b><span class="arrow" aria-hidden="true">→</span><b>긴자 사거리</b></p>
@@ -483,8 +512,8 @@
             </div>
             </div>
           </li>
-<li class="step" data-type="스팟">
-            <div class="step__time">10:00</div>
+<li class="step" data-type="스팟" data-step-id="day3-s3" data-step-time="10:00" data-day-index="3">
+            <div class="step__time" data-step-time-text>10:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="스팟">스팟</span>
@@ -496,8 +525,8 @@
               
             </div>
           </li>
-<li class="step" data-type="식사">
-            <div class="step__time">12:30</div>
+<li class="step" data-type="식사" data-step-id="day3-s4" data-step-time="12:30" data-day-index="3">
+            <div class="step__time" data-step-time-text>12:30</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="식사">식사</span>
@@ -509,8 +538,8 @@
               
             </div>
           </li>
-<li class="step" data-type="이동">
-            <div class="step__time">14:00</div>
+<li class="step" data-type="이동" data-step-id="day3-s5" data-step-time="14:00" data-day-index="3">
+            <div class="step__time" data-step-time-text>14:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="이동">이동</span>
@@ -519,9 +548,10 @@
               <h3 class="step__title">신바시 → 오다이바 (유리카모메)</h3>
               <p class="step__body">유리카모메는 신바시에서 오다이바까지 바다 위를 지나는 무인 열차입니다. 앞자리에 앉으면 선로와 바다가 그대로 보입니다. 신바시역에서 긴자선으로 한 정거장 이동한 뒤 갈아타면 됩니다.</p>
               <ul class="step__tips"><li>유리카모메는 1일권(약 820엔)이 왕복보다 저렴합니다.</li><li>주말 오후에는 앞자리 경쟁이 있습니다. 출발역에서 줄을 서세요.</li></ul>
-              <div class="leg" id="leg-9" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;신바시역&quot;,&quot;lat&quot;:35.6664,&quot;lng&quot;:139.7583},&quot;to&quot;:{&quot;name&quot;:&quot;오다이바 해변공원&quot;,&quot;lat&quot;:35.6297,&quot;lng&quot;:139.7745},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;유리카모메&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;390엔&quot;,&quot;liveUrl&quot;:&quot;https://www.yurikamome.co.jp/&quot;,&quot;liveLabel&quot;:&quot;유리카모메 운행 안내&quot;}" data-leg-when="3일차 14:00" data-leg-tip="유리카모메는 1일권(약 820엔)이 왕복보다 저렴합니다.">
+              <div class="leg" id="day3-s5" data-leg-id="day3-s5" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;신바시역&quot;,&quot;lat&quot;:35.6664,&quot;lng&quot;:139.7583},&quot;to&quot;:{&quot;name&quot;:&quot;오다이바 해변공원&quot;,&quot;lat&quot;:35.6297,&quot;lng&quot;:139.7745},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;유리카모메&quot;,&quot;expectedMin&quot;:15,&quot;alt&quot;:{&quot;label&quot;:&quot;유람선으로 오다이바 (비 오는 날 대체)&quot;,&quot;mode&quot;:&quot;ferry&quot;,&quot;route&quot;:&quot;신바시 → 오다이바 유람선&quot;,&quot;expectedMin&quot;:45,&quot;note&quot;:&quot;유리카모메가 혼잡할 때 물길로 이동합니다. 운항 시간 확인 필요.&quot;},&quot;fare&quot;:&quot;390엔&quot;,&quot;liveUrl&quot;:&quot;https://www.yurikamome.co.jp/&quot;,&quot;liveLabel&quot;:&quot;유리카모메 운행 안내&quot;}" data-leg-when="3일차 14:00" data-leg-tip="유리카모메는 1일권(약 820엔)이 왕복보다 저렴합니다.">
               <div class="leg__top">
-                <span class="leg__lines"><span class="lbadge lbadge--rail">유리카모메</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__lines"><span class="lbadge lbadge--rail">유리카모메</span><span class="leg__mode" data-leg-mode><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__depart" data-leg-depart>출발 14:00</span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 15분</span></span>
               </div>
               <p class="leg__path"><b>신바시역</b><span class="arrow" aria-hidden="true">→</span><b>오다이바 해변공원</b></p>
@@ -537,8 +567,8 @@
             </div>
             </div>
           </li>
-<li class="step" data-type="스팟">
-            <div class="step__time">14:30</div>
+<li class="step" data-type="스팟" data-step-id="day3-s6" data-step-time="14:30" data-day-index="3">
+            <div class="step__time" data-step-time-text>14:30</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="스팟">스팟</span>
@@ -550,8 +580,8 @@
               
             </div>
           </li>
-<li class="step" data-type="식사">
-            <div class="step__time">18:00</div>
+<li class="step" data-type="식사" data-step-id="day3-s7" data-step-time="18:00" data-day-index="3">
+            <div class="step__time" data-step-time-text>18:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="식사">식사</span>
@@ -572,8 +602,8 @@
           <p class="day__summary">비행기 시간에 맞춰 오전만 씁니다. 스카이라이너는 출발 2시간 30분 전 탑승을 권합니다.</p>
         </header>
         <ol class="steps">
-          <li class="step" data-type="스팟">
-            <div class="step__time">08:30</div>
+          <li class="step" data-type="스팟" data-step-id="day4-s1" data-step-time="08:30" data-day-index="4">
+            <div class="step__time" data-step-time-text>08:30</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="스팟">스팟</span>
@@ -585,8 +615,8 @@
               
             </div>
           </li>
-<li class="step" data-type="이동">
-            <div class="step__time">11:00</div>
+<li class="step" data-type="이동" data-step-id="day4-s2" data-step-time="11:00" data-day-index="4">
+            <div class="step__time" data-step-time-text>11:00</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="이동">이동</span>
@@ -595,9 +625,10 @@
               <h3 class="step__title">우에노 → 나리타공항 (스카이라이너)</h3>
               <p class="step__body">우에노역 게이세이 승강장에서 스카이라이너를 탑니다. 국제선은 출발 2시간 30분 전 도착을 권하므로, 비행기가 15시라면 11시 전후 출발이 알맞습니다.</p>
               <ul class="step__tips"><li>스카이라이너는 지정석이라 시간을 정해 예매하면 안전합니다.</li><li>공항 도착 후 탑승 수속과 면세점을 고려해 3시간을 잡아도 좋습니다.</li></ul>
-              <div class="leg" id="leg-10" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;나리타공항 제1터미널&quot;,&quot;lat&quot;:35.7719,&quot;lng&quot;:140.3929},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 스카이라이너&quot;,&quot;expectedMin&quot;:41,&quot;fare&quot;:&quot;2,580엔&quot;,&quot;liveUrl&quot;:&quot;https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이라이너 운행 안내&quot;}" data-leg-when="4일차 11:00" data-leg-tip="스카이라이너는 지정석이라 시간을 정해 예매하면 안전합니다.">
+              <div class="leg" id="day4-s2" data-leg-id="day4-s2" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;나리타공항 제1터미널&quot;,&quot;lat&quot;:35.7719,&quot;lng&quot;:140.3929},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 스카이라이너&quot;,&quot;expectedMin&quot;:41,&quot;fare&quot;:&quot;2,580엔&quot;,&quot;liveUrl&quot;:&quot;https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이라이너 운행 안내&quot;}" data-leg-when="4일차 11:00" data-leg-tip="스카이라이너는 지정석이라 시간을 정해 예매하면 안전합니다.">
               <div class="leg__top">
-                <span class="leg__lines"><span class="lbadge lbadge--rail">스카이라이너</span><span class="leg__mode"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__lines"><span class="lbadge lbadge--rail">스카이라이너</span><span class="leg__mode" data-leg-mode><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/></svg>철도</span></span>
+                <span class="leg__depart" data-leg-depart>출발 11:00</span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 41분</span></span>
               </div>
               <p class="leg__path"><b>우에노역</b><span class="arrow" aria-hidden="true">→</span><b>나리타공항 제1터미널</b></p>
@@ -613,8 +644,8 @@
             </div>
             </div>
           </li>
-<li class="step" data-type="출발">
-            <div class="step__time">13:30</div>
+<li class="step" data-type="출발" data-step-id="day4-s3" data-step-time="13:30" data-day-index="4">
+            <div class="step__time" data-step-time-text>13:30</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="출발">출발</span>
@@ -644,8 +675,8 @@
           <span class="section-note__stamp" data-refresh-note></span>
         </p>
         <ol class="tt-list">
-          <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;나리타공항 제1터미널&quot;,&quot;lat&quot;:35.7719,&quot;lng&quot;:140.3929},&quot;to&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 스카이라이너&quot;,&quot;expectedMin&quot;:41,&quot;fare&quot;:&quot;2,580엔&quot;,&quot;liveUrl&quot;:&quot;https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이라이너 운행 안내&quot;}" data-leg-when="1일차 13:10" data-leg-tip="게이세이 스카이라이너는 전 좌석 지정석입니다. 도착 후 바로 탈 수 있도록 온라인 예매를 권합니다.">
-                <span class="tt__when">1일차<b>13:10</b></span>
+          <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;나리타공항 제1터미널&quot;,&quot;lat&quot;:35.7719,&quot;lng&quot;:140.3929},&quot;to&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 스카이라이너&quot;,&quot;expectedMin&quot;:41,&quot;alt&quot;:{&quot;label&quot;:&quot;게이세이 본선 쾌속 (요금 절약)&quot;,&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 본선 쾌속&quot;,&quot;expectedMin&quot;:75,&quot;note&quot;:&quot;스카이라이너보다 30분쯤 더 걸리지만 1,050엔 선입니다.&quot;},&quot;fare&quot;:&quot;2,580엔&quot;,&quot;liveUrl&quot;:&quot;https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이라이너 운행 안내&quot;}" data-leg-id="day1-s2" data-leg-when="1일차 13:10" data-leg-tip="게이세이 스카이라이너는 전 좌석 지정석입니다. 도착 후 바로 탈 수 있도록 온라인 예매를 권합니다.">
+                <span class="tt__when">1일차<b data-tt-time>13:10</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">스카이라이너</span><span class="tt__mode">철도</span></span>
                 <span class="tt__path"><b>나리타공항 제1터미널</b><i aria-hidden="true">→</i><b>우에노역</b><small>게이세이 스카이라이너 · 2,580엔</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 41분</span></span></span>
@@ -655,8 +686,8 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.7719,140.3929&destination=35.7138,139.7773&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;센소지&quot;,&quot;lat&quot;:35.7148,&quot;lng&quot;:139.7967},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;도쿄메트로 긴자선 2정거장&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;180엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyometro.jp/lang_kr/&quot;,&quot;liveLabel&quot;:&quot;도쿄메트로 운행 정보&quot;}" data-leg-when="1일차 16:00" data-leg-tip="우에노역에서 긴자선으로 두 정거장, 아사쿠사역에서 도보 5분입니다.">
-                <span class="tt__when">1일차<b>16:00</b></span>
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;센소지&quot;,&quot;lat&quot;:35.7148,&quot;lng&quot;:139.7967},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;도쿄메트로 긴자선 2정거장&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;180엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyometro.jp/lang_kr/&quot;,&quot;liveLabel&quot;:&quot;도쿄메트로 운행 정보&quot;}" data-leg-id="day1-s4" data-leg-when="1일차 16:00" data-leg-tip="우에노역에서 긴자선으로 두 정거장, 아사쿠사역에서 도보 5분입니다.">
+                <span class="tt__when">1일차<b data-tt-time>16:00</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">긴자</span><span class="tt__mode">지하철</span></span>
                 <span class="tt__path"><b>우에노역</b><i aria-hidden="true">→</i><b>센소지</b><small>도쿄메트로 긴자선 2정거장 · 180엔</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 5분</span></span></span>
@@ -666,8 +697,8 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.7138,139.7773&destination=35.7148,139.7967&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;아사쿠사역&quot;,&quot;lat&quot;:35.7118,&quot;lng&quot;:139.7967},&quot;to&quot;:{&quot;name&quot;:&quot;도쿄 스카이트리&quot;,&quot;lat&quot;:35.7101,&quot;lng&quot;:139.8107},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;도부 스카이트리 라인 1정거장&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;150엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyo-skytree.jp/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이트리 운영 안내&quot;}" data-leg-when="1일차 19:30" data-leg-tip="일몰 30분 전에 올라가면 낮과 밤을 함께 볼 수 있습니다.">
-                <span class="tt__when">1일차<b>19:30</b></span>
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;아사쿠사역&quot;,&quot;lat&quot;:35.7118,&quot;lng&quot;:139.7967},&quot;to&quot;:{&quot;name&quot;:&quot;도쿄 스카이트리&quot;,&quot;lat&quot;:35.7101,&quot;lng&quot;:139.8107},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;도부 스카이트리 라인 1정거장&quot;,&quot;expectedMin&quot;:5,&quot;fare&quot;:&quot;150엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyo-skytree.jp/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이트리 운영 안내&quot;}" data-leg-id="day1-s6" data-leg-when="1일차 19:30" data-leg-tip="일몰 30분 전에 올라가면 낮과 밤을 함께 볼 수 있습니다.">
+                <span class="tt__when">1일차<b data-tt-time>19:30</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">스카이트리</span><span class="tt__mode">철도</span></span>
                 <span class="tt__path"><b>아사쿠사역</b><i aria-hidden="true">→</i><b>도쿄 스카이트리</b><small>도부 스카이트리 라인 1정거장 · 150엔</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 5분</span></span></span>
@@ -677,8 +708,8 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.7118,139.7967&destination=35.7101,139.8107&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;하라주쿠역&quot;,&quot;lat&quot;:35.6702,&quot;lng&quot;:139.7027},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;JR 야마노테선&quot;,&quot;expectedMin&quot;:30,&quot;fare&quot;:&quot;210엔&quot;,&quot;liveUrl&quot;:&quot;https://www.jreast.co.jp/multi/kr/&quot;,&quot;liveLabel&quot;:&quot;JR 동일본 운행 정보&quot;}" data-leg-when="2일차 09:00" data-leg-tip="야마노테선은 순환선이라 반대 방향으로 타면 10분 이상 더 걸립니다. 승강장 안내의 행선지를 확인하세요.">
-                <span class="tt__when">2일차<b>09:00</b></span>
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;하라주쿠역&quot;,&quot;lat&quot;:35.6702,&quot;lng&quot;:139.7027},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;JR 야마노테선&quot;,&quot;expectedMin&quot;:30,&quot;fare&quot;:&quot;210엔&quot;,&quot;liveUrl&quot;:&quot;https://www.jreast.co.jp/multi/kr/&quot;,&quot;liveLabel&quot;:&quot;JR 동일본 운행 정보&quot;}" data-leg-id="day2-s1" data-leg-when="2일차 09:00" data-leg-tip="야마노테선은 순환선이라 반대 방향으로 타면 10분 이상 더 걸립니다. 승강장 안내의 행선지를 확인하세요.">
+                <span class="tt__when">2일차<b data-tt-time>09:00</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">야마노테</span><span class="tt__mode">철도</span></span>
                 <span class="tt__path"><b>우에노역</b><i aria-hidden="true">→</i><b>하라주쿠역</b><small>JR 야마노테선 · 210엔</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 30분</span></span></span>
@@ -688,8 +719,8 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.7138,139.7773&destination=35.6702,139.7027&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;하라주쿠역&quot;,&quot;lat&quot;:35.6702,&quot;lng&quot;:139.7027},&quot;to&quot;:{&quot;name&quot;:&quot;시부야 스크램블 교차점&quot;,&quot;lat&quot;:35.6595,&quot;lng&quot;:139.7005},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;캣스트리트 도보&quot;,&quot;expectedMin&quot;:20,&quot;fare&quot;:&quot;무료&quot;}" data-leg-when="2일차 13:30" data-leg-tip="">
-                <span class="tt__when">2일차<b>13:30</b></span>
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;하라주쿠역&quot;,&quot;lat&quot;:35.6702,&quot;lng&quot;:139.7027},&quot;to&quot;:{&quot;name&quot;:&quot;시부야 스크램블 교차점&quot;,&quot;lat&quot;:35.6595,&quot;lng&quot;:139.7005},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;캣스트리트 도보&quot;,&quot;expectedMin&quot;:20,&quot;alt&quot;:{&quot;label&quot;:&quot;지하철 후쿠토신선 (6분)&quot;,&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;도쿄메트로 후쿠토신선&quot;,&quot;expectedMin&quot;:6,&quot;note&quot;:&quot;캣스트리트를 걷기 싫은 날, 더위·비를 피하는 방법입니다.&quot;},&quot;fare&quot;:&quot;무료&quot;}" data-leg-id="day2-s4" data-leg-when="2일차 13:30" data-leg-tip="">
+                <span class="tt__when">2일차<b data-tt-time>13:30</b></span>
                 <span class="tt__badges"><span class="tt__mode">도보</span></span>
                 <span class="tt__path"><b>하라주쿠역</b><i aria-hidden="true">→</i><b>시부야 스크램블 교차점</b><small>캣스트리트 도보 · 무료</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 20분</span></span></span>
@@ -699,8 +730,8 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.6702,139.7027&destination=35.6595,139.7005&travelmode=walking&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;시부야역&quot;,&quot;lat&quot;:35.658,&quot;lng&quot;:139.7016},&quot;to&quot;:{&quot;name&quot;:&quot;신주쿠역&quot;,&quot;lat&quot;:35.6896,&quot;lng&quot;:139.7006},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;JR 야마노테선&quot;,&quot;expectedMin&quot;:7,&quot;fare&quot;:&quot;160엔&quot;,&quot;liveUrl&quot;:&quot;https://www.jreast.co.jp/multi/kr/&quot;,&quot;liveLabel&quot;:&quot;JR 동일본 운행 정보&quot;}" data-leg-when="2일차 16:30" data-leg-tip="">
-                <span class="tt__when">2일차<b>16:30</b></span>
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;시부야역&quot;,&quot;lat&quot;:35.658,&quot;lng&quot;:139.7016},&quot;to&quot;:{&quot;name&quot;:&quot;신주쿠역&quot;,&quot;lat&quot;:35.6896,&quot;lng&quot;:139.7006},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;JR 야마노테선&quot;,&quot;expectedMin&quot;:7,&quot;fare&quot;:&quot;160엔&quot;,&quot;liveUrl&quot;:&quot;https://www.jreast.co.jp/multi/kr/&quot;,&quot;liveLabel&quot;:&quot;JR 동일본 운행 정보&quot;}" data-leg-id="day2-s6" data-leg-when="2일차 16:30" data-leg-tip="">
+                <span class="tt__when">2일차<b data-tt-time>16:30</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">야마노테</span><span class="tt__mode">철도</span></span>
                 <span class="tt__path"><b>시부야역</b><i aria-hidden="true">→</i><b>신주쿠역</b><small>JR 야마노테선 · 160엔</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 7분</span></span></span>
@@ -710,8 +741,8 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.658,139.7016&destination=35.6896,139.7006&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;쓰키지 장외시장&quot;,&quot;lat&quot;:35.6655,&quot;lng&quot;:139.7707},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;도쿄메트로 히비야선 · 쓰키지역&quot;,&quot;expectedMin&quot;:12,&quot;fare&quot;:&quot;180엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyometro.jp/lang_kr/&quot;,&quot;liveLabel&quot;:&quot;도쿄메트로 운행 정보&quot;}" data-leg-when="3일차 07:30" data-leg-tip="인기 스시집은 7시에 이미 줄이 깁니다. 6시 30분~7시 도착을 권합니다.">
-                <span class="tt__when">3일차<b>07:30</b></span>
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;쓰키지 장외시장&quot;,&quot;lat&quot;:35.6655,&quot;lng&quot;:139.7707},&quot;mode&quot;:&quot;subway&quot;,&quot;route&quot;:&quot;도쿄메트로 히비야선 · 쓰키지역&quot;,&quot;expectedMin&quot;:12,&quot;fare&quot;:&quot;180엔&quot;,&quot;liveUrl&quot;:&quot;https://www.tokyometro.jp/lang_kr/&quot;,&quot;liveLabel&quot;:&quot;도쿄메트로 운행 정보&quot;}" data-leg-id="day3-s1" data-leg-when="3일차 07:30" data-leg-tip="인기 스시집은 7시에 이미 줄이 깁니다. 6시 30분~7시 도착을 권합니다.">
+                <span class="tt__when">3일차<b data-tt-time>07:30</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">도쿄메트로</span><span class="tt__mode">지하철</span></span>
                 <span class="tt__path"><b>우에노역</b><i aria-hidden="true">→</i><b>쓰키지 장외시장</b><small>도쿄메트로 히비야선 · 쓰키지역 · 180엔</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 12분</span></span></span>
@@ -721,8 +752,8 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.7138,139.7773&destination=35.6655,139.7707&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;쓰키지 장외시장&quot;,&quot;lat&quot;:35.6655,&quot;lng&quot;:139.7707},&quot;to&quot;:{&quot;name&quot;:&quot;긴자 사거리&quot;,&quot;lat&quot;:35.6717,&quot;lng&quot;:139.765},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;쇼와도리 도보&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;무료&quot;}" data-leg-when="3일차 09:45" data-leg-tip="">
-                <span class="tt__when">3일차<b>09:45</b></span>
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;쓰키지 장외시장&quot;,&quot;lat&quot;:35.6655,&quot;lng&quot;:139.7707},&quot;to&quot;:{&quot;name&quot;:&quot;긴자 사거리&quot;,&quot;lat&quot;:35.6717,&quot;lng&quot;:139.765},&quot;mode&quot;:&quot;walk&quot;,&quot;route&quot;:&quot;쇼와도리 도보&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;무료&quot;}" data-leg-id="day3-s2" data-leg-when="3일차 09:45" data-leg-tip="">
+                <span class="tt__when">3일차<b data-tt-time>09:45</b></span>
                 <span class="tt__badges"><span class="tt__mode">도보</span></span>
                 <span class="tt__path"><b>쓰키지 장외시장</b><i aria-hidden="true">→</i><b>긴자 사거리</b><small>쇼와도리 도보 · 무료</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 15분</span></span></span>
@@ -732,8 +763,8 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.6655,139.7707&destination=35.6717,139.765&travelmode=walking&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;신바시역&quot;,&quot;lat&quot;:35.6664,&quot;lng&quot;:139.7583},&quot;to&quot;:{&quot;name&quot;:&quot;오다이바 해변공원&quot;,&quot;lat&quot;:35.6297,&quot;lng&quot;:139.7745},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;유리카모메&quot;,&quot;expectedMin&quot;:15,&quot;fare&quot;:&quot;390엔&quot;,&quot;liveUrl&quot;:&quot;https://www.yurikamome.co.jp/&quot;,&quot;liveLabel&quot;:&quot;유리카모메 운행 안내&quot;}" data-leg-when="3일차 14:00" data-leg-tip="유리카모메는 1일권(약 820엔)이 왕복보다 저렴합니다.">
-                <span class="tt__when">3일차<b>14:00</b></span>
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;신바시역&quot;,&quot;lat&quot;:35.6664,&quot;lng&quot;:139.7583},&quot;to&quot;:{&quot;name&quot;:&quot;오다이바 해변공원&quot;,&quot;lat&quot;:35.6297,&quot;lng&quot;:139.7745},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;유리카모메&quot;,&quot;expectedMin&quot;:15,&quot;alt&quot;:{&quot;label&quot;:&quot;유람선으로 오다이바 (비 오는 날 대체)&quot;,&quot;mode&quot;:&quot;ferry&quot;,&quot;route&quot;:&quot;신바시 → 오다이바 유람선&quot;,&quot;expectedMin&quot;:45,&quot;note&quot;:&quot;유리카모메가 혼잡할 때 물길로 이동합니다. 운항 시간 확인 필요.&quot;},&quot;fare&quot;:&quot;390엔&quot;,&quot;liveUrl&quot;:&quot;https://www.yurikamome.co.jp/&quot;,&quot;liveLabel&quot;:&quot;유리카모메 운행 안내&quot;}" data-leg-id="day3-s5" data-leg-when="3일차 14:00" data-leg-tip="유리카모메는 1일권(약 820엔)이 왕복보다 저렴합니다.">
+                <span class="tt__when">3일차<b data-tt-time>14:00</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">유리카모메</span><span class="tt__mode">철도</span></span>
                 <span class="tt__path"><b>신바시역</b><i aria-hidden="true">→</i><b>오다이바 해변공원</b><small>유리카모메 · 390엔</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 15분</span></span></span>
@@ -743,8 +774,8 @@
                   <a href="https://www.google.com/maps/dir/?api=1&origin=35.6664,139.7583&destination=35.6297,139.7745&travelmode=transit&hl=ko" target="_blank" rel="noopener">구글</a>
                 </span>
               </li>
-              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;나리타공항 제1터미널&quot;,&quot;lat&quot;:35.7719,&quot;lng&quot;:140.3929},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 스카이라이너&quot;,&quot;expectedMin&quot;:41,&quot;fare&quot;:&quot;2,580엔&quot;,&quot;liveUrl&quot;:&quot;https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이라이너 운행 안내&quot;}" data-leg-when="4일차 11:00" data-leg-tip="스카이라이너는 지정석이라 시간을 정해 예매하면 안전합니다.">
-                <span class="tt__when">4일차<b>11:00</b></span>
+              <li class="tt" data-leg="{&quot;from&quot;:{&quot;name&quot;:&quot;우에노역&quot;,&quot;lat&quot;:35.7138,&quot;lng&quot;:139.7773},&quot;to&quot;:{&quot;name&quot;:&quot;나리타공항 제1터미널&quot;,&quot;lat&quot;:35.7719,&quot;lng&quot;:140.3929},&quot;mode&quot;:&quot;train&quot;,&quot;route&quot;:&quot;게이세이 스카이라이너&quot;,&quot;expectedMin&quot;:41,&quot;fare&quot;:&quot;2,580엔&quot;,&quot;liveUrl&quot;:&quot;https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/&quot;,&quot;liveLabel&quot;:&quot;스카이라이너 운행 안내&quot;}" data-leg-id="day4-s2" data-leg-when="4일차 11:00" data-leg-tip="스카이라이너는 지정석이라 시간을 정해 예매하면 안전합니다.">
+                <span class="tt__when">4일차<b data-tt-time>11:00</b></span>
                 <span class="tt__badges"><span class="lbadge lbadge--rail">스카이라이너</span><span class="tt__mode">철도</span></span>
                 <span class="tt__path"><b>우에노역</b><i aria-hidden="true">→</i><b>나리타공항 제1터미널</b><small>게이세이 스카이라이너 · 2,580엔</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>예상 41분</span></span></span>
@@ -1005,6 +1036,37 @@
   </div>
 </div>
 
+<div class="livebar" data-livebar aria-label="실시간 이동 대응">
+      <div class="livebar__head">
+        <p class="livebar__now"><span class="livebar__dot" aria-hidden="true"></span><b data-live-now>일정을 불러오는 중</b></p>
+        <p class="livebar__meta"><span data-live-progress>0/0 완료</span><span class="livebar__delay" data-live-delay hidden>지연 +0분</span></p>
+      </div>
+      <div class="livebar__acts">
+        <button type="button" class="livebar__btn livebar__btn--primary" data-live-done>완료</button>
+        <button type="button" class="livebar__btn" data-live-shift="15">+15분</button>
+        <button type="button" class="livebar__btn" data-live-shift="30">+30분</button>
+        <button type="button" class="livebar__btn" data-live-shift="60">+1시간</button>
+        <button type="button" class="livebar__btn" data-live-shift="0">원래대로</button>
+        <button type="button" class="livebar__btn" data-live-planb>플랜B</button>
+        <button type="button" class="livebar__btn" data-live-locate>내 위치</button>
+      </div>
+    </div>
+<script id="guide-data" type="application/json">{"slug":"tokyo","title":"도쿄 3박 4일 공항철도·지하철 실시간 환승 가이드","shortTitle":"도쿄 3박 4일","subtitle":"나리타에서 스카이라이너로 우에노에 내려 아사쿠사·시부야·신주쿠를 도는, 환승 동선 중심의 첫 도쿄 코스","region":"overseas","regionLabel":"해외","area":"도쿄 우에노·아사쿠사·시부야·신주쿠","city":"도쿄","country":"일본","themes":["대중교통","도시","야경","미식"],"duration":"3박 4일","budget":"1인 95~130만 원 (항공·숙박 포함)","season":"3~5월 · 10~11월","fit":"도쿄 첫 방문, 전철 환승이 익숙하지 않은 1~2인 여행자","updated":"2026-12-14","cover":"assets/cover-tokyo.svg","coverAlt":"도쿄의 거리 격자와 순환선 노선을 가는 선으로 그린 에디토리얼 커버","summary":"나리타공항에서 스카이라이너로 우에노까지 41분, 이후는 야마노테선과 지하철만으로 이동합니다. 우에노·아사쿠사에 숙소를 잡아 첫날과 마지막 날의 공항 이동을 짧게 만들고, 시부야·신주쿠는 둘째 날, 쓰키지·오다이바는 셋째 날로 묶었습니다.","intro":["도쿄는 노선이 많아서 '어디를 먼저 보나'보다 '어느 역에 숙소를 두나'가 일정의 질을 결정합니다. 나리타에서 오는 스카이라이너가 우에노에 서기 때문에, 우에노나 아사쿠사에 숙소를 두면 첫날과 마지막 날 모두 짐을 들고 오래 움직이지 않아도 됩니다.","이 코스는 환승을 최소화하는 방식으로 짰습니다. 같은 노선 위에 있는 역끼리 묶어서, 하루에 큰 이동은 한두 번만 합니다. 각 이동에는 구글 지도 대중교통 링크와 네이버·카카오 지도 링크를 함께 걸어 두었으니, 현지에서 바로 경로를 열어 확인할 수 있습니다."],"highlights":["나리타 → 우에노 스카이라이너 41분, 최단 공항 이동","아사쿠사 센소지와 스카이트리를 도보·한 정거장으로 연결","시부야 스크램블 → 하라주쿠 → 신주쿠를 야마노테선 한 축으로","쓰키지 아침시장 → 긴자 → 오다이바 야경으로 이어지는 셋째 날"],"stats":[{"label":"총 이동","value":"약 130km"},{"label":"환승","value":"하루 2~3회"},{"label":"교통비","value":"1인 약 8,000엔"},{"label":"도보","value":"하루 8~12km"}],"days":[{"id":"day1","label":"1일차","title":"나리타 → 우에노 → 아사쿠사 → 스카이트리","summary":"비행과 공항철도로 반나절이 지나갑니다. 숙소에 짐을 풀고 가까운 아사쿠사와 스카이트리만 봐도 첫날은 충분합니다.","steps":[{"time":"09:20","type":"출발","title":"인천공항 → 나리타공항","place":{"name":"인천공항","lat":37.4602,"lng":126.4407},"meta":"약 2시간 20분 · 왕복 25~40만 원","body":"오전 출발 편이면 나리타에 11시 40분 전후로 도착합니다. 입국 심사와 수하물 수취에 40~60분을 잡으세요. 입국 후 세관 신고는 Visit Japan Web에 미리 등록해 두면 QR로 바로 통과할 수 있습니다.","tips":["Visit Japan Web 등록은 출발 2주 전부터 가능합니다.","공항에서 IC 카드(Welcome Suica·PASMO)를 만들 수 있습니다. 창구 대기 줄이 길면 자동판매기를 이용하세요."]},{"time":"13:10","type":"이동","title":"나리타공항 → 우에노 (스카이라이너)","meta":"약 41분 · 2,580엔","body":"게이세이 스카이라이너는 나리타공항 제1터미널에서 우에노까지 논스톱으로 41분입니다. 지정석이라 앉아서 갈 수 있고, 짐 보관 공간도 넉넉합니다. N'EX(나리타 익스프레스)는 신주쿠·도쿄역 방면이라 숙소가 우에노라면 스카이라이너가 빠릅니다.","tips":["게이세이 스카이라이너는 전 좌석 지정석입니다. 도착 후 바로 탈 수 있도록 온라인 예매를 권합니다.","우에노역에는 JR·지하철·게이세이가 모여 있어 출구를 미리 확인하세요. 숙소 방향 출구가 다릅니다."],"leg":{"from":{"name":"나리타공항 제1터미널","lat":35.7719,"lng":140.3929},"to":{"name":"우에노역","lat":35.7138,"lng":139.7773},"mode":"train","route":"게이세이 스카이라이너","expectedMin":41,"alt":{"label":"게이세이 본선 쾌속 (요금 절약)","mode":"train","route":"게이세이 본선 쾌속","expectedMin":75,"note":"스카이라이너보다 30분쯤 더 걸리지만 1,050엔 선입니다."},"fare":"2,580엔","liveUrl":"https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/","liveLabel":"스카이라이너 운행 안내"}},{"time":"14:30","type":"숙소","title":"우에노/아사쿠사 숙소 체크인","place":{"name":"우에노 숙소","lat":35.7085,"lng":139.7745},"meta":"3박 30~45만 원","body":"우에노와 아사쿠사는 숙박비가 시부야·신주쿠보다 낮고, 공항 접근이 좋습니다. 아사쿠사는 골목 분위기가 좋아 저녁 산책이 편하고, 우에노는 교통 거점으로 유리합니다.","tips":["체크인이 15시 이후라면 짐 보관을 먼저 하고 나가는 편이 좋습니다. 대부분의 호텔이 무료로 맡아 줍니다."]},{"time":"16:00","type":"스팟","title":"아사쿠사 센소지 & 나카미세","meta":"1시간 30분 · 무료","body":"도쿄에서 가장 오래된 사찰로, 가미나리몬의 큰 등불과 다섯 겹 탑이 상징입니다. 절 앞 나카미세 상점가는 인형빵, 센베이, 기념품 가게가 이어져 있습니다. 저녁 무렵에는 상점이 하나둘 닫지만 등불이 켜진 경내가 오히려 조용하고 좋습니다.","tips":["우에노역에서 긴자선으로 두 정거장, 아사쿠사역에서 도보 5분입니다.","경내는 24시간 열려 있지만 본당은 이른 저녁에 닫습니다."],"leg":{"from":{"name":"우에노역","lat":35.7138,"lng":139.7773},"to":{"name":"센소지","lat":35.7148,"lng":139.7967},"mode":"subway","route":"도쿄메트로 긴자선 2정거장","expectedMin":5,"fare":"180엔","liveUrl":"https://www.tokyometro.jp/lang_kr/","liveLabel":"도쿄메트로 운행 정보"}},{"time":"18:00","type":"식사","title":"아사쿠사 저녁 — 덴동 또는 소바","place":{"name":"아사쿠사","lat":35.712,"lng":139.796},"meta":"1시간 · 1인 1,500~3,000엔","body":"아사쿠사는 덴동과 소바집이 많은 동네입니다. 관광객이 몰리는 큰 가게보다 골목의 작은 집이 가격과 대기 모두 낫습니다.","tips":["일본 식당은 대개 예약 없이 줄을 서는 방식입니다. 18시 전에 들어가면 기다리지 않습니다."]},{"time":"19:30","type":"스팟","title":"도쿄 스카이트리 야경","meta":"1시간 30분 · 2,100~3,100엔","body":"아사쿠사에서 도부 스카이트리 라인으로 한 정거장, 오시아게역에서 바로 이어집니다. 전망대는 350m와 450m 두 층으로 나뉘고, 저녁에는 도쿄 시내 불빛이 지평선까지 이어집니다.","tips":["일몰 30분 전에 올라가면 낮과 밤을 함께 볼 수 있습니다.","당일권은 대기가 길 수 있습니다. 온라인 예약이 확실합니다."],"leg":{"from":{"name":"아사쿠사역","lat":35.7118,"lng":139.7967},"to":{"name":"도쿄 스카이트리","lat":35.7101,"lng":139.8107},"mode":"train","route":"도부 스카이트리 라인 1정거장","expectedMin":5,"fare":"150엔","liveUrl":"https://www.tokyo-skytree.jp/kr/","liveLabel":"스카이트리 운영 안내"}}]},{"id":"day2","label":"2일차","title":"하라주쿠 → 시부야 → 신주쿠","summary":"야마노테선 한 축으로 서쪽을 훑는 날입니다. 걷는 거리가 가장 긴 날이니 아침을 든든히 하세요.","steps":[{"time":"09:00","type":"이동","title":"우에노 → 하라주쿠 (야마노테선)","meta":"약 30분 · 210엔","body":"야마노테선으로 아키하바라, 도쿄, 시부야를 지나 하라주쿠까지 한 번에 갑니다. 환승이 없어 짐 없이 앉아서 갈 수 있는 구간입니다.","tips":["야마노테선은 순환선이라 반대 방향으로 타면 10분 이상 더 걸립니다. 승강장 안내의 행선지를 확인하세요."],"leg":{"from":{"name":"우에노역","lat":35.7138,"lng":139.7773},"to":{"name":"하라주쿠역","lat":35.6702,"lng":139.7027},"mode":"train","route":"JR 야마노테선","expectedMin":30,"fare":"210엔","liveUrl":"https://www.jreast.co.jp/multi/kr/","liveLabel":"JR 동일본 운행 정보"}},{"time":"09:40","type":"스팟","title":"메이지신궁 & 오모테산도","place":{"name":"메이지신궁","lat":35.6764,"lng":139.6993},"meta":"2시간 · 무료","body":"하라주쿠역에서 도보 5분이면 메이지신궁의 숲이 시작됩니다. 도심 한가운데라고 믿기 어려운 울창한 숲길이 15분 이어지고, 돌아 나오면 오모테산도 거리의 브랜드 숍과 카페가 나타납니다.","tips":["신궁 경내는 무료이고 이른 아침이 가장 조용합니다.","오모테산도 골목은 일요일에 보행자 천국이 됩니다."]},{"time":"12:00","type":"식사","title":"오모테산도 점심","place":{"name":"오모테산도","lat":35.6651,"lng":139.7124},"meta":"1시간 · 1인 1,500~2,500엔","body":"오모테산도 뒷골목에는 라멘·우동·카레 전문점이 많습니다. 관광객이 많은 큰길보다 한 블록 안쪽이 가격이 합리적입니다.","tips":["점심 12~13시는 대기가 깁니다. 11시 40분에 들어가면 바로 앉습니다."]},{"time":"13:30","type":"이동","title":"하라주쿠 → 시부야 (도보 또는 지하철)","meta":"도보 20분 · 지하철 2분","body":"하라주쿠에서 시부야까지는 걷는 코스가 좋습니다. 캣스트리트를 따라 걸으면 편집숍과 골목 카페를 지나 시부야 스크램블 교차점에 닿습니다.","leg":{"from":{"name":"하라주쿠역","lat":35.6702,"lng":139.7027},"to":{"name":"시부야 스크램블 교차점","lat":35.6595,"lng":139.7005},"mode":"walk","route":"캣스트리트 도보","expectedMin":20,"alt":{"label":"지하철 후쿠토신선 (6분)","mode":"subway","route":"도쿄메트로 후쿠토신선","expectedMin":6,"note":"캣스트리트를 걷기 싫은 날, 더위·비를 피하는 방법입니다."},"fare":"무료"}},{"time":"14:00","type":"스팟","title":"시부야 스크램블 교차점 & 미야시타 파크","place":{"name":"시부야 스크램블 교차점","lat":35.6595,"lng":139.7005},"meta":"2시간 · 무료","body":"세계에서 가장 붐비는 횡단보도로 알려진 곳입니다. 사람이 가장 많이 몰리는 시간은 평일 저녁과 주말 오후입니다. 근처 미야시타 파크 옥상에서는 교차점을 내려다볼 수 있습니다.","tips":["교차점 사진은 시부야 스카이 전망대나 주변 건물 카페에서 찍는 편이 안전합니다.","횡단보도에서 멈춰 서서 사진을 찍으면 통행에 방해가 됩니다."]},{"time":"16:30","type":"이동","title":"시부야 → 신주쿠 (야마노테선)","meta":"약 7분 · 160엔","body":"야마노테선으로 두 정거장. 신주쿠역은 출구가 매우 많아, 목적지에 따라 나오는 곳이 다릅니다. 지도 앱에서 출구 번호까지 확인하고 내리세요.","leg":{"from":{"name":"시부야역","lat":35.658,"lng":139.7016},"to":{"name":"신주쿠역","lat":35.6896,"lng":139.7006},"mode":"train","route":"JR 야마노테선","expectedMin":7,"fare":"160엔","liveUrl":"https://www.jreast.co.jp/multi/kr/","liveLabel":"JR 동일본 운행 정보"}},{"time":"17:00","type":"스팟","title":"신주쿠 교엔과 도쿄도청 전망실","place":{"name":"신주쿠 교엔","lat":35.6852,"lng":139.71},"meta":"1시간 30분","body":"신주쿠 교엔은 3~4월 벚꽃, 11월 단풍으로 유명한 정원입니다. 입장은 17시 전후에 마감되므로 먼저 들르세요. 해가 진 뒤에는 도쿄도청 남전망실(무료)에서 도쿄 야경을 볼 수 있습니다.","tips":["신주쿠 교엔은 월요일 휴원입니다.","도쿄도청 전망실은 무료지만 22시 전후로 닫습니다."]},{"time":"19:00","type":"식사","title":"오모이데요코초 저녁","place":{"name":"오모이데요코초","lat":35.693,"lng":139.6996},"meta":"2시간 · 1인 3,000~5,000엔","body":"신주쿠역 서쪽 출구 바로 옆, 철로 아래에 작은 야키토리와 이자카야가 늘어선 골목입니다. 자리가 몇 개 안 되는 가게가 많아 대기가 길지만, 그 분위기가 이 골목의 이유입니다.","tips":["여럿이 가면 자리를 나눠 앉아야 할 수 있습니다. 2인 이하가 편합니다.","흡연 가능한 가게가 많으니, 싫다면 입구에서 확인하세요."]}]},{"id":"day3","label":"3일차","title":"쓰키지 → 긴자 → 오다이바","summary":"아침은 시장, 낮은 긴자, 저녁은 바다 쪽. 유리카모메를 타고 오다이바로 건너갑니다.","steps":[{"time":"07:30","type":"스팟","title":"쓰키지 장외시장 아침","meta":"2시간 · 1인 2,000~4,000엔","body":"도매시장(도요스)이 이전한 뒤에도 장외시장은 그대로 남아 아침부터 붐빕니다. 스시, 타마고야키, 해산물 덮밥, 과일 등 아침부터 먹는 재미가 있습니다.","tips":["인기 스시집은 7시에 이미 줄이 깁니다. 6시 30분~7시 도착을 권합니다.","수요일·일요일 휴무 점포가 많습니다. 방문 요일을 확인하세요."],"leg":{"from":{"name":"우에노역","lat":35.7138,"lng":139.7773},"to":{"name":"쓰키지 장외시장","lat":35.6655,"lng":139.7707},"mode":"subway","route":"도쿄메트로 히비야선 · 쓰키지역","expectedMin":12,"fare":"180엔","liveUrl":"https://www.tokyometro.jp/lang_kr/","liveLabel":"도쿄메트로 운행 정보"}},{"time":"09:45","type":"이동","title":"쓰키지 → 긴자 (도보)","meta":"약 15분 · 무료","body":"시장에서 긴자 중심가까지는 걸어서 15분입니다. 아침의 시장 골목과 오전의 넓은 대로가 대비됩니다.","leg":{"from":{"name":"쓰키지 장외시장","lat":35.6655,"lng":139.7707},"to":{"name":"긴자 사거리","lat":35.6717,"lng":139.765},"mode":"walk","route":"쇼와도리 도보","expectedMin":15,"fare":"무료"}},{"time":"10:00","type":"스팟","title":"긴자 & 도쿄역 마루노우치","place":{"name":"긴자 사거리","lat":35.6717,"lng":139.765},"meta":"2시간 · 무료","body":"긴자의 백화점 지하 식품관은 오전 10시에 열고, 도쿄역 마루노우치 쪽은 붉은 벽돌 역사가 그대로 남아 있습니다. 긴자에서 도쿄역까지는 도보 20분 또는 지하철 한 정거장입니다.","tips":["백화점 지하 식품관은 저녁에 할인이 붙는 곳이 많습니다. 기념품은 마지막 날 사는 편이 신선합니다."]},{"time":"12:30","type":"식사","title":"도쿄역·마루노우치 점심","place":{"name":"도쿄역 마루노우치","lat":35.6812,"lng":139.7671},"meta":"1시간 · 1인 1,500~3,000엔","body":"도쿄역 지하의 'GRANSTA'나 마루노우치 빌딩 지하에 선택지가 많습니다. 이동이 잦은 날이라 앉아서 먹는 편이 좋습니다.","tips":["도쿄역은 구조가 복잡합니다. 목적지 점포의 층과 출구를 지도 앱으로 확인하세요."]},{"time":"14:00","type":"이동","title":"신바시 → 오다이바 (유리카모메)","meta":"약 15분 · 390엔","body":"유리카모메는 신바시에서 오다이바까지 바다 위를 지나는 무인 열차입니다. 앞자리에 앉으면 선로와 바다가 그대로 보입니다. 신바시역에서 긴자선으로 한 정거장 이동한 뒤 갈아타면 됩니다.","tips":["유리카모메는 1일권(약 820엔)이 왕복보다 저렴합니다.","주말 오후에는 앞자리 경쟁이 있습니다. 출발역에서 줄을 서세요."],"leg":{"from":{"name":"신바시역","lat":35.6664,"lng":139.7583},"to":{"name":"오다이바 해변공원","lat":35.6297,"lng":139.7745},"mode":"train","route":"유리카모메","expectedMin":15,"alt":{"label":"유람선으로 오다이바 (비 오는 날 대체)","mode":"ferry","route":"신바시 → 오다이바 유람선","expectedMin":45,"note":"유리카모메가 혼잡할 때 물길로 이동합니다. 운항 시간 확인 필요."},"fare":"390엔","liveUrl":"https://www.yurikamome.co.jp/","liveLabel":"유리카모메 운행 안내"}},{"time":"14:30","type":"스팟","title":"오다이바 해변공원 & 자유의 여신상","place":{"name":"오다이바 해변공원","lat":35.6297,"lng":139.7745},"meta":"2시간 30분 · 무료","body":"인공섬 오다이바의 해변공원에서는 레인보우 브리지를 배경으로 바다를 볼 수 있습니다. 근처 쇼핑몰과 대관람차가 이어지고, 해 질 무렵 다리 조명이 켜집니다.","tips":["바닷바람이 강합니다. 얇은 겉옷을 챙기세요.","대관람차는 날씨가 나쁘면 운행을 멈춥니다."]},{"time":"18:00","type":"식사","title":"오다이바 저녁 & 야경","place":{"name":"오다이바","lat":35.6275,"lng":139.7747},"meta":"2시간 · 1인 2,500~4,500엔","body":"쇼핑몰 안 식당가에서 저녁을 먹고, 해변으로 나와 레인보우 브리지 야경을 봅니다. 신바시로 돌아오는 유리카모메는 22시 넘게 운행합니다.","tips":["숙소가 우에노라면 신바시에서 JR로 환승해 20분 안쪽입니다."]}]},{"id":"day4","label":"4일차","title":"우에노 공원 → 아메요코 → 나리타","summary":"비행기 시간에 맞춰 오전만 씁니다. 스카이라이너는 출발 2시간 30분 전 탑승을 권합니다.","steps":[{"time":"08:30","type":"스팟","title":"우에노 공원 & 아메요코 시장","place":{"name":"우에노 공원","lat":35.7148,"lng":139.7737},"meta":"2시간 · 무료","body":"우에노 공원은 박물관·동물원·연못이 모인 넓은 공원입니다. 공원 남쪽 아메요코는 간식과 잡화를 파는 시장 골목으로, 마지막 기념품을 사기에 좋습니다.","tips":["아메요코는 10시 전후로 문을 엽니다. 너무 이르면 한산합니다.","캐리어를 끌고 시장 골목을 걷기는 어렵습니다. 숙소에 맡기고 오세요."]},{"time":"11:00","type":"이동","title":"우에노 → 나리타공항 (스카이라이너)","meta":"약 41분 · 2,580엔","body":"우에노역 게이세이 승강장에서 스카이라이너를 탑니다. 국제선은 출발 2시간 30분 전 도착을 권하므로, 비행기가 15시라면 11시 전후 출발이 알맞습니다.","tips":["스카이라이너는 지정석이라 시간을 정해 예매하면 안전합니다.","공항 도착 후 탑승 수속과 면세점을 고려해 3시간을 잡아도 좋습니다."],"leg":{"from":{"name":"우에노역","lat":35.7138,"lng":139.7773},"to":{"name":"나리타공항 제1터미널","lat":35.7719,"lng":140.3929},"mode":"train","route":"게이세이 스카이라이너","expectedMin":41,"fare":"2,580엔","liveUrl":"https://www.keisei.co.jp/keisei/tetudou/skyliner/kr/","liveLabel":"스카이라이너 운행 안내"}},{"time":"13:30","type":"출발","title":"나리타공항 → 인천공항","place":{"name":"나리타공항","lat":35.7719,"lng":140.3929},"meta":"약 2시간 20분","body":"면세점과 탑승구 이동에 40분 정도를 잡으세요. 나리타는 터미널이 멀어 탑승구까지 걷는 시간이 깁니다.","tips":["액체류와 면세품 규정은 출발 전에 확인하세요."]}]}],"spots":[{"name":"센소지","area":"아사쿠사","lat":35.7148,"lng":139.7967,"styles":["walk","budget"],"times":["afternoon","evening"],"why":"도쿄에서 가장 오래된 사찰. 나카미세 상점가와 이어집니다.","tip":"이른 아침이나 저녁이 한적합니다.","cost":"무료","hours":"경내 상시 · 본당 06:00~17:00경"},{"name":"도쿄 스카이트리","area":"오시아게","lat":35.7101,"lng":139.8107,"styles":["family","walk"],"times":["evening"],"why":"350m·450m 전망대에서 도쿄 시내를 내려다봅니다.","tip":"일몰 30분 전 입장이 가장 좋습니다.","cost":"2,100~3,100엔","hours":"10:00~21:00경"},{"name":"메이지신궁","area":"하라주쿠","lat":35.6764,"lng":139.6993,"styles":["walk","family"],"times":["morning"],"why":"도심 속 숲길. 오모테산도와 이어집니다.","tip":"해 뜨는 시간에 맞춰 열립니다. 무료.","cost":"무료","hours":"일출~일몰"},{"name":"시부야 스크램블 교차점","area":"시부야","lat":35.6595,"lng":139.7005,"styles":["walk","budget"],"times":["afternoon","evening"],"why":"한 번에 수천 명이 건너는 횡단보도. 도쿄의 상징적 장면입니다.","tip":"주변 건물 카페·전망대에서 내려다보세요.","cost":"무료","hours":"상시"},{"name":"신주쿠 교엔","area":"신주쿠","lat":35.6852,"lng":139.71,"styles":["walk","family"],"times":["afternoon"],"why":"벚꽃과 단풍으로 유명한 정원. 도심 속 큰 녹지입니다.","tip":"월요일 휴원. 입장 마감이 이릅니다.","cost":"500엔","hours":"09:00~17:00경 (계절 변동)"},{"name":"쓰키지 장외시장","area":"쓰키지","lat":35.6655,"lng":139.7707,"styles":["food","budget"],"times":["morning"],"why":"아침부터 여는 수산·식품 시장. 스시와 타마고야키가 유명합니다.","tip":"7시 전 도착. 수·일요일 휴무 점포 많음.","cost":"1인 2,000~4,000엔","hours":"05:00~14:00경 (점포별 상이)"},{"name":"오다이바 해변공원","area":"오다이바","lat":35.6297,"lng":139.7745,"styles":["family","walk"],"times":["afternoon","evening"],"why":"레인보우 브리지와 바다를 함께 보는 해변. 야경이 좋습니다.","tip":"유리카모메 1일권이 이득입니다.","cost":"무료","hours":"상시"},{"name":"아메요코 시장","area":"우에노","lat":35.71,"lng":139.7745,"styles":["budget","food"],"times":["morning","afternoon"],"why":"간식과 잡화를 파는 시장 골목. 마지막 날 기념품에 좋습니다.","tip":"10시 이후에 대부분 엽니다. 캐리어는 두고 오세요.","cost":"무료 입장","hours":"10:00~19:00경"}],"alternatives":[{"styles":["family"],"title":"아이와 함께: 우에노 동물원·국립과학박물관","summary":"우에노 공원 안에 동물원과 국립과학박물관이 있어 비 오는 날에도 하루를 채울 수 있습니다.","detail":"우에노동물원은 판다로 유명하고, 국립과학박물관은 지구관·일본관으로 나뉩니다. 두 곳 모두 하루가 걸리므로 하나만 고르는 편이 좋습니다.","extraMin":180,"costNote":"동물원 600엔 · 과학박물관 630엔"},{"styles":["budget"],"title":"교통비를 아끼려면: 지하철 72시간권","summary":"도쿄메트로·도에이 지하철을 72시간 무제한으로 쓰는 외국인 전용 패스. 하루 3회 이상 타면 이득입니다.","detail":"다만 JR 야마노테선은 포함되지 않습니다. 이 코스처럼 JR을 많이 타는 일정이면 24시간권을 필요한 날에만 쓰는 편이 낫습니다.","extraMin":0,"costNote":"72시간권 약 1,500엔"},{"styles":["walk"],"title":"하네다 도착이라면: 모노레일·게이큐로 바로 시내","summary":"하네다공항은 시내와 가까워 모노레일로 하마마쓰초까지 13분, 게이큐로 신바시까지 20분 안쪽입니다.","detail":"숙소가 우에노라면 게이큐·도에이 아사쿠사선 직통이 편합니다. 짐이 많으면 리무진 버스도 선택지입니다.","extraMin":-20,"costNote":"모노레일 500엔 · 게이큐 500엔대"}],"checklist":["여권 (유효기간 6개월 이상 확인)","Visit Japan Web 입국·세관 QR 등록","IC 카드 (Welcome Suica·PASMO) 또는 모바일 Suica","스카이라이너 지정석 예매 (나리타 ↔ 우에노)","엔화 현금 소액 (시장 노점 대비)","보조배터리와 변환 어댑터 (일본 110V, A타입)"],"faq":[{"q":"스카이라이너와 N'EX 중 어느 쪽이 좋나요?","a":"숙소가 우에노·아사쿠사라면 스카이라이너(41분, 2,580엔)가 빠릅니다. 신주쿠·도쿄역·요코하마 방면이라면 N'EX가 편합니다."},{"q":"지하철 환승이 어렵지 않을까요?","a":"도쿄메트로와 도에이는 회사가 달라 개찰구를 나와야 환승하는 역이 있습니다. 지도 앱의 환승 안내를 따라가고, 여유 있게 10분을 잡으면 어렵지 않습니다."},{"q":"IC 카드는 어디서 만드나요?","a":"나리타·하네다 공항과 주요 역에서 Welcome Suica 또는 PASMO를 만들 수 있습니다. iPhone이라면 모바일 Suica를 미리 Wallet에 추가해 두면 창구에 갈 필요가 없습니다."},{"q":"3박 4일이면 이 코스가 너무 빡빡한가요?","a":"하루에 큰 이동을 두 번 이내로 묶었기 때문에 무리는 없습니다. 다만 둘째 날 도보 거리가 길어(약 12km) 체력에 따라 하라주쿠나 신주쿠 중 한 곳을 줄이는 편이 좋습니다."}],"notes":["이 가이드는 서비스 구조를 보여주기 위한 샘플 콘텐츠입니다. 요금과 운행 시간은 각 운영사 공식 안내를 확인해 주세요.","일본 철도 요금은 개정이 잦습니다. 2026년 12월 기준 공개 자료로 정리했습니다.","해외 여행 가이드는 환율과 항공권 가격 변동이 큽니다. 예산은 범위로 표시했습니다."],"related":["jeju-east","busan"]}</script>
+
+<!-- 모바일 엄지 시트: 플랜B (변수 대응) -->
+<div class="sheet-layer" data-sheet-layer="live">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--live" role="dialog" aria-modal="true" aria-labelledby="live-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">PLAN B</p>
+      <h2 id="live-sheet-h" data-live-sheet-title>변수 대응 — 구간 바꾸기</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-live-sheet-body></div>
+  </section>
+</div>
+
 <!-- 모바일 엄지 시트: 이동 구간 -->
 <div class="sheet-layer" data-sheet-layer="leg">
   <div class="sheet-layer__scrim" data-sheet-close></div>
@@ -1035,6 +1097,7 @@
           <li><a href="../guides/jeju-east.html">제주 동부 2박 3일</a></li>
           <li><a href="../guides/busan.html">부산 1박 2일</a></li>
           <li><a href="../guides/tokyo.html">도쿄 3박 4일</a></li>
+          <li><a href="../planner.html">플랜 작성 스튜디오</a></li>
         </ul>
       </div>
       <div>
@@ -1061,10 +1124,14 @@
     <a href="../index.html#transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 10h14M9 16.5 7 20M15 16.5l2 3.5"/></svg><span>실시간 교통</span></a>
     <a href="../index.html#quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 6 12h4.5L10 20.5 18 11h-4.5z"/></svg><span>코스 추천</span></a>
     <a href="../guides/index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4.5z"/><path d="M19.5 5.5H13a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6.5z"/></svg><span>가이드</span></a>
+    <a href="../planner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14.5 5.5 18.5 9.5"/></svg><span>플랜 작성</span></a>
 </nav>
 <script src="../js/ui.js" defer></script>
+<script src="../vendor/leaflet/leaflet.js" defer></script>
+<script src="../js/trip-map.js" defer></script>
 <script src="../js/transit-config.js" defer></script>
 <script src="../js/transit-adapter.js" defer></script>
+<script src="../js/live.js" defer></script>
 <script src="../js/guide.js" defer></script>
 </body>
 </html>

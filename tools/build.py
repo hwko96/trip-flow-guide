@@ -211,6 +211,7 @@ TAB_ICON = {
     "transit": '<rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 10h14M9 16.5 7 20M15 16.5l2 3.5"/>',
     "quick": '<path d="M12 3.5 6 12h4.5L10 20.5 18 11h-4.5z"/>',
     "guides": '<path d="M4.5 5.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4.5z"/><path d="M19.5 5.5H13a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6.5z"/>',
+    "plan": '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14.5 5.5 18.5 9.5"/>',
 }
 
 
@@ -220,6 +221,7 @@ def tabbar(active: str, root: str) -> str:
         ("transit", "실시간 교통", "index.html#transit"),
         ("quick", "코스 추천", "index.html#quick"),
         ("guides", "가이드", "guides/index.html"),
+        ("plan", "플랜 작성", "planner.html"),
     ]
     out = []
     for key, label, href in items:
@@ -302,6 +304,7 @@ def nav(current: str, root: str) -> str:
 
     return "\n      ".join([
         item("guides", "guides/index.html", "가이드"),
+        item("planner", "planner.html", "플랜 작성"),
         item("", "index.html#transit", "실시간 교통"),
         item("", "index.html#quick", "코스 추천"),
         item("about", "about.html", "소개"),
@@ -407,7 +410,7 @@ def day_tabs(guide: dict) -> str:
     )
 
 
-def leg_block(leg: dict, leg_id: str, when: str = "", tip: str = "") -> str:
+def leg_block(leg: dict, leg_id: str, when: str = "", tip: str = "", time: str = "") -> str:
     links = map_links(leg)
     mode = leg.get("mode")
     detail_bits = []
@@ -424,9 +427,11 @@ def leg_block(leg: dict, leg_id: str, when: str = "", tip: str = "") -> str:
         )
     expected = f"예상 {leg['expectedMin']}분" if leg.get("expectedMin") is not None else "예상치 없음"
     detail_html = f'<p class="leg__detail">{detail}</p>' if detail else ""
-    return f"""<div class="leg" id="{leg_id}" data-leg="{json_attr(leg)}" data-leg-when="{esc(when)}" data-leg-tip="{esc(tip)}">
+    depart = f'<span class="leg__depart" data-leg-depart>출발 {esc(time)}</span>' if time else ""
+    return f"""<div class="leg" id="{leg_id}" data-leg-id="{leg_id}" data-leg="{json_attr(leg)}" data-leg-when="{esc(when)}" data-leg-tip="{esc(tip)}">
               <div class="leg__top">
-                <span class="leg__lines">{badges_html(leg)}<span class="leg__mode">{mode_icon(mode)}{esc(MODE_LABEL.get(mode, '이동'))}</span></span>
+                <span class="leg__lines">{badges_html(leg)}<span class="leg__mode" data-leg-mode>{mode_icon(mode)}{esc(MODE_LABEL.get(mode, '이동'))}</span></span>
+                {depart}
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>{expected}</span></span>
               </div>
               <p class="leg__path"><b>{esc(leg['from']['name'])}</b><span class="arrow" aria-hidden="true">→</span><b>{esc(leg['to']['name'])}</b></p>
@@ -444,11 +449,12 @@ def leg_block(leg: dict, leg_id: str, when: str = "", tip: str = "") -> str:
 
 def day_block(day: dict, counter: dict, index: int) -> str:
     steps_html = []
-    for step in day["steps"]:
+    for step_index, step in enumerate(day["steps"], start=1):
+        step_id = f"{day['id']}-s{step_index}"
         leg_id = ""
         if step.get("leg"):
             counter["n"] += 1
-            leg_id = f"leg-{counter['n']}"
+            leg_id = step_id
         tips = ""
         if step.get("tips"):
             items = "".join(f"<li>{esc(t)}</li>" for t in step["tips"])
@@ -456,12 +462,12 @@ def day_block(day: dict, counter: dict, index: int) -> str:
         meta = f'<span class="step__meta">{esc(step["meta"])}</span>' if step.get("meta") else ""
         leg_html = (
             leg_block(step["leg"], leg_id, when=f"{day['label']} {step['time']}",
-                      tip=(step.get("tips") or [""])[0])
+                      tip=(step.get("tips") or [""])[0], time=step["time"])
             if step.get("leg") else ""
         )
         step_type = step.get("type") or "이동"
-        steps_html.append(f"""<li class="step" data-type="{esc(step_type)}">
-            <div class="step__time">{esc(step['time'])}</div>
+        steps_html.append(f"""<li class="step" data-type="{esc(step_type)}" data-step-id="{esc(step_id)}" data-step-time="{esc(step['time'])}" data-day-index="{index}">
+            <div class="step__time" data-step-time-text>{esc(step['time'])}</div>
             <div class="step__main">
               <div class="step__top">
                 <span class="step__type" data-type="{esc(step_type)}">{esc(step_type)}</span>
@@ -490,18 +496,19 @@ def day_block(day: dict, counter: dict, index: int) -> str:
 def transit_list(guide: dict) -> str:
     rows = []
     for day in guide["days"]:
-        for step in day["steps"]:
+        for step_index, step in enumerate(day["steps"], start=1):
             leg = step.get("leg")
             if not leg:
                 continue
+            step_id = f"{day['id']}-s{step_index}"
             links = map_links(leg)
             mode = leg.get("mode")
             detail = esc(leg.get("route") or "")
             if leg.get("fare"):
                 detail += f" · {esc(leg['fare'])}"
             expected = f"예상 {leg['expectedMin']}분" if leg.get("expectedMin") is not None else "—"
-            rows.append(f"""<li class="tt" data-leg="{json_attr(leg)}" data-leg-when="{esc(day['label']) + ' ' + esc(step['time'])}" data-leg-tip="{esc((step.get('tips') or [''])[0])}">
-                <span class="tt__when">{esc(day['label'])}<b>{esc(step['time'])}</b></span>
+            rows.append(f"""<li class="tt" data-leg="{json_attr(leg)}" data-leg-id="{step_id}" data-leg-when="{esc(day['label']) + ' ' + esc(step['time'])}" data-leg-tip="{esc((step.get('tips') or [''])[0])}">
+                <span class="tt__when">{esc(day['label'])}<b data-tt-time>{esc(step['time'])}</b></span>
                 <span class="tt__badges">{badges_html(leg)}<span class="tt__mode">{esc(MODE_LABEL.get(mode, '이동'))}</span></span>
                 <span class="tt__path"><b>{esc(leg['from']['name'])}</b><i aria-hidden="true">→</i><b>{esc(leg['to']['name'])}</b><small>{detail}</small></span>
                 <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>{expected}</span></span></span>
@@ -628,6 +635,60 @@ def json_ld(guide: dict) -> str:
         '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + "</script>"
         for obj in (article, breadcrumb, faq)
     )
+
+
+
+# --------------------------- 지도 · 라이브 컴패니언 ---------------------------
+def route_map(guide: dict) -> str:
+    """가이드 상단 경로 지도 — trip-map.js 가 Leaflet 으로 그립니다."""
+    legs = sum(1 for day in guide["days"] for step in day["steps"] if step.get("leg"))
+    steps = sum(len(day["steps"]) for day in guide["days"])
+    return f"""<figure class="routemap" data-routemap>
+        <div class="routemap__bar">
+          <p class="routemap__kicker">ROUTE MAP<span data-map-day-label>{esc(guide['duration'])} · {steps}개 지점 · {legs}개 구간</span></p>
+          <div class="routemap__tools">
+            <span class="routemap__legend">
+              <span><i></i>철도</span>
+              <span><i class="is-bus"></i>버스</span>
+              <span><i class="is-ferry"></i>여객선</span>
+              <span><i class="is-walk"></i>도보</span>
+            </span>
+            <button class="routemap__btn" type="button" data-map-expand aria-expanded="false">지도 크게</button>
+          </div>
+        </div>
+        <div class="routemap__canvas" data-map-canvas role="application" aria-label="{esc(guide['title'])} 경로 지도"></div>
+        <p class="routemap__note" data-map-note hidden>지도 타일을 불러오지 못했습니다. 경로와 지점은 그대로 표시됩니다.</p>
+        <figcaption><b>지도 안내</b> 일차를 고르면 그날 동선으로 확대되고, 구간을 누르면 지도가 그 구간으로 이동합니다. 선은 지점 좌표를 이은 개략 동선입니다.</figcaption>
+      </figure>"""
+
+
+def live_bar() -> str:
+    """모바일 하단 라이브 바 — 완료 · 시간 밀림 · 플랜B · 내 위치."""
+    return """<div class="livebar" data-livebar aria-label="실시간 이동 대응">
+      <div class="livebar__head">
+        <p class="livebar__now"><span class="livebar__dot" aria-hidden="true"></span><b data-live-now>일정을 불러오는 중</b></p>
+        <p class="livebar__meta"><span data-live-progress>0/0 완료</span><span class="livebar__delay" data-live-delay hidden>지연 +0분</span></p>
+      </div>
+      <div class="livebar__acts">
+        <button type="button" class="livebar__btn livebar__btn--primary" data-live-done>완료</button>
+        <button type="button" class="livebar__btn" data-live-shift="15">+15분</button>
+        <button type="button" class="livebar__btn" data-live-shift="30">+30분</button>
+        <button type="button" class="livebar__btn" data-live-shift="60">+1시간</button>
+        <button type="button" class="livebar__btn" data-live-shift="0">원래대로</button>
+        <button type="button" class="livebar__btn" data-live-planb>플랜B</button>
+        <button type="button" class="livebar__btn" data-live-locate>내 위치</button>
+      </div>
+    </div>"""
+
+
+def guide_json(guide: dict) -> str:
+    raw = json.dumps(guide, ensure_ascii=False, separators=(",", ":"))
+    return f'<script id="guide-data" type="application/json">{raw.replace("</", "<\\/")}</script>'
+
+
+def guides_json(guides: list) -> str:
+    raw = json.dumps(guides, ensure_ascii=False, separators=(",", ":"))
+    return raw.replace("</", "<\\/")
 
 
 # --------------------------- 메인 ---------------------------
@@ -786,6 +847,8 @@ def main() -> int:
             "RELATED": related_cards(guide, guides),
             "TOC_DAYS": toc_days,
             "DAY_TABS": day_tabs(guide),
+            "ROUTE_MAP": route_map(guide),
+            "LIVE_BAR": live_bar() + "\n" + guide_json(guide),
         })
 
         write(f"guides/{guide['slug']}.html", render(page_tpl, {
@@ -804,11 +867,64 @@ def main() -> int:
             "NAV": nav("guides", "../"),
             "CONTENT": content,
             "EXTRA_SCRIPTS": (
+                '<script src="../vendor/leaflet/leaflet.js" defer></script>\n'
+                '<script src="../js/trip-map.js" defer></script>\n'
                 '<script src="../js/transit-config.js" defer></script>\n'
                 '<script src="../js/transit-adapter.js" defer></script>\n'
+                '<script src="../js/live.js" defer></script>\n'
                 '<script src="../js/guide.js" defer></script>'
             ),
         }))
+
+    # 3.5 플랜 스튜디오 · 공유 이동 모드
+    write("planner.html", render(page_tpl, {
+        "ROOT": "",
+        "BODY_CLASS": "page-planner",
+        "TITLE": f"플랜 작성 — 여행 일정 스튜디오 | {SITE_NAME}",
+        "DESCRIPTION": (
+            "지도에서 경로를 바로 확인하며 여행 일정을 만드는 플랜 스튜디오. "
+            "단계와 이동 구간을 편집하고, 모바일 공유 링크나 가이드 JSON으로 내보냅니다."
+        ),
+        "OG_TITLE": "플랜 작성 — 여행 일정 스튜디오",
+        "OG_TYPE": "website",
+        "CANONICAL": absolute("planner.html"),
+        "ROBOTS": "index,follow",
+        "EXTRA_HEAD": "",
+        "READING_BAR": "",
+        "DATELINE": today,
+        "TABBAR": tabbar("plan", ""),
+        "NAV": nav("planner", ""),
+        "CONTENT": render(page("planner"), {"GUIDES_JSON": guides_json(guides)}),
+        "EXTRA_SCRIPTS": (
+            '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
+            '<script src="js/trip-map.js" defer></script>\n'
+            '<script src="js/live.js" defer></script>\n'
+            '<script src="js/planner.js" defer></script>'
+        ),
+    }))
+
+    write("live.html", render(page_tpl, {
+        "ROOT": "",
+        "BODY_CLASS": "page-live",
+        "TITLE": f"이동 모드 — 공유된 플랜 | {SITE_NAME}",
+        "DESCRIPTION": "플랜 스튜디오에서 만든 일정을 휴대폰에서 실시간으로 따라가는 이동 모드.",
+        "OG_TITLE": "이동 모드 — 공유된 플랜",
+        "OG_TYPE": "website",
+        "CANONICAL": absolute("live.html"),
+        "ROBOTS": "noindex,follow",
+        "EXTRA_HEAD": "",
+        "READING_BAR": "",
+        "DATELINE": today,
+        "TABBAR": tabbar("plan", ""),
+        "NAV": nav("planner", ""),
+        "CONTENT": render(page("live"), {}),
+        "EXTRA_SCRIPTS": (
+            '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
+            '<script src="js/trip-map.js" defer></script>\n'
+            '<script src="js/live.js" defer></script>\n'
+            '<script src="js/live-page.js" defer></script>'
+        ),
+    }))
 
     # 4. 정적 페이지
     static_pages = [
@@ -845,6 +961,7 @@ def main() -> int:
         (f"{SITE_URL}/", BUILD_DATE, "1.0", "weekly"),
         (f"{SITE_URL}/guides/", BUILD_DATE, "0.9", "weekly"),
         *[(f"{SITE_URL}/guides/{g['slug']}.html", g["updated"], "0.8", "monthly") for g in guides],
+        (f"{SITE_URL}/planner.html", BUILD_DATE, "0.7", "monthly"),
         (f"{SITE_URL}/about.html", "2026-12-14", "0.4", "yearly"),
         (f"{SITE_URL}/contact.html", "2026-12-14", "0.4", "yearly"),
         (f"{SITE_URL}/privacy.html", "2026-12-14", "0.3", "yearly"),

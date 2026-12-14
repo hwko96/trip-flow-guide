@@ -1,0 +1,49 @@
+<div class="container">
+  <div class="studio" data-studio>
+    <section class="studio__editor" data-editor aria-label="플랜 편집기">
+      <!-- planner.js 가 그립니다 -->
+    </section>
+
+    <section class="studio__view" aria-label="지도와 요약">
+      <figure class="routemap routemap--studio" data-routemap>
+        <div class="routemap__bar">
+          <p class="routemap__kicker">LIVE MAP<span data-map-day-label>플랜 지도</span></p>
+          <div class="routemap__tools">
+            <span class="routemap__legend">
+              <span><i></i>철도</span>
+              <span><i class="is-bus"></i>버스</span>
+              <span><i class="is-ferry"></i>여객선</span>
+              <span><i class="is-walk"></i>도보</span>
+            </span>
+            <button class="routemap__btn" type="button" data-map-fit>전체 보기</button>
+            <button class="routemap__btn" type="button" data-map-expand aria-expanded="false">지도 크게</button>
+          </div>
+        </div>
+        <div class="routemap__canvas" data-map-canvas role="application" aria-label="플랜 경로 지도"></div>
+        <p class="routemap__note" data-map-note hidden>지도 타일을 불러오지 못했습니다. 경로와 지점은 그대로 표시됩니다.</p>
+        <figcaption><b>지도 안내</b> 단계를 추가하거나 고치면 경로가 바로 다시 그려집니다. ‘지도에서 추가’를 누른 뒤 지도를 누르면 그 자리에 지점이 생깁니다.</figcaption>
+      </figure>
+
+      <div class="studio__summary" data-studio-summary aria-live="polite"></div>
+
+      <div class="studio__timeline" data-timeline aria-label="모바일 타임라인"></div>
+    </section>
+  </div>
+</div>
+
+<div class="livebar" data-livebar aria-label="실시간 이동 대응"></div>
+
+<div class="sheet-layer" data-sheet-layer="live">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--live" role="dialog" aria-modal="true" aria-labelledby="live-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">PLAN B</p>
+      <h2 id="live-sheet-h" data-live-sheet-title>변수 대응 — 구간 바꾸기</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-live-sheet-body></div>
+  </section>
+</div>
+
+<script id="planner-guides" type="application/json">{{GUIDES_JSON}}</script>

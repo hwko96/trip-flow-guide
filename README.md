@@ -17,6 +17,8 @@
 | `guides/jeju-east.html` | 제주 동부 대중교통 2박 3일 (샘플) |
 | `guides/busan.html` | 부산 1박 2일 KTX·해변열차 (샘플) |
 | `guides/tokyo.html` | 도쿄 3박 4일 공항철도·지하철 (샘플) |
+| `planner.html` | **플랜 작성 스튜디오** — 지도와 함께 일정을 만드는 편집기 (모바일에서는 실시간 이동 모드) |
+| `live.html` | **공유된 플랜의 이동 모드** — `#plan=` 링크로 열리는 모바일 라이브 컴패니언 |
 | `about.html` | 서비스 소개 |
 | `privacy.html` | 개인정보처리방침 (쿠키·애드센스·제3자 지도 안내) |
 | `contact.html` | 문의 안내 |
@@ -31,6 +33,8 @@
 4. **추천 패널** — 이동 스타일(뚜벅이/가족/가성비/미식/자연) × 시간대(오전/오후/저녁) 필터
 5. **대안 코스, 준비물 체크리스트, FAQ(구조화 데이터 포함)**
 6. **광고 슬롯** — 상단/본문 중간/사이드바/푸터 (`min-height`로 CLS 방지)
+7. **경로 지도** — Leaflet + OpenStreetMap 인터랙티브 지도 (일차 필터·구간 선택과 동기화, 수단별 선 스타일, 번호 마커)
+8. **모바일 라이브 컴패니언** — 단계 완료, 시간 밀림 대응(+15/+30/+60분), 플랜B 교체, 내 위치
 
 ---
 
@@ -56,6 +60,23 @@
 | 구간 시트 | 이동 구간 카드를 탭하면 큰 지도 버튼 3개 + 실시간 새로고침 + 요금·환승 팁 시트 | `[data-leg]`, `[data-leg-when]`, `[data-leg-tip]` |
 | 실시간 요약 | 페이지의 구간 상태를 중복 없이 세어 `실시간 3/10 · 예상 10` 표시 | `[data-live-refresh]`, `[data-live-count]` |
 
+### 1-3. 지도 · 플랜 스튜디오 · 라이브 컴패니언
+
+| 화면 | 무엇을 하나 | DOM 훅 |
+| --- | --- | --- |
+| 가이드 지도 | 데스크톱은 타임라인 위에 430px, 모바일은 240px(‘지도 크게’로 64vh). 일차 세그먼트를 고르면 그날 동선으로 확대, 구간 카드를 누르면 해당 구간으로 이동 | `[data-routemap]`, `[data-map-canvas]`, `[data-map-expand]`, `[data-day-tab]` |
+| 완료 트래커 | 단계 카드의 **완료** 버튼 또는 하단 바의 완료 버튼. 완료한 단계는 흐려지고 ‘현재 구간’이 지도·하단 바에서 함께 넘어감 | `[data-step-id]`, `[data-step-done]`, `[data-live-done]`, `[data-live-now]` |
+| 시간 밀림 대응 | `+15분` `+30분` `+1시간` `원래대로` — 남은(완료하지 않은) 단계의 출발 시각과 구간 시각표를 즉시 다시 계산. 완료한 단계는 그대로 둠 | `[data-live-shift]`, `[data-live-delay]`, `[data-leg-depart]`, `[data-tt-time]` |
+| 플랜B | 구간에 준비된 대안(`leg.alt`)을 1탭 교체. 지도 선·요약·시간표가 같이 바뀌고 `플랜B` 배지가 붙음 | `[data-live-planb]`, `[data-planb-item]`, `[data-planb-apply]` |
+| 내 위치 | `navigator.geolocation`으로 지도에 내 점 + 정확도 원 표시. 권한 거부·실패 시 이유를 토스트로 안내 | `[data-live-locate]` |
+| 플랜 스튜디오 | 왼쪽 편집기(제목·지역·테마·일차, 단계/구간 추가·수정·순서·삭제) + 오른쪽 Leaflet 지도·실시간 요약. 지도를 눌러 좌표를 찍어 지점 추가 | `[data-studio]`, `[data-editor]`, `[data-pstep]`, `[data-addstep]`, `[data-pick]` |
+| 저장·공유·내보내기 | `localStorage`(`tripflow_custom_plans`) 저장 / `live.html#plan=…` 공유 링크 / `tools/build.py` 스키마 JSON 다운로드 | `[data-shareplan]`, `[data-shareurl]`, `[data-exportjson]` |
+
+**지도는 CDN 없이 동작합니다.** Leaflet 1.9.4 를 `vendor/leaflet/` 에 넣어 두었고(`leaflet.js` · `leaflet.css` · `images/`),
+타일은 OpenStreetMap 공개 타일을 씁니다. 타일이 막히면(오프라인·차단) 지도는 종이 격자 배경으로 떨어지고
+경로선·마커는 그대로 남습니다(`[data-map-note]` 안내). 상업적으로 트래픽이 커지면 OSM 타일 사용 정책에 맞춰
+자체 타일 서버나 상용 타일로 바꾸세요.
+
 ---
 
 ## 2. 폴더 구조
@@ -71,10 +92,16 @@
 ├─ about.html privacy.html contact.html 404.html   ← 생성됨
 ├─ sitemap.xml robots.txt ads.txt .nojekyll
 ├─ css/style.css             ← 디자인 (직접 수정)
+├─ css/map.css               ← 경로 지도 · 라이브 바 · 플랜 스튜디오 스타일
+├─ vendor/leaflet/           ← Leaflet 1.9.4 로컬 사본 (CDN 장애·오프라인 대비)
 ├─ js/
 │  ├─ ui.js                  ← 공통 UI (모바일 메뉴, 바텀 시트, 엄지 독, 실시간 어댑터 공유)
 │  ├─ main.js                ← 메인: 허브 필터 + 빠른 추천 위젯
 │  ├─ guide.js               ← 가이드: 교통 마운트, 추천 필터, 목차, 공유/인쇄
+│  ├─ trip-map.js            ← Leaflet 경로 지도 (수단별 선, 번호 마커, 내 위치)
+│  ├─ live.js                ← 라이브 컴패니언 (완료·시간 밀림·플랜B) + 타임라인 렌더
+│  ├─ planner.js             ← 플랜 스튜디오 (편집·저장·공유 링크·JSON 내보내기)
+│  ├─ live-page.js           ← live.html (#plan= 링크로 이동 모드 시작)
 │  ├─ transit-adapter.js     ← 실시간 교통 어댑터 (모듈형)
 │  └─ transit-config.js      ← 실시간 교통 설정 (API 키 넣는 곳)
 ├─ data/
@@ -84,7 +111,10 @@
 ├─ templates/
 │  ├─ page.html              ← 공통 레이아웃 (헤더/푸터/메타)
 │  └─ pages/*.html           ← 페이지별 본문 템플릿
-└─ tools/build.py            ← 정적 생성기 (표준 라이브러리만 사용)
+└─ tools/
+   ├─ build.py               ← 정적 생성기 (표준 라이브러리만 사용)
+   ├─ check-links.py         ← 내부 링크·앵커·sitemap 검사
+   └─ verify.py              ← Playwright 브라우저 검증 + 스크린샷
 ```
 
 > `index.html`, `guides/*.html`, `sitemap.xml`, `robots.txt`는 **생성 파일**입니다.
@@ -157,6 +187,9 @@ python3 tools/build.py
           "meta": "약 20분 · 1,500원",
           "body": "설명 2~4문장",
           "tips": ["팁 1", "팁 2"],
+          "place": { "name": "불국사", "lat": 35.79, "lng": 129.3319 },
+                                         // 이동 구간이 아닌 단계(스팟·식사·숙소)도 좌표를 넣으면
+                                         // 경로 지도에 번호 마커가 찍힙니다
           "leg": {                       // 이동 구간이면 지도 패널이 자동 생성됩니다
             "from": { "name": "경주역", "lat": 35.7988, "lng": 129.1386 },
             "to":   { "name": "불국사", "lat": 35.79, "lng": 129.3319 },
@@ -165,7 +198,15 @@ python3 tools/build.py
             "expectedMin": 25,
             "fare": "1,500원",
             "liveUrl": "https://…",       // (선택) 운영사 실시간 안내 링크
-            "liveLabel": "실시간 도착"
+            "liveLabel": "실시간 도착",
+            "alt": {                     // (선택) 플랜B — 라이브 컴패니언에서 1탭 교체
+              "label": "우천 시 택시로",
+              "mode": "car",
+              "route": "택시 약 15분",
+              "expectedMin": 15,
+              "note": "비가 오면 정류장 대기 대신 택시",
+              "to": { "name": "불국사", "lat": 35.79, "lng": 129.3319 }
+            }
           }
         }
       ]
@@ -381,6 +422,43 @@ TAGO(버스 도착)를 쓰려면 가이드 JSON의 `leg` 에 정류소 정보를
 
 > 도메인을 바꾸면 `sitemap.xml`, `robots.txt`, canonical, OG 태그가 모두 새 주소로 갱신됩니다.
 > Google Search Console·AdSense에도 새 도메인을 등록하세요.
+
+---
+
+## 7-1. 검증하기 (링크 · 브라우저)
+
+```bash
+python3 tools/build.py          # 생성
+python3 tools/check-links.py    # 내부 링크·앵커·sitemap → "깨진 링크 없음 ✓"
+python3 tools/verify.py         # Playwright: 콘솔 오류·가로 오버플로·지도·플랜B + 스크린샷
+```
+
+`tools/verify.py` 는 로컬 HTTP 서버를 임시로 띄우고 **1280×800(데스크톱)** 과 **390×844(모바일)** 에서
+
+- 모든 페이지의 콘솔 오류·페이지 오류·실패 요청, 가로 스크롤 오버플로
+- 가이드 데스크톱: Leaflet 마커·경로선 렌더, 구간 클릭 시 지도 중심 이동
+- 플랜 스튜디오: 스팟 추가 시 마커 증가, 순서 변경·삭제, 요약 갱신, 공유 링크, localStorage 저장, JSON 내보내기 스키마
+- 모바일 가이드: 지도 렌더·높이, 일차 필터 동기화, `+30분` 시간 이동, 완료 처리, 구간 시트, 플랜B, 내 위치, 지도 펼치기
+
+를 확인하고 `/workspace/downloads/tripflow-screens-v4/` 에 스크린샷과 `verify-report.json` 을 남깁니다.
+(Playwright 브라우저가 없다면 `python3 -m playwright install chromium`.)
+
+---
+
+## 7-2. 플랜 스튜디오 → AdSense 글감으로 내보내기
+
+1. `planner.html` 에서 일정을 만듭니다 (샘플 불러오기 → 수정, 또는 빈 플랜).
+2. **JSON 내보내기** → `내-플랜.json` 이 내려받아집니다. 형식은 `data/guides/*.json` 과 같습니다.
+3. 파일을 `data/guides/` 에 넣고 한 번 빌드합니다.
+   ```bash
+   cp ~/Downloads/내-플랜.json data/guides/my-plan.json
+   python3 tools/build.py
+   ```
+4. `guides/my-plan.html` 이 생성되고 메인·목록·사이트맵에 자동으로 들어갑니다.
+   (소개 문단·FAQ·준비물은 내보낼 때 기본 문구가 채워지므로, 발행 전 `data/guides/my-plan.json` 에서 다듬으세요.)
+5. **모바일로 열기 (공유 링크)** 는 편집 중인 플랜을 `live.html#plan=…` 주소로 인코딩합니다.
+   링크를 휴대폰에서 열면 바로 이동 모드(완료·시간 밀림·플랜B·내 위치)가 시작됩니다.
+   링크 길이는 일정 분량에 비례합니다(2박 3일 ≈ 2~3KB).
 
 ---
 

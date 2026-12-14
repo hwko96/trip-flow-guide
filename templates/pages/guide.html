@@ -39,6 +39,8 @@
         </div>
       </div>
 
+      {{ROUTE_MAP}}
+
       <figure class="article-cover">
         <img src="../{{COVER}}" alt="{{COVER_ALT}}" width="1200" height="675" fetchpriority="high">
         <figcaption>{{COVER_ALT}}</figcaption>
@@ -181,6 +183,22 @@
       </div>
     </aside>
   </div>
+</div>
+
+{{LIVE_BAR}}
+
+<!-- 모바일 엄지 시트: 플랜B (변수 대응) -->
+<div class="sheet-layer" data-sheet-layer="live">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--live" role="dialog" aria-modal="true" aria-labelledby="live-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">PLAN B</p>
+      <h2 id="live-sheet-h" data-live-sheet-title>변수 대응 — 구간 바꾸기</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-live-sheet-body></div>
+  </section>
 </div>
 
 <!-- 모바일 엄지 시트: 이동 구간 -->

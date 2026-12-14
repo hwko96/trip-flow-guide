@@ -32,9 +32,11 @@
     bus: '버스', subway: '지하철', train: '기차', ferry: '여객선',
     flight: '항공', walk: '도보', car: '자동차', tram: '노면전차', bike: '자전거', mixed: '대중교통(환승)'
   };
+  // 화면 표식은 이모지 대신 짧은 텍스트를 씁니다(에디토리얼 톤).
+  // 아이콘이 필요한 화면은 tools/build.py · js/main.js 의 선 SVG(MODE_ICON)를 사용하세요.
   var MODE_GLYPH = {
-    bus: '🚌', subway: '🚇', train: '🚆', ferry: '⛴', flight: '✈',
-    walk: '🚶', car: '🚗', tram: '🚋', bike: '🚲', mixed: '🧭'
+    bus: '버스', subway: '지하철', train: '철도', ferry: '여객선', flight: '항공',
+    walk: '도보', car: '자동차', tram: '열차', bike: '자전거', mixed: '환승'
   };
 
   /* ---------------------------------------------------------------------

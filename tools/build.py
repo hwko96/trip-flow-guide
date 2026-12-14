@@ -165,8 +165,8 @@ def nav(current: str, root: str) -> str:
 
     return "\n      ".join([
         item("guides", "guides/index.html", "여행 가이드"),
-        item("index", "index.html#transit", "실시간 교통"),
-        item("index", "index.html#quick", "빠른 추천"),
+        item("", "index.html#transit", "실시간 교통"),
+        item("", "index.html#quick", "빠른 추천"),
         item("about", "about.html", "소개"),
         f'<a class="nav-cta" href="{root}index.html#guides">가이드 찾기</a>',
     ])

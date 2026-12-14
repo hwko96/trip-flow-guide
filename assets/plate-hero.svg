@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250" role="img" aria-label="여행 경로와 좌표, 등고선을 선으로 그린 에디토리얼 커버">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#121212" stroke-width="0.6" opacity="0.10"/></pattern>
+  </defs>
+  <rect width="1000" height="1250" fill="#E9E6DC"/>
+  <rect width="1000" height="1250" fill="url(#grid)"/>
+
+  <text x="76" y="96" font-family="Georgia, 'Times New Roman', serif" font-size="24" letter-spacing="7" fill="#121212">TRIPFLOW</text>
+  <text x="924" y="94" text-anchor="end" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" letter-spacing="3" fill="#5c5c58">VOL. 01 / 2026</text>
+  <line x1="76" y1="120" x2="924" y2="120" stroke="#121212" stroke-width="1" opacity="0.5"/>
+
+  <text x="72" y="270" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="62" font-weight="700" letter-spacing="-2" fill="#121212">여행의 동선</text>
+  <text x="76" y="310" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" letter-spacing="3" fill="#5c5c58">FIELD NOTES — 대중교통으로 잇는 세 개의 하루</text>
+  <line x1="76" y1="342" x2="924" y2="342" stroke="#121212" stroke-width="1" opacity="0.35"/>
+
+  <!-- 도판 표시 -->
+  <g stroke="#121212" stroke-width="1" opacity="0.5">
+    <path d="M76 386h16M76 386v16M924 386h-16M924 386v16M76 1058h16M76 1058v-16M924 1058h-16M924 1058v-16"/>
+  </g>
+  <text x="104" y="392" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9.5" letter-spacing="2.6" fill="#5c5c58">MAP 01 — 동선</text>
+
+  <!-- 등고선 -->
+  <g stroke="#121212" fill="none" opacity="0.42" stroke-width="1">
+    <path d="M40 700 C 170 570, 380 500, 560 522 C 700 538, 820 482, 960 500"/>
+    <path d="M40 760 C 180 618, 386 544, 566 566 C 706 582, 824 526, 964 544"/>
+    <path d="M40 822 C 190 664, 392 588, 572 610 C 712 626, 828 570, 968 588"/>
+    <path d="M40 886 C 200 710, 398 632, 578 654 C 718 670, 832 614, 972 632"/>
+    <path d="M40 952 C 212 756, 404 676, 584 698 C 724 714, 836 658, 976 676"/>
+  </g>
+
+  <!-- 경로 -->
+  <path d="M150 940 L 320 786 L 470 812 L 630 646 L 820 556" fill="none" stroke="#14532d" stroke-width="2.2" stroke-dasharray="11 9"/>
+  <g fill="#121212">
+    <circle cx="150" cy="940" r="5.5"/>
+    <circle cx="320" cy="786" r="4"/>
+    <circle cx="470" cy="812" r="4"/>
+    <circle cx="630" cy="646" r="4"/>
+  </g>
+  <g stroke="#121212" stroke-width="1" fill="none" opacity="0.65">
+    <circle cx="820" cy="556" r="10"/>
+    <path d="M820 536v-12M820 576v12M800 556h-12M840 556h12"/>
+  </g>
+
+  <g font-family="'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5c5c58" letter-spacing="2.2">
+    <text x="150" y="968">09:40 · GIMPO</text>
+    <text x="320" y="770" text-anchor="middle">10:40</text>
+    <text x="470" y="838" text-anchor="middle">13:30</text>
+    <text x="630" y="630" text-anchor="middle">14:00</text>
+    <text x="846" y="560">16:20 · SEONGSAN</text>
+  </g>
+
+  <line x1="76" y1="1126" x2="924" y2="1126" stroke="#121212" stroke-width="1" opacity="0.5"/>
+  <text x="76" y="1158" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10.5" letter-spacing="2.6" fill="#5c5c58">JEJU · BUSAN · TOKYO</text>
+  <text x="924" y="1158" text-anchor="end" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10.5" letter-spacing="2.6" fill="#5c5c58">33.4586°N / 126.9425°E</text>
+
+  <rect x="40" y="40" width="920" height="1170" fill="none" stroke="#121212" stroke-width="0.8" opacity="0.3"/>
+  <rect width="1000" height="1250" filter="url(#grain)" opacity="0.05"/>
+</svg>

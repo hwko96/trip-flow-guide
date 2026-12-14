@@ -103,6 +103,26 @@
 
   var TIME_LABEL = { morning: '오전', afternoon: '오후', evening: '저녁', night: '야간' };
 
+  /* 이동 수단 선 아이콘 — 이모지 대신 에디토리얼 톤의 1.5px 선 도형 */
+  var MODE_ICON = {
+    bus: '<rect x="4" y="3.5" width="16" height="13.5" rx="2.5"/><path d="M4 9.5h16"/><path d="M7.5 17v2.5M16.5 17v2.5"/><path d="M7.8 13.2h.01M16.2 13.2h.01"/>',
+    subway: '<circle cx="12" cy="12" r="8.5"/><path d="M7.6 14.6V9.6l4.4 3.5 4.4-3.5v5"/>',
+    train: '<rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/><path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/>',
+    ferry: '<path d="M3.5 14.5h17l-2.2 4.5H5.7L3.5 14.5Z"/><path d="M8 14.5V6.5h4.6l2.9 8"/><path d="M12 6.5V3.5"/>',
+    walk: '<circle cx="13.2" cy="4.6" r="1.6"/><path d="M11.4 8.2 8.6 13l3.4 1.8 1.2 5.2"/><path d="M11.4 8.2l4 2.1 1.2 3.4"/><path d="M10.5 20l-3 1"/>',
+    flight: '<path d="M10.4 3.6 12 9.4l8.4 3.1-1 1.7-7.2-1.6-2.5 5.6-1.6-1.1.9-5.6-4.6-2.1 1-1.7 5.2 1.1"/>',
+    car: '<path d="M4 16.5v-3l2-4.5h12l2 4.5v3"/><path d="M4 16.5h16"/><circle cx="7.5" cy="17.8" r="1.5"/><circle cx="16.5" cy="17.8" r="1.5"/>',
+    bike: '<circle cx="6" cy="17" r="3.2"/><circle cx="18" cy="17" r="3.2"/><path d="M9 17l3-8h3M6 17l3-6h6l3 6"/>',
+    tram: '<rect x="5.5" y="5" width="13" height="11" rx="2.5"/><path d="M5.5 11h13"/><path d="M12 5V2.5M9 16v3M15 16v3"/>',
+    mixed: '<path d="M4 8h13l-3.2-3.2M20 16H7l3.2 3.2"/>'
+  };
+
+  function modeIcon(mode) {
+    var paths = MODE_ICON[mode] || MODE_ICON.mixed;
+    return '<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  }
+
   function nowBucket() {
     var h = new Date().getHours();
     if (h < 6) return 'night';
@@ -141,10 +161,9 @@
     var links = TT ? TT.buildLinks(c.legs[0]) : null;
 
     var legsHtml = c.legs.map(function (leg, i) {
-      var glyph = TT && TT.MODE_GLYPH ? (TT.MODE_GLYPH[leg.mode] || '•') : '•';
       var eta = leg.expectedMin != null ? '약 ' + leg.expectedMin + '분' : '';
       return '<li>' +
-        '<span class="mode" aria-hidden="true">' + glyph + '</span>' +
+        '<span class="mode" aria-hidden="true">' + modeIcon(leg.mode) + '</span>' +
         '<span class="path">' + esc(leg.from.name) + ' → ' + esc(leg.to.name) +
         '<br><small class="muted">' + esc(leg.route || '') + '</small></span>' +
         '<span class="eta" data-leg-eta="' + i + '">' + eta + '</span>' +
@@ -154,24 +173,24 @@
     var actionsHtml = '';
     if (links) {
       actionsHtml =
-        '<a class="btn btn--ghost btn--sm" href="' + links.naver + '" target="_blank" rel="noopener">네이버 지도 경로</a>' +
-        '<a class="btn btn--ghost btn--sm" href="' + links.google + '" target="_blank" rel="noopener">구글 지도 대중교통</a>';
+        '<a class="btn btn--line btn--sm" href="' + links.naver + '" target="_blank" rel="noopener">네이버 지도 경로</a>' +
+        '<a class="btn btn--line btn--sm" href="' + links.google + '" target="_blank" rel="noopener">구글 지도 대중교통</a>';
     }
     if (c.guide) {
-      actionsHtml += '<a class="btn btn--primary btn--sm" href="' + c.guide + '">가이드 전체 보기</a>';
+      actionsHtml += '<a class="btn btn--solid btn--sm" href="' + c.guide + '">가이드 전체 보기</a>';
     }
 
     resultEl.innerHTML =
       '<div class="course-result" data-legs="' + esc(JSON.stringify(c.legs)) + '">' +
         '<div class="course-result__top">' +
-          '<span class="chip">' + esc(c.regionLabel) + '</span>' +
-          '<span class="chip chip--sun">' + esc(TIME_LABEL[found.bucket] || '') + ' 추천</span>' +
-          (c.styles || []).map(function (s) { return '<span class="chip chip--line">' + esc(styleLabel(s)) + '</span>'; }).join('') +
+          '<span class="tag">' + esc(c.regionLabel) + '</span>' +
+          '<span class="tag tag--accent">' + esc(TIME_LABEL[found.bucket] || '') + ' 추천</span>' +
+          (c.styles || []).map(function (s) { return '<span class="tag">' + esc(styleLabel(s)) + '</span>'; }).join('') +
         '</div>' +
         '<h4>' + esc(c.title) + '</h4>' +
         '<p class="course-result__sum">' + esc(c.summary) + '</p>' +
         '<ul class="course-result__legs">' + legsHtml + '</ul>' +
-        (c.tip ? '<p class="text-small muted">💡 ' + esc(c.tip) + '</p>' : '') +
+        (c.tip ? '<p class="course-result__tip">' + esc(c.tip) + '</p>' : '') +
         '<div class="course-result__actions">' + actionsHtml + '</div>' +
       '</div>';
 

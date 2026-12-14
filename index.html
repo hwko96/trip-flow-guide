@@ -2,11 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>트립플로우 — 여행 일정·실시간 교통 연동 가이드</title>
 <meta name="description" content="국내·해외 여행지의 일정과 이동 동선을 정리하고, 각 구간을 지도·대중교통 경로와 실시간 교통 정보로 연결하는 여행 가이드.">
 <meta name="author" content="트립플로우 편집팀">
 <meta name="robots" content="index,follow">
+<meta name="theme-color" content="#FAFAF8">
+<meta name="color-scheme" content="light">
 <link rel="canonical" href="https://hwko96.github.io/trip-flow-guide/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="트립플로우">
@@ -17,7 +19,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="트립플로우 — 여행 일정·실시간 교통 연동 가이드">
 <meta name="twitter:description" content="국내·해외 여행지의 일정과 이동 동선을 정리하고, 각 구간을 지도·대중교통 경로와 실시간 교통 정보로 연결하는 여행 가이드.">
-<meta name="theme-color" content="#0d5c63">
 <meta name="format-detection" content="telephone=no">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "트립플로우", "url": "https://hwko96.github.io/trip-flow-guide/", "description": "국내·해외 여행지의 일정과 이동 동선을 정리하고, 각 구간을 지도·대중교통 경로와 실시간 교통 정보로 연결하는 여행 가이드.", "inLanguage": "ko"}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -27,91 +28,100 @@
 <body class="page-home">
 <a class="skip-link" href="#main">본문 바로가기</a>
 
-<header class="site-header">
-  <div class="container site-header__inner">
-    <a class="brand" href="index.html" aria-label="트립플로우 홈">
-      <span class="brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 17c3-2 4-6 7-6s2 4 6 4 4-5 5-6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4"/><circle cx="5" cy="6" r="2.2" fill="#ffb38a"/></svg>
-      </span>
-      <span>
-        <span class="brand__kicker">TRIP FLOW</span>
-        <span class="brand__name">트립플로우</span>
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="wordmark" href="index.html" aria-label="트립플로우 홈">
+      <svg class="wordmark__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M2.6 18.6c3.2-2.4 4.4-8.2 8.6-8.2 4.2 0 3.4 6.6 10.2 3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="2.6" cy="18.6" r="1.5" fill="currentColor"/>
+        <circle cx="21.4" cy="13.8" r="1.5" stroke="currentColor" stroke-width="1.3"/>
+      </svg>
+      <span class="wordmark__text">
+        <span class="wordmark__latin">TRIPFLOW</span>
+        <span class="wordmark__ko">트립플로우</span>
       </span>
     </a>
-    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">메뉴</button>
+    <p class="dateline">2026년 12월 14일 월요일<span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
     <nav class="site-nav" id="site-nav" data-nav aria-label="주요 메뉴">
-      <a href="guides/index.html">여행 가이드</a>
+      <a href="guides/index.html">가이드</a>
       <a href="index.html#transit">실시간 교통</a>
-      <a href="index.html#quick">빠른 추천</a>
+      <a href="index.html#quick">코스 추천</a>
       <a href="about.html">소개</a>
-      <a class="nav-cta" href="index.html#guides">가이드 찾기</a>
+      <a href="contact.html">문의</a>
     </nav>
+    <a class="topbar__live" href="index.html#transit"><span class="live-dot" aria-hidden="true"></span>실시간</a>
+    <button class="topbar__menu" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">메뉴</button>
   </div>
 </header>
 <main id="main">
-<section class="hero">
-  <div class="container hero__grid">
-    <div>
-      <p class="eyebrow">여행 일정 × 실시간 교통</p>
-      <h1>여행의 동선을<br><span class="accent">지도 위에</span> 그려 드립니다</h1>
-      <p class="hero__lead">
-        국내·해외 여행지의 하루하루를 시간 순서로 정리하고, 각 이동 구간을 지도와 대중교통 경로로 바로 연결합니다.
-        렌터카 없이 버스와 전철만으로 다니는 코스를 중심으로 만들었습니다.
+<section class="cover" id="top">
+  <div class="container cover__grid">
+    <div class="cover__text">
+      <p class="kicker">VOL. 01 — 여행 일정 × 실시간 교통</p>
+      <h1 class="cover__title">여행의 하루를<br><span class="cover__mark">시간표</span>로 옮기다</h1>
+      <p class="standfirst">
+        국내·해외 여행지의 하루를 시간 순서로 정리하고, 이동 구간마다 버스·전철·여객선 노선과 지도 경로를 붙였습니다.
+        렌터카 없이 대중교통으로 다니는 코스를 중심으로 만들었습니다.
       </p>
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="#guides">여행 가이드 보기</a>
-        <a class="btn btn--ghost" href="#quick">지금 갈 곳 추천받기</a>
+      <div class="cover__actions">
+        <a class="btn btn--solid" href="#guides">가이드 보기</a>
+        <a class="btn btn--line" href="#quick">코스 추천</a>
       </div>
-      <dl class="hero__meta">
+      <dl class="cover__stats">
         <div>
           <dt>등록 가이드</dt>
-          <dd>3편</dd>
+          <dd>3<span>편</span></dd>
         </div>
         <div>
           <dt>연동 지도</dt>
-          <dd>네이버 · 카카오 · 구글</dd>
+          <dd>3<span>곳</span></dd>
         </div>
         <div>
           <dt>실시간 교통</dt>
-          <dd>어댑터 연결됨</dd>
+          <dd class="is-live"><span class="live-dot" aria-hidden="true"></span>연결됨</dd>
         </div>
       </dl>
     </div>
-    <div class="hero__art">
-      <img src="assets/hero-route.svg" width="620" height="584" alt="지도 위에 여행 경로가 그려지고, 이동 구간의 소요 시간이 표시된 화면 일러스트" fetchpriority="high">
-    </div>
+    <figure class="plate">
+      <div class="plate__frame">
+        <picture>
+          <source media="(min-width: 768px)" srcset="assets/plate-hero.svg">
+          <img src="assets/plate-hero-mobile.svg" width="1200" height="675" alt="여행 경로와 좌표를 가는 선으로 그린 에디토리얼 커버" fetchpriority="high">
+        </picture>
+      </div>
+      <figcaption><span>FIELD NOTES 01</span>제주 동부 · 부산 · 도쿄 — 대중교통으로 잇는 세 개의 동선</figcaption>
+    </figure>
   </div>
 </section>
 
-<section class="section section--tight" id="quick">
+<section class="section section--tool" id="quick">
   <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">빠른 추천</p>
-      <h2>지금, 어디로 어떻게 갈까요?</h2>
-      <p>지역과 이동 스타일, 시간대를 고르면 그 조건에 맞는 코스와 구간별 소요 시간을 바로 보여 드립니다. 각 구간은 지도 앱 길찾기로 연결됩니다.</p>
+    <div class="section-head section-head--split">
+      <div>
+        <p class="kicker">TOOL 01</p>
+        <h2>지금, 어디로 어떻게 갈까</h2>
+      </div>
+      <p class="section-head__note">
+        지역과 이동 스타일, 시간대를 고르면 그 조건에 가장 가까운 코스를 골라 구간별 소요 시간과 지도 경로를 함께 보여 줍니다.
+      </p>
     </div>
 
-    <div class="widget" data-quick-widget>
-      <div class="widget__head">
-        <span class="widget__pulse" aria-hidden="true">🧭</span>
-        <div>
-          <h3>실시간 교통 · 코스 빠른 추천</h3>
-          <p>선택한 조건에 가장 가까운 코스를 골라 구간별 예상 시간과 지도 경로를 함께 보여 줍니다.</p>
-        </div>
-      </div>
-      <div class="widget__body">
-        <form class="widget__fields" data-quick-form>
-          <label class="field">
-            <span>지역</span>
+    <div class="tool" data-quick-widget>
+      <form class="tool__form" data-quick-form>
+        <label class="field">
+          <span class="field__label">지역</span>
+          <span class="field__control">
             <select data-quick-region name="region">
               <option value="all">전체 지역</option>
               <option value="jeju">제주</option>
               <option value="busan">부산</option>
               <option value="tokyo">도쿄</option>
             </select>
-          </label>
-          <label class="field">
-            <span>이동 스타일</span>
+          </span>
+        </label>
+        <label class="field">
+          <span class="field__label">이동 스타일</span>
+          <span class="field__control">
             <select data-quick-style name="style">
               <option value="all">상관없음</option>
               <option value="walk">뚜벅이 · 대중교통</option>
@@ -119,20 +129,24 @@
               <option value="budget">가성비</option>
               <option value="food">미식</option>
             </select>
-          </label>
-          <label class="field">
-            <span>시간대</span>
+          </span>
+        </label>
+        <label class="field">
+          <span class="field__label">시간대</span>
+          <span class="field__control">
             <select data-quick-time name="time">
               <option value="now">지금 이 시간</option>
-              <option value="morning">오전 (06~12시)</option>
-              <option value="afternoon">오후 (12~17시)</option>
-              <option value="evening">저녁 (17~21시)</option>
-              <option value="night">야간 (21시~)</option>
+              <option value="morning">오전 06–12시</option>
+              <option value="afternoon">오후 12–17시</option>
+              <option value="evening">저녁 17–21시</option>
+              <option value="night">야간 21시 이후</option>
             </select>
-          </label>
-          <button class="btn btn--primary widget__go" type="submit">코스 추천받기</button>
-        </form>
-        <div class="widget__result" data-quick-result aria-live="polite"></div>
+          </span>
+        </label>
+        <button class="btn btn--solid tool__submit" type="submit">코스 추천받기</button>
+      </form>
+      <div class="tool__result" data-quick-result aria-live="polite">
+        <p class="tool__hint">조건을 고르면 코스와 구간별 예상 시간이 여기에 표시됩니다.</p>
       </div>
     </div>
   </div>
@@ -140,107 +154,91 @@
 
 <div class="container">
   <div class="ad-slot ad-slot--leaderboard" role="complementary" aria-label="광고">
-    <div class="ad-slot__inner">광고 영역 · Google AdSense 리더보드<br><code>data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"</code></div>
+    <p class="ad-slot__label">ADVERTISEMENT</p>
+    <div class="ad-slot__inner">Google AdSense · 970×90</div>
   </div>
 </div>
 
 <section class="section" id="guides">
   <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">여행 가이드</p>
-      <h2>여행 과정을 시간표로 정리했습니다</h2>
-      <p>출발부터 숙소까지, 하루의 순서대로 이동 수단과 소요 시간을 적었습니다. 지역·테마·검색어로 골라 보세요.</p>
+    <div class="section-head section-head--split">
+      <div>
+        <p class="kicker">GUIDES</p>
+        <h2>여행 과정을 시간표로</h2>
+      </div>
+      <p class="section-head__note">
+        출발부터 숙소까지 하루의 순서대로 이동 수단과 소요 시간을 적었습니다. 지역·테마·검색어로 골라 보세요.
+      </p>
     </div>
 
     <div data-hub>
       <div class="filterbar">
-        <div class="segmented" role="group" aria-label="지역 필터">
-          <button type="button" data-region-filter="all" aria-pressed="true">전체</button>
-          <button type="button" data-region-filter="domestic" aria-pressed="false">국내</button>
-          <button type="button" data-region-filter="overseas" aria-pressed="false">해외</button>
+        <div class="chips-scroll" role="group" aria-label="지역 필터">
+          <button class="chip-filter" type="button" data-region-filter="all" aria-pressed="true">전체</button>
+          <button class="chip-filter" type="button" data-region-filter="domestic" aria-pressed="false">국내</button>
+          <button class="chip-filter" type="button" data-region-filter="overseas" aria-pressed="false">해외</button>
         </div>
         <div class="search-field">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
           <label class="visually-hidden" for="hub-search">가이드 검색</label>
-          <input id="hub-search" type="search" placeholder="지역·테마로 검색 (예: 제주, 야경, 가성비)" data-hub-search autocomplete="off">
+          <input id="hub-search" type="search" placeholder="지역·테마 검색 (예: 제주, 야경)" data-hub-search autocomplete="off">
         </div>
       </div>
 
-      <div class="theme-chips" role="group" aria-label="테마 필터">
-        <button type="button" data-theme-filter="all" aria-pressed="true">전체 테마</button>
-        <button type="button" data-theme-filter="대중교통" aria-pressed="false">대중교통</button>
-        <button type="button" data-theme-filter="야경" aria-pressed="false">야경</button>
-        <button type="button" data-theme-filter="가성비" aria-pressed="false">가성비</button>
-        <button type="button" data-theme-filter="도시" aria-pressed="false">도시</button>
-        <button type="button" data-theme-filter="맛집" aria-pressed="false">맛집</button>
-        <button type="button" data-theme-filter="미식" aria-pressed="false">미식</button>
-        <button type="button" data-theme-filter="자연" aria-pressed="false">자연</button>
+      <div class="chips-scroll theme-chips" role="group" aria-label="테마 필터">
+        <button class="chip-filter" type="button" data-theme-filter="all" aria-pressed="true">전체 테마</button>
+        <button class="chip-filter" type="button" data-theme-filter="대중교통" aria-pressed="false">대중교통</button>
+        <button class="chip-filter" type="button" data-theme-filter="야경" aria-pressed="false">야경</button>
+        <button class="chip-filter" type="button" data-theme-filter="가성비" aria-pressed="false">가성비</button>
+        <button class="chip-filter" type="button" data-theme-filter="도시" aria-pressed="false">도시</button>
+        <button class="chip-filter" type="button" data-theme-filter="맛집" aria-pressed="false">맛집</button>
+        <button class="chip-filter" type="button" data-theme-filter="미식" aria-pressed="false">미식</button>
+        <button class="chip-filter" type="button" data-theme-filter="자연" aria-pressed="false">자연</button>
       </div>
 
       <p class="result-count" aria-live="polite"><strong data-hub-count>3</strong>개의 가이드</p>
 
-      <div class="card-grid">
+      <div class="mag-grid">
         <a class="guide-card" href="guides/busan.html" data-guide-card
          data-region="domestic" data-themes="대중교통|야경|맛집" data-search="부산 1박 2일 ktx·해변열차 동선 최적화 — 동쪽 하루, 서쪽 하루 부산 1박 2일 부산 해운대·원도심 부산 국내 대중교통 야경 맛집 부산은 하루에 동쪽과 서쪽을 오가면 이동만 하다 끝납니다. 이 코스는 첫날을 해운대·청사포·광안리(동쪽), 둘째 날을 감천문화마을·자갈치·남포동(서쪽)으로 갈라 잡고, 부산역을 기점으로 동선을 한 방향으로만 흐르게 했습니다. 주말 1박 2일로 부산을 처음 보는 사람, 아이 동반 가족">
-        <div class="guide-card__media">
-          <img src="assets/cover-busan.svg" alt="부산 해안과 해변열차, 스카이캡슐을 그린 일러스트" width="1200" height="675" loading="lazy" decoding="async">
-          <div class="guide-card__badges">
-            <span class="chip">국내</span>
-            <span class="chip chip--sun">1박 2일</span>
-          </div>
-        </div>
+        <figure class="guide-card__media">
+          <img src="assets/cover-busan.svg" alt="부산 해안선과 KTX·해변열차 노선을 가는 선으로 그린 에디토리얼 커버" width="1200" height="675" loading="lazy" decoding="async">
+        </figure>
         <div class="guide-card__body">
+          <p class="guide-card__kicker"><span class="guide-card__num">01</span>국내<span class="sep">·</span>부산 해운대·원도심</p>
           <h3 class="guide-card__title">부산 1박 2일 KTX·해변열차 동선 최적화 — 동쪽 하루, 서쪽 하루</h3>
           <p class="guide-card__sum">부산은 하루에 동쪽과 서쪽을 오가면 이동만 하다 끝납니다. 이 코스는 첫날을 해운대·청사포·광안리(동쪽), 둘째 날을 감천문화마을·자갈치·남포동(서쪽)으로 갈라 잡고, 부산…</p>
-          <div class="guide-card__foot">
-            <span>대중교통 · 야경</span>
-            <span class="dot">1인 26~32만 원</span>
-            <span class="dot">업데이트 2026-12-14</span>
-          </div>
+          <p class="guide-card__meta"><span>1박 2일</span><span>1인 26~32만 원</span><span>대중교통 · 야경</span></p>
         </div>
       </a>
         <a class="guide-card" href="guides/jeju-east.html" data-guide-card
          data-region="domestic" data-themes="대중교통|자연|가성비" data-search="제주 동부 대중교통 2박 3일 — 버스로 잇는 성산·우도·비자림 제주 동부 2박 3일 제주 동부 제주 국내 대중교통 자연 가성비 공항에서 급행 101번을 타고 동부 해안선을 따라 내려가며 함덕·김녕·성산을 잇고, 둘째 날은 성산항에서 배로 우도에 다녀옵니다. 마지막 날은 세화에서 하루 6번뿐인 지선버스 711-1번으로 비자림을 들렀다가 공항으로 돌아오는 구성입니다. 렌터카 없이 버스로만 움직이려는 1~2인 여행자">
-        <div class="guide-card__media">
-          <img src="assets/cover-jeju.svg" alt="제주 동부 해안과 성산일출봉, 해안도로를 달리는 버스를 그린 일러스트" width="1200" height="675" loading="lazy" decoding="async">
-          <div class="guide-card__badges">
-            <span class="chip">국내</span>
-            <span class="chip chip--sun">2박 3일</span>
-          </div>
-        </div>
+        <figure class="guide-card__media">
+          <img src="assets/cover-jeju.svg" alt="제주 동부 해안선과 101번 버스 노선을 가는 선으로 그린 에디토리얼 커버" width="1200" height="675" loading="lazy" decoding="async">
+        </figure>
         <div class="guide-card__body">
+          <p class="guide-card__kicker"><span class="guide-card__num">02</span>국내<span class="sep">·</span>제주 동부</p>
           <h3 class="guide-card__title">제주 동부 대중교통 2박 3일 — 버스로 잇는 성산·우도·비자림</h3>
           <p class="guide-card__sum">공항에서 급행 101번을 타고 동부 해안선을 따라 내려가며 함덕·김녕·성산을 잇고, 둘째 날은 성산항에서 배로 우도에 다녀옵니다.</p>
-          <div class="guide-card__foot">
-            <span>대중교통 · 자연</span>
-            <span class="dot">1인 28~34만 원</span>
-            <span class="dot">업데이트 2026-12-14</span>
-          </div>
+          <p class="guide-card__meta"><span>2박 3일</span><span>1인 28~34만 원</span><span>대중교통 · 자연</span></p>
         </div>
       </a>
         <a class="guide-card" href="guides/tokyo.html" data-guide-card
          data-region="overseas" data-themes="대중교통|도시|야경|미식" data-search="도쿄 3박 4일 공항철도·지하철 실시간 환승 가이드 도쿄 3박 4일 도쿄 우에노·아사쿠사·시부야·신주쿠 도쿄 해외 대중교통 도시 야경 미식 나리타공항에서 스카이라이너로 우에노까지 41분, 이후는 야마노테선과 지하철만으로 이동합니다. 우에노·아사쿠사에 숙소를 잡아 첫날과 마지막 날의 공항 이동을 짧게 만들고, 시부야·신주쿠는 둘째 날, 쓰키지·오다이바는 셋째 날로 묶었습니다. 도쿄 첫 방문, 전철 환승이 익숙하지 않은 1~2인 여행자">
-        <div class="guide-card__media">
-          <img src="assets/cover-tokyo.svg" alt="도쿄 스카이라인과 전철, 노선을 그린 일러스트" width="1200" height="675" loading="lazy" decoding="async">
-          <div class="guide-card__badges">
-            <span class="chip">해외</span>
-            <span class="chip chip--sun">3박 4일</span>
-          </div>
-        </div>
+        <figure class="guide-card__media">
+          <img src="assets/cover-tokyo.svg" alt="도쿄의 거리 격자와 순환선 노선을 가는 선으로 그린 에디토리얼 커버" width="1200" height="675" loading="lazy" decoding="async">
+        </figure>
         <div class="guide-card__body">
+          <p class="guide-card__kicker"><span class="guide-card__num">03</span>해외<span class="sep">·</span>도쿄 우에노·아사쿠사·시부야·신주쿠</p>
           <h3 class="guide-card__title">도쿄 3박 4일 공항철도·지하철 실시간 환승 가이드</h3>
           <p class="guide-card__sum">나리타공항에서 스카이라이너로 우에노까지 41분, 이후는 야마노테선과 지하철만으로 이동합니다.</p>
-          <div class="guide-card__foot">
-            <span>대중교통 · 도시</span>
-            <span class="dot">1인 95~130만 원 (항공·숙박 포함)</span>
-            <span class="dot">업데이트 2026-12-14</span>
-          </div>
+          <p class="guide-card__meta"><span>3박 4일</span><span>1인 95~130만 원 (항공·숙박 포함)</span><span>대중교통 · 도시</span></p>
         </div>
       </a>
       </div>
       <div class="empty-state" data-hub-empty hidden>
         <strong>조건에 맞는 가이드가 없습니다</strong>
-        검색어를 줄이거나 다른 테마를 골라 보세요.
+        <p>검색어를 줄이거나 다른 테마를 골라 보세요.</p>
       </div>
     </div>
   </div>
@@ -248,31 +246,39 @@
 
 <section class="section section--alt" id="transit">
   <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">실시간 교통 연동</p>
-      <h2>이동 구간마다 지도와 교통 정보를 붙였습니다</h2>
-      <p>가이드의 모든 이동 구간에는 네이버 지도·카카오맵·구글 지도 대중교통 경로가 연결되어 있습니다. 실시간 도착 정보는 모듈형 어댑터로 붙이며, 연결되지 않은 구간은 예상 소요 시간으로 표시됩니다.</p>
+    <div class="section-head section-head--split">
+      <div>
+        <p class="kicker">TRANSIT</p>
+        <h2>구간마다 지도와 교통 정보를 붙였습니다</h2>
+      </div>
+      <p class="section-head__note">
+        가이드의 모든 이동 구간에는 네이버 지도·카카오맵·구글 지도 대중교통 경로가 연결되어 있습니다.
+        실시간 도착 정보는 모듈형 어댑터로 붙이며, 연결되지 않은 구간은 예상 소요 시간으로 표시됩니다.
+      </p>
     </div>
 
-    <div class="card-grid">
-      <article class="guide-card" style="padding:1.2rem;gap:.5rem">
-        <h3 style="margin:0">🗺️ 지도 딥링크</h3>
-        <p class="guide-card__sum">좌표와 장소 이름으로 경로를 만들어 네이버 지도, 카카오맵, 구글 지도 앱을 바로 엽니다. API 키가 필요 없습니다.</p>
-        <p class="text-small muted" style="margin:0">출발·도착 좌표 + 대중교통 모드</p>
-      </article>
-      <article class="guide-card" style="padding:1.2rem;gap:.5rem">
-        <h3 style="margin:0">🚌 실시간 도착 정보</h3>
-        <p class="guide-card__sum">TAGO 버스도착정보, Google Routes API 같은 프로바이더를 설정하면 구간별 실시간 소요 시간이 표시됩니다.</p>
-        <p class="text-small muted" style="margin:0">현재 상태: 정적 예상치 표시 (키 미설정 시 자동 폴백)</p>
-      </article>
-      <article class="guide-card" style="padding:1.2rem;gap:.5rem">
-        <h3 style="margin:0">🛡️ 끊겨도 안 깨짐</h3>
-        <p class="guide-card__sum">프로바이더가 느리거나 실패하면 예상 소요 시간으로 돌아가고, 화면에는 출처와 조회 시각을 함께 표시합니다.</p>
-        <p class="text-small muted" style="margin:0">4.5초 타임아웃 · 30초 캐시</p>
-      </article>
-    </div>
-    <p class="text-small muted" style="margin-top:1rem">
-      가이드 상세 페이지의 이동 구간 카드에서 <strong>구간 새로고침</strong>을 누르면 그 구간만 다시 조회합니다.
+    <ol class="features">
+      <li>
+        <span class="features__num">01</span>
+        <h3>지도 딥링크</h3>
+        <p>좌표와 장소 이름으로 경로를 만들어 네이버 지도, 카카오맵, 구글 지도 앱을 바로 엽니다. API 키가 필요 없습니다.</p>
+        <p class="features__meta">출발·도착 좌표 + 대중교통 모드</p>
+      </li>
+      <li>
+        <span class="features__num">02</span>
+        <h3>실시간 도착 정보</h3>
+        <p>TAGO 버스도착정보, Google Routes API 같은 프로바이더를 설정하면 구간별 실시간 소요 시간이 표시됩니다.</p>
+        <p class="features__meta">현재: 정적 예상치 · 키 미설정 시 자동 폴백</p>
+      </li>
+      <li>
+        <span class="features__num">03</span>
+        <h3>끊겨도 안 깨짐</h3>
+        <p>프로바이더가 느리거나 실패하면 예상 소요 시간으로 돌아가고, 화면에는 출처와 조회 시각을 함께 표시합니다.</p>
+        <p class="features__meta">4.5초 타임아웃 · 30초 캐시</p>
+      </li>
+    </ol>
+    <p class="footnote">
+      가이드 상세 페이지의 이동 구간에서 <strong>새로고침</strong>을 누르면 그 구간만 다시 조회합니다.
     </p>
   </div>
 </section>
@@ -280,32 +286,33 @@
 <section class="section">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">이용 방법</p>
+      <p class="kicker">HOW TO</p>
       <h2>세 단계로 끝나는 여행 준비</h2>
     </div>
-    <div class="card-grid">
-      <article class="guide-card" style="padding:1.2rem;gap:.4rem">
-        <p class="eyebrow" style="margin:0">STEP 1</p>
-        <h3 style="margin:0">가이드에서 동선 확인</h3>
-        <p class="guide-card__sum">하루 단위 타임라인으로 이동 순서와 소요 시간을 봅니다. 각 구간의 버스·전철 노선이 함께 적혀 있습니다.</p>
-      </article>
-      <article class="guide-card" style="padding:1.2rem;gap:.4rem">
-        <p class="eyebrow" style="margin:0">STEP 2</p>
-        <h3 style="margin:0">지도로 경로 열기</h3>
-        <p class="guide-card__sum">구간 카드의 지도 버튼을 누르면 그 자리에서 대중교통 경로가 열립니다. 출발 시각을 바꿔 볼 수 있습니다.</p>
-      </article>
-      <article class="guide-card" style="padding:1.2rem;gap:.4rem">
-        <p class="eyebrow" style="margin:0">STEP 3</p>
-        <h3 style="margin:0">현지에서 다시 조회</h3>
-        <p class="guide-card__sum">이동 직전에 구간 새로고침을 눌러 최신 정보를 확인하고, 추천 패널에서 시간대에 맞는 대안 스팟을 고릅니다.</p>
-      </article>
-    </div>
+    <ol class="steps-list">
+      <li>
+        <span class="steps-list__num">01</span>
+        <h3>가이드에서 동선 확인</h3>
+        <p>하루 단위 타임라인으로 이동 순서와 소요 시간을 봅니다. 각 구간의 버스·전철 노선이 함께 적혀 있습니다.</p>
+      </li>
+      <li>
+        <span class="steps-list__num">02</span>
+        <h3>지도로 경로 열기</h3>
+        <p>구간의 지도 버튼을 누르면 그 자리에서 대중교통 경로가 열립니다. 출발 시각을 바꿔 볼 수 있습니다.</p>
+      </li>
+      <li>
+        <span class="steps-list__num">03</span>
+        <h3>현지에서 다시 조회</h3>
+        <p>이동 직전에 새로고침을 눌러 최신 정보를 확인하고, 추천 패널에서 시간대에 맞는 대안 스팟을 고릅니다.</p>
+      </li>
+    </ol>
   </div>
 </section>
 
 <div class="container">
   <div class="ad-slot ad-slot--footer" role="complementary" aria-label="광고">
-    <div class="ad-slot__inner">광고 영역 · Google AdSense<br><code>data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"</code></div>
+    <p class="ad-slot__label">ADVERTISEMENT</p>
+    <div class="ad-slot__inner">Google AdSense · 728×90</div>
   </div>
 </div>
 
@@ -314,19 +321,12 @@
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="index.html">
-          <span class="brand__mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 17c3-2 4-6 7-6s2 4 6 4 4-5 5-6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4"/><circle cx="5" cy="6" r="2.2" fill="#ffb38a"/></svg>
-          </span>
-          <span>
-            <span class="brand__kicker">TRIP FLOW</span>
-            <span class="brand__name">트립플로우</span>
-          </span>
-        </a>
-        <p>여행 일정과 실시간 교통을 한 화면에. 국내·해외 여행지의 동선, 이동 수단, 추천 스팟을 정리합니다.</p>
+        <p class="footer-brand__mark">TRIPFLOW</p>
+        <p class="footer-brand__name">트립플로우</p>
+        <p class="footer-brand__desc">여행의 하루를 시간표로 정리하고, 이동 구간을 지도와 대중교통 정보로 잇는 여행 가이드입니다.</p>
       </div>
       <div>
-        <h2>여행 가이드</h2>
+        <h2>가이드</h2>
         <ul>
           <li><a href="guides/index.html">전체 가이드</a></li>
           <li><a href="guides/jeju-east.html">제주 동부 2박 3일</a></li>
@@ -347,13 +347,18 @@
     <div class="footer-bottom">
       <p class="footer-disclosure">
         트립플로우는 Google AdSense를 통해 광고를 게재하며, 광고 수익으로 운영됩니다.
-        가이드의 운행 시간·요금은 작성 시점 기준이며 현지 사정에 따라 달라질 수 있습니다.
-        여행 전 공식 안내를 확인하세요.
+        가이드의 운행 시간·요금은 작성 시점 기준이며 현지 사정에 따라 달라질 수 있습니다. 여행 전 공식 안내를 확인하세요.
       </p>
       <p>© <span data-year>2026</span> 트립플로우. All rights reserved.</p>
     </div>
   </div>
 </footer>
+<nav class="tabbar" aria-label="빠른 이동">
+    <a href="index.html#top" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-5.5H9V20H4z"/></svg><span>홈</span></a>
+    <a href="index.html#transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 10h14M9 16.5 7 20M15 16.5l2 3.5"/></svg><span>실시간 교통</span></a>
+    <a href="index.html#quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 6 12h4.5L10 20.5 18 11h-4.5z"/></svg><span>코스 추천</span></a>
+    <a href="guides/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4.5z"/><path d="M19.5 5.5H13a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6.5z"/></svg><span>가이드</span></a>
+</nav>
 <script src="js/ui.js" defer></script>
 <script src="js/transit-config.js" defer></script>
 <script src="js/transit-adapter.js" defer></script>

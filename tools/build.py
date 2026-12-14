@@ -40,14 +40,31 @@ SITE_DESC = (
 )
 BUILD_DATE = date.today().isoformat()
 
-MODE_GLYPH = {
-    "bus": "🚌", "subway": "🚇", "train": "🚆", "ferry": "⛴", "flight": "✈",
-    "walk": "🚶", "car": "🚗", "tram": "🚋", "bike": "🚲", "mixed": "🧭",
-}
 MODE_LABEL = {
     "bus": "버스", "subway": "지하철", "train": "철도", "ferry": "여객선",
     "flight": "항공", "walk": "도보", "car": "자동차", "tram": "열차", "bike": "자전거",
-    "mixed": "대중교통(환승)",
+    "mixed": "환승",
+}
+
+# 이동 수단 아이콘 — 이모지 대신 1.5px 선 아이콘(에디토리얼 톤).
+# js/ui.js · js/main.js 와 동일한 도형을 씁니다.
+MODE_ICON = {
+    "bus": '<rect x="4" y="3.5" width="16" height="13.5" rx="2.5"/><path d="M4 9.5h16"/>'
+           '<path d="M7.5 17v2.5M16.5 17v2.5"/><path d="M7.8 13.2h.01M16.2 13.2h.01"/>',
+    "subway": '<circle cx="12" cy="12" r="8.5"/><path d="M7.6 14.6V9.6l4.4 3.5 4.4-3.5v5"/>',
+    "train": '<rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5h13"/>'
+             '<path d="M9 17l-2 4M15 17l2 4"/><path d="M9.4 13.9h.01M14.6 13.9h.01"/>',
+    "ferry": '<path d="M3.5 14.5h17l-2.2 4.5H5.7L3.5 14.5Z"/><path d="M8 14.5V6.5h4.6l2.9 8"/>'
+             '<path d="M12 6.5V3.5"/>',
+    "walk": '<circle cx="13.2" cy="4.6" r="1.6"/><path d="M11.4 8.2 8.6 13l3.4 1.8 1.2 5.2"/>'
+            '<path d="M11.4 8.2l4 2.1 1.2 3.4"/><path d="M10.5 20l-3 1"/>',
+    "flight": '<path d="M10.4 3.6 12 9.4l8.4 3.1-1 1.7-7.2-1.6-2.5 5.6-1.6-1.1.9-5.6-4.6-2.1 1-1.7 5.2 1.1"/>',
+    "car": '<path d="M4 16.5v-3l2-4.5h12l2 4.5v3"/><path d="M4 16.5h16"/>'
+           '<circle cx="7.5" cy="17.8" r="1.5"/><circle cx="16.5" cy="17.8" r="1.5"/>',
+    "bike": '<circle cx="6" cy="17" r="3.2"/><circle cx="18" cy="17" r="3.2"/><path d="M9 17l3-8h3M6 17l3-6h6l3 6"/>',
+    "tram": '<rect x="5.5" y="5" width="13" height="11" rx="2.5"/><path d="M5.5 11h13"/>'
+            '<path d="M12 5V2.5M9 16v3M15 16v3"/>',
+    "mixed": '<path d="M4 8h13l-3.2-3.2M20 16H7l3.2 3.2"/>',
 }
 
 REQUIRED = [
@@ -102,6 +119,125 @@ def first_sentence(text: str, limit: int = 110) -> str:
 
 def absolute(path: str) -> str:
     return f"{SITE_URL}/{path.lstrip('./')}"
+
+
+# --------------------------- 아이콘 · 표식 ---------------------------
+def mode_icon(mode: str, extra: str = "") -> str:
+    paths = MODE_ICON.get(mode or "", MODE_ICON["mixed"])
+    cls = f"mi {extra}".strip()
+    return (
+        f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        f"{paths}</svg>"
+    )
+
+
+def mode_tone(mode: str) -> str:
+    if mode in ("train", "subway", "tram"):
+        return "rail"
+    if mode == "ferry":
+        return "ferry"
+    if mode in ("walk", "bike"):
+        return "walk"
+    if mode == "flight":
+        return "air"
+    return "bus"
+
+
+LINE_RULES = [
+    (r"스카이라이너", "스카이라이너"),
+    (r"해변열차", "해변열차"),
+    (r"스카이트리\s*라인", "스카이트리"),
+    (r"야마노테", "야마노테"),
+    (r"긴자선", "긴자"),
+    (r"도항선", "도항선"),
+    (r"공항철도", "공항철도"),
+    (r"모노레일", "모노레일"),
+    (r"케이블카", "케이블카"),
+    (r"\bKTX\b", "KTX"),
+]
+
+
+def line_badges(leg: dict) -> list:
+    """이동 구간에서 노선 표식(101, KTX, 스카이라이너 …)을 뽑는다.
+
+    데이터에 leg.badges 또는 leg.line 을 직접 넣으면 그것을 우선합니다.
+    """
+    explicit = leg.get("badges") or ([leg["line"]] if leg.get("line") else [])
+    if explicit:
+        return [str(value) for value in explicit][:2]
+    mode = leg.get("mode")
+    if mode in ("walk", "bike", "flight", "car"):
+        return []
+    route = str(leg.get("route") or "")
+    out: list = []
+
+    def add(value: str) -> None:
+        if value and value not in out:
+            out.append(value)
+
+    for pattern, label in LINE_RULES:
+        if re.search(pattern, route):
+            add(label)
+    for match in re.finditer(r"(\d+)\s*호선", route):
+        add(match.group(1))
+    for match in re.finditer(r"(\d+(?:-\d+)?)\s*번(?!\s*(?:승차장|출구|정류장|홈))", route):
+        add(match.group(1))
+    for match in re.finditer(r"마을버스\s*([0-9]+-[0-9]+)", route):
+        add(match.group(1))
+    if not out and route:
+        add(route.split()[0][:8])
+    return out[:2]
+
+
+def badges_html(leg: dict) -> str:
+    mode = leg.get("mode")
+    tone = mode_tone(mode)
+    if mode == "mixed":
+        route = str(leg.get("route") or "")
+        tone = "rail" if re.search(r"호선|메트로|JR|전철|지하철", route) else "bus"
+    return "".join(
+        f'<span class="lbadge lbadge--{"bus" if "-" in badge else tone}">{esc(badge)}</span>'
+        for badge in line_badges(leg)
+    )
+
+
+# --------------------------- 내비게이션 ---------------------------
+WEEKDAYS = ("월", "화", "수", "목", "금", "토", "일")
+
+
+TAB_ICON = {
+    "home": '<path d="M4 10.5 12 4l8 6.5V20h-5v-5.5H9V20H4z"/>',
+    "transit": '<rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 10h14M9 16.5 7 20M15 16.5l2 3.5"/>',
+    "quick": '<path d="M12 3.5 6 12h4.5L10 20.5 18 11h-4.5z"/>',
+    "guides": '<path d="M4.5 5.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4.5z"/><path d="M19.5 5.5H13a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6.5z"/>',
+}
+
+
+def tabbar(active: str, root: str) -> str:
+    items = [
+        ("home", "홈", "index.html#top"),
+        ("transit", "실시간 교통", "index.html#transit"),
+        ("quick", "코스 추천", "index.html#quick"),
+        ("guides", "가이드", "guides/index.html"),
+    ]
+    out = []
+    for key, label, href in items:
+        cur = ' aria-current="page"' if key == active else ""
+        out.append(
+            f'<a href="{root}{href}"{cur}>'
+            f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{TAB_ICON[key]}</svg>'
+            f"<span>{label}</span></a>"
+        )
+    return "\n    ".join(out)
+
+
+def dateline() -> str:
+    return (
+        f"{BUILD_DATE[:4]}년 {int(BUILD_DATE[5:7])}월 {int(BUILD_DATE[8:10])}일 "
+        f"{WEEKDAYS[date.fromisoformat(BUILD_DATE).weekday()]}요일"
+    )
 
 
 # --------------------------- 지도 링크 ---------------------------
@@ -165,15 +301,16 @@ def nav(current: str, root: str) -> str:
         return f'<a href="{root}{href}"{cur}>{label}</a>'
 
     return "\n      ".join([
-        item("guides", "guides/index.html", "여행 가이드"),
+        item("guides", "guides/index.html", "가이드"),
         item("", "index.html#transit", "실시간 교통"),
-        item("", "index.html#quick", "빠른 추천"),
+        item("", "index.html#quick", "코스 추천"),
         item("about", "about.html", "소개"),
-        f'<a class="nav-cta" href="{root}index.html#guides">가이드 찾기</a>',
+        item("contact", "contact.html", "문의"),
     ])
 
 
-def guide_card(guide: dict, prefix: str, in_guides_dir: bool = False) -> str:
+def guide_card(guide: dict, prefix: str, in_guides_dir: bool = False,
+               index: int = 0, lead: bool = False) -> str:
     themes = "|".join(guide["themes"])
     href = f"{guide['slug']}.html" if in_guides_dir else f"guides/{guide['slug']}.html"
     img_prefix = "../" if in_guides_dir else ""
@@ -181,23 +318,17 @@ def guide_card(guide: dict, prefix: str, in_guides_dir: bool = False) -> str:
         guide["title"], guide["shortTitle"], guide["area"], guide["city"], guide["regionLabel"],
         " ".join(guide["themes"]), guide["summary"], guide.get("fit", ""),
     ]).lower()
-    return f"""<a class="guide-card" href="{href}" data-guide-card
+    cls = "guide-card guide-card--lead" if lead else "guide-card"
+    return f"""<a class="{cls}" href="{href}" data-guide-card
          data-region="{esc(guide['region'])}" data-themes="{esc(themes)}" data-search="{esc(haystack)}">
-        <div class="guide-card__media">
+        <figure class="guide-card__media">
           <img src="{img_prefix}{guide['cover']}" alt="{esc(guide.get('coverAlt') or guide['title'])}" width="1200" height="675" loading="lazy" decoding="async">
-          <div class="guide-card__badges">
-            <span class="chip">{esc(guide['regionLabel'])}</span>
-            <span class="chip chip--sun">{esc(guide['duration'])}</span>
-          </div>
-        </div>
+        </figure>
         <div class="guide-card__body">
+          <p class="guide-card__kicker"><span class="guide-card__num">{index:02d}</span>{esc(guide['regionLabel'])}<span class="sep">·</span>{esc(guide['area'])}</p>
           <h3 class="guide-card__title">{esc(guide['title'])}</h3>
           <p class="guide-card__sum">{esc(first_sentence(guide['summary'], 96))}</p>
-          <div class="guide-card__foot">
-            <span>{esc(' · '.join(guide['themes'][:2]))}</span>
-            <span class="dot">{esc(guide['budget'])}</span>
-            <span class="dot">업데이트 {esc(guide['updated'])}</span>
-          </div>
+          <p class="guide-card__meta"><span>{esc(guide['duration'])}</span><span>{esc(guide['budget'])}</span><span>{esc(' · '.join(guide['themes'][:2]))}</span></p>
         </div>
       </a>"""
 
@@ -209,43 +340,47 @@ def theme_chips(guides: list) -> str:
             counts[theme] = counts.get(theme, 0) + 1
     ordered = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
     return "\n        ".join(
-        f'<button type="button" data-theme-filter="{esc(theme)}" aria-pressed="false">{esc(theme)}</button>'
+        f'<button class="chip-filter" type="button" data-theme-filter="{esc(theme)}" aria-pressed="false">{esc(theme)}</button>'
         for theme, _ in ordered
     )
 
 
 def leg_block(leg: dict, leg_id: str) -> str:
     links = map_links(leg)
-    fare = f" · {esc(leg['fare'])}" if leg.get("fare") else ""
+    mode = leg.get("mode")
+    detail_bits = []
+    if leg.get("route"):
+        detail_bits.append(esc(leg["route"]))
+    if leg.get("fare"):
+        detail_bits.append(esc(leg["fare"]))
+    detail = " · ".join(detail_bits)
     live_link = ""
     if leg.get("liveUrl"):
         live_link = (
-            f'<a class="maplink" href="{esc(leg["liveUrl"])}" target="_blank" rel="noopener">'
+            f'<a class="maplink maplink--live" href="{esc(leg["liveUrl"])}" target="_blank" rel="noopener">'
             f'{esc(leg.get("liveLabel") or "실시간 정보")}</a>'
         )
     expected = f"예상 {leg['expectedMin']}분" if leg.get("expectedMin") is not None else "예상치 없음"
-    glyph = MODE_GLYPH.get(leg.get("mode"), "•")
+    detail_html = f'<p class="leg__detail">{detail}</p>' if detail else ""
     return f"""<div class="leg" id="{leg_id}" data-leg="{json_attr(leg)}">
-              <div class="leg__head">
-                <span class="leg__mode" aria-hidden="true">{glyph}</span>
-                <span class="leg__route">{esc(leg.get('route') or MODE_LABEL.get(leg.get('mode'), '이동'))}</span>
+              <div class="leg__top">
+                <span class="leg__lines">{badges_html(leg)}<span class="leg__mode">{mode_icon(mode)}{esc(MODE_LABEL.get(mode, '이동'))}</span></span>
                 <span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>{expected}</span></span>
               </div>
-              <div class="leg__body">
-                <p class="leg__path"><b>{esc(leg['from']['name'])}</b> → <b>{esc(leg['to']['name'])}</b>{fare}</p>
-                <div class="leg__actions">
-                  <a class="maplink maplink--naver" href="{links['naver']}" target="_blank" rel="noopener">네이버 지도</a>
-                  <a class="maplink maplink--kakao" href="{links['kakao']}" target="_blank" rel="noopener">카카오맵</a>
-                  <a class="maplink maplink--google" href="{links['google']}" target="_blank" rel="noopener">구글 지도</a>
-                  {live_link}
-                  <button class="refresh" type="button" data-leg-refresh>구간 새로고침</button>
-                </div>
-                <p class="leg__source" data-leg-source>출처: 정적 예상치 · {esc(MODE_LABEL.get(leg.get('mode'), '이동'))} 기준</p>
+              <p class="leg__path"><b>{esc(leg['from']['name'])}</b><span class="arrow" aria-hidden="true">→</span><b>{esc(leg['to']['name'])}</b></p>
+              {detail_html}
+              <div class="leg__actions">
+                <a class="maplink" href="{links['naver']}" target="_blank" rel="noopener">네이버</a>
+                <a class="maplink" href="{links['kakao']}" target="_blank" rel="noopener">카카오</a>
+                <a class="maplink" href="{links['google']}" target="_blank" rel="noopener">구글</a>
+                {live_link}
+                <button class="refresh" type="button" data-leg-refresh>새로고침</button>
               </div>
+              <p class="leg__source" data-leg-source>출처: 정적 예상치 · {esc(MODE_LABEL.get(mode, '이동'))} 기준</p>
             </div>"""
 
 
-def day_block(day: dict, counter: dict) -> str:
+def day_block(day: dict, counter: dict, index: int) -> str:
     steps_html = []
     for step in day["steps"]:
         leg_id = ""
@@ -260,10 +395,10 @@ def day_block(day: dict, counter: dict) -> str:
         leg_html = leg_block(step["leg"], leg_id) if step.get("leg") else ""
         step_type = step.get("type") or "이동"
         steps_html.append(f"""<li class="step" data-type="{esc(step_type)}">
-            <div class="step__card">
+            <div class="step__time">{esc(step['time'])}</div>
+            <div class="step__main">
               <div class="step__top">
-                <span class="step__time">{esc(step['time'])}</span>
-                <span class="badge" data-type="{esc(step_type)}">{esc(step_type)}</span>
+                <span class="step__type" data-type="{esc(step_type)}">{esc(step_type)}</span>
                 {meta}
               </div>
               <h3 class="step__title">{esc(step['title'])}</h3>
@@ -275,41 +410,41 @@ def day_block(day: dict, counter: dict) -> str:
 
     summary = f'<p class="day__summary">{esc(day["summary"])}</p>' if day.get("summary") else ""
     return f"""<section class="day" id="{esc(day['id'])}" aria-labelledby="{esc(day['id'])}-h">
-        <div class="day__head">
-          <span class="day__label">{esc(day['label'])}</span>
+        <header class="day__head">
+          <p class="day__label">DAY {index:02d}<span>{esc(day['label'])}</span></p>
           <h2 id="{esc(day['id'])}-h">{esc(day['title'])}</h2>
-        </div>
-        {summary}
-        <ol class="timeline">
+          {summary}
+        </header>
+        <ol class="steps">
           {chr(10).join(steps_html)}
         </ol>
       </section>"""
 
 
-def transit_rows(guide: dict, start: int) -> str:
+def transit_list(guide: dict) -> str:
     rows = []
-    n = start
     for day in guide["days"]:
         for step in day["steps"]:
             leg = step.get("leg")
             if not leg:
                 continue
             links = map_links(leg)
-            n += 1
-            glyph = MODE_GLYPH.get(leg.get("mode"), "•")
-            mode_label = MODE_LABEL.get(leg.get("mode"), "")
+            mode = leg.get("mode")
             detail = esc(leg.get("route") or "")
             if leg.get("fare"):
                 detail += f" · {esc(leg['fare'])}"
             expected = f"예상 {leg['expectedMin']}분" if leg.get("expectedMin") is not None else "—"
-            rows.append(f"""<tr data-leg="{json_attr(leg)}">
-                <td><b>{esc(leg['from']['name'])}</b><br><span class="muted">→ {esc(leg['to']['name'])}</span><br><small class="muted">{esc(day['label'])} · {esc(step['time'])}</small></td>
-                <td>{glyph} {esc(mode_label)}<br><small class="muted">{detail}</small></td>
-                <td class="num"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>{expected}</span></span></td>
-                <td><a href="{links['naver']}" target="_blank" rel="noopener">네이버</a> ·
-                    <a href="{links['kakao']}" target="_blank" rel="noopener">카카오</a> ·
-                    <a href="{links['google']}" target="_blank" rel="noopener">구글</a></td>
-              </tr>""")
+            rows.append(f"""<li class="tt" data-leg="{json_attr(leg)}">
+                <span class="tt__when">{esc(day['label'])}<b>{esc(step['time'])}</b></span>
+                <span class="tt__badges">{badges_html(leg)}<span class="tt__mode">{esc(MODE_LABEL.get(mode, '이동'))}</span></span>
+                <span class="tt__path"><b>{esc(leg['from']['name'])}</b><i aria-hidden="true">→</i><b>{esc(leg['to']['name'])}</b><small>{detail}</small></span>
+                <span class="tt__eta"><span class="leg__status" data-leg-status data-state="estimated"><span class="dot" aria-hidden="true"></span><span data-leg-status-text>{expected}</span></span></span>
+                <span class="tt__map">
+                  <a href="{links['naver']}" target="_blank" rel="noopener">네이버</a>
+                  <a href="{links['kakao']}" target="_blank" rel="noopener">카카오</a>
+                  <a href="{links['google']}" target="_blank" rel="noopener">구글</a>
+                </span>
+              </li>""")
     return "\n              ".join(rows)
 
 
@@ -319,11 +454,11 @@ def spot_cards(guide: dict) -> str:
         links = spot_links(spot)
         meta_bits = [esc(spot.get("area", ""))]
         if spot.get("hours"):
-            meta_bits.append(f"· {esc(spot['hours'])}")
+            meta_bits.append(esc(spot["hours"]))
         if spot.get("cost"):
-            meta_bits.append(f"· {esc(spot['cost'])}")
+            meta_bits.append(esc(spot["cost"]))
         tip = (
-            f'<p class="text-small muted" style="margin:0">💡 {esc(spot["tip"])}</p>'
+            f'<p class="spot-card__tip"><span>TIP</span>{esc(spot["tip"])}</p>'
             if spot.get("tip") else ""
         )
         cards.append(f"""<article class="spot-card" data-spot
@@ -331,12 +466,12 @@ def spot_cards(guide: dict) -> str:
                  data-times="{esc('|'.join(spot.get('times', [])))}">
             <h3>{esc(spot['name'])}</h3>
             <p>{esc(spot['why'])}</p>
-            <div class="spot-card__meta">{' '.join(f'<span>{b}</span>' for b in meta_bits)}</div>
+            <p class="spot-card__meta">{' <span aria-hidden="true">·</span> '.join(f'<span>{b}</span>' for b in meta_bits if b)}</p>
             {tip}
-            <div class="spot-card__links">
+            <p class="spot-card__links">
               <a href="{links['naver']}" target="_blank" rel="noopener">네이버 지도</a>
               <a href="{links['google']}" target="_blank" rel="noopener">구글 지도</a>
-            </div>
+            </p>
           </article>""")
     return "\n          ".join(cards)
 
@@ -462,6 +597,7 @@ def main() -> int:
 
     total = str(len(guides))
     chips = theme_chips(guides)
+    today = dateline()
 
     # 1. 가이드 목록
     write("guides/index.html", render(page_tpl, {
@@ -475,10 +611,15 @@ def main() -> int:
         "ROBOTS": "index,follow",
         "EXTRA_HEAD": "",
         "READING_BAR": "",
+        "DATELINE": today,
+        "TABBAR": tabbar("guides", "../"),
         "NAV": nav("guides", "../"),
         "CONTENT": render(page("guides"), {
             "TOTAL_COUNT": total,
-            "GUIDE_CARDS": "\n      ".join(guide_card(g, "", in_guides_dir=True) for g in guides),
+            "GUIDE_CARDS": "\n      ".join(
+                guide_card(g, "", in_guides_dir=True, index=i)
+                for i, g in enumerate(guides, start=1)
+            ),
         }),
         "EXTRA_SCRIPTS": "",
     }))
@@ -503,11 +644,16 @@ def main() -> int:
         "ROBOTS": "index,follow",
         "EXTRA_HEAD": f'<script type="application/ld+json">{website_ld}</script>',
         "READING_BAR": "",
+        "DATELINE": today,
+        "TABBAR": tabbar("home", ""),
         "NAV": nav("index", ""),
         "CONTENT": render(page("index"), {
             "TOTAL_COUNT": total,
             "THEME_CHIPS": chips,
-            "GUIDE_CARDS": "\n        ".join(guide_card(g, "") for g in guides),
+            "GUIDE_CARDS": "\n        ".join(
+                guide_card(g, "", index=i)
+                for i, g in enumerate(guides, start=1)
+            ),
         }),
         "EXTRA_SCRIPTS": (
             '<script src="js/transit-config.js" defer></script>\n'
@@ -519,7 +665,9 @@ def main() -> int:
     # 3. 가이드 상세
     for guide in guides:
         counter = {"n": 0}
-        day_blocks = "\n      ".join(day_block(day, counter) for day in guide["days"])
+        day_blocks = "\n      ".join(
+            day_block(day, counter, index=i) for i, day in enumerate(guide["days"], start=1)
+        )
         toc_days = "\n          ".join(
             f'<li><a href="#{esc(day["id"])}">{esc(day["label"])} · {esc(day["title"])}</a></li>'
             for day in guide["days"]
@@ -537,11 +685,10 @@ def main() -> int:
             ]
         )
         meta_chips = "\n      ".join([
-            f'<span class="chip">{esc(guide["regionLabel"])} · {esc(guide["area"])}</span>',
-            f'<span class="chip chip--line">{esc(guide["duration"])}</span>',
-            *[f'<span class="chip chip--line">{esc(t)}</span>' for t in guide["themes"]],
-            f'<span class="chip chip--sun">{esc(guide["budget"])}</span>',
-            f'<span class="chip chip--line">업데이트 {esc(guide["updated"])}</span>',
+            f'<span class="tag">{esc(guide["regionLabel"])} · {esc(guide["area"])}</span>',
+            f'<span class="tag">{esc(guide["duration"])}</span>',
+            *[f'<span class="tag">{esc(t)}</span>' for t in guide["themes"]],
+            f'<span class="tag">{esc(guide["budget"])}</span>',
         ])
 
         content = render(page("guide"), {
@@ -557,10 +704,10 @@ def main() -> int:
             "SUMMARY": esc(guide["summary"]),
             "INTRO": "\n        ".join(f"<p>{esc(p)}</p>" for p in guide.get("intro", [])),
             "HIGHLIGHTS": "\n          ".join(
-                f'<li class="chip chip--line">{esc(h)}</li>' for h in guide.get("highlights", [])
+                f'<li class="tag">{esc(h)}</li>' for h in guide.get("highlights", [])
             ),
             "DAY_BLOCKS": day_blocks,
-            "TRANSIT_ROWS": transit_rows(guide, counter["n"]),
+            "TRANSIT_ROWS": transit_list(guide),
             "SPOT_COUNT": str(len(guide["spots"])),
             "SPOT_CARDS": spot_cards(guide),
             "ALT_CARDS": alt_cards(guide),
@@ -583,6 +730,8 @@ def main() -> int:
             "ROBOTS": "index,follow",
             "EXTRA_HEAD": json_ld(guide),
             "READING_BAR": '<div class="reading-bar" data-reading-bar aria-hidden="true"></div>',
+            "DATELINE": today,
+            "TABBAR": tabbar("guides", "../"),
             "NAV": nav("guides", "../"),
             "CONTENT": content,
             "EXTRA_SCRIPTS": (
@@ -615,6 +764,8 @@ def main() -> int:
             "ROBOTS": robots,
             "EXTRA_HEAD": "",
             "READING_BAR": "",
+            "DATELINE": today,
+            "TABBAR": tabbar("", ""),
             "NAV": nav(nav_key, ""),
             "CONTENT": render(page(tpl), {"SITE_BASE": SITE_URL}),
             "EXTRA_SCRIPTS": "",

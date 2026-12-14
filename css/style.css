@@ -535,7 +535,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .guide-meta { display: flex; flex-wrap: wrap; gap: .45rem; }
 
 .guide-cover {
-  margin-block: .4rem 1.6rem;
+  margin-block: 0 1.6rem;
   border-radius: var(--radius-lg); overflow: hidden;
   border: 1px solid var(--line); background: var(--sea-100);
 }

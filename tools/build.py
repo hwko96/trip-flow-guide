@@ -762,7 +762,7 @@ def app_info_body(guide: dict) -> str:
       </div>"""
 
 
-def app_shell(title: str, info_body: str = "") -> str:
+def app_shell(title: str, info_body: str = "", root: str = "") -> str:
     """모바일 전용 앱 셸 — 상단 상태 줄 / 한 장 페이지 / 엄지 존(넘김·독).
 
     페이지 내용은 js/mobile-app.js 가 기존 단계 카드를 옮겨 채웁니다.
@@ -796,18 +796,22 @@ def app_shell(title: str, info_body: str = "") -> str:
     return f"""<div class="app" data-app-shell>
   <header class="app__top">
     <div class="app__topline">
+      <a class="app__back" href="{root}index.html" aria-label="내 여행북 책장으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.4 5.6 8 12l6.4 6.4"/></svg>
+      </a>
       <p class="app__trip" data-app-title>{esc(title)}</p>
       <button class="app__info" type="button" data-app-info aria-haspopup="dialog" aria-label="여행 정보 열기">{app_icon('info')}<span>정보</span></button>
     </div>
-    <div class="app__pos">
-      <span class="app__chapter" data-app-chapter>CHAPTER 01</span>
-      <span class="app__count" data-app-count>1 / 1</span>
-    </div>
-    <div class="app__bar" data-app-bar role="progressbar" aria-label="여행 진행" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"><i data-app-progress></i></div>
+    <div class="app__chapters" data-app-chapters role="tablist" aria-label="일차 선택"></div>
   </header>
 
   <div class="app__stage" data-app-stage>
-    <div class="app__track" data-app-track></div>
+    <div class="app__book">
+      <div class="app__binding" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="app__viewport">
+        <div class="app__track" data-app-track></div>
+      </div>
+    </div>
   </div>
   <p class="app__loading" data-app-loading>여행북을 펴는 중…</p>
 
@@ -841,6 +845,90 @@ def app_shell(title: str, info_body: str = "") -> str:
   </section>
 </div>
 {info_layer}"""
+
+
+SHELF_TONE = ("forest", "sea", "clay")
+
+
+def shelf_books(guides: list) -> str:
+    """홈(<768px) ‘내 여행북 책장’ — 표지 카드. 진행 수치는 js/shelf.js 가 채웁니다."""
+    out = []
+    for i, g in enumerate(guides):
+        steps = sum(len(day.get("steps", [])) for day in g.get("days", []))
+        days = len(g.get("days", []))
+        tone = SHELF_TONE[i % len(SHELF_TONE)]
+        label = g.get("shortTitle") or g["title"]
+        parts = label.split(" ", 1)
+        name = "<span>" + esc(parts[0]) + "</span>" + ("<span>" + esc(parts[1]) + "</span>" if len(parts) > 1 else "")
+        out.append(f"""<a class="book" href="guides/{esc(g['slug'])}.html" data-book-slug="{esc(g['slug'])}"
+        data-book-steps="{steps}" data-book-days="{days}" data-book-tone="{tone}">
+        <span class="book__cover">
+          <span class="book__frame" aria-hidden="true"></span>
+          <span class="book__brand">TRIPFLOW · VOL.{i + 1:02d}</span>
+          <span class="book__name">{name}</span>
+          <span class="book__label">
+            <span class="book__area">{esc(g.get('regionLabel', ''))} · {esc(g.get('area', ''))}</span>
+            <span class="book__chapters">1일차 ~ {days}일차 · {steps}개 정류장</span>
+            <span class="book__prog"><i data-book-bar></i></span>
+            <span class="book__progtext"><b data-book-done>0</b> / {steps} 완료</span>
+          </span>
+          <span class="book__thread" aria-hidden="true"></span>
+          <span class="book__pages" aria-hidden="true"></span>
+        </span>
+      </a>""")
+    return "\n      ".join(out)
+
+
+def shelf_data(guides: list) -> str:
+    rows = []
+    for g in guides:
+        steps = sum(len(day.get("steps", [])) for day in g.get("days", []))
+        rows.append({
+            "slug": g["slug"],
+            "title": g.get("shortTitle") or g["title"],
+            "area": g.get("area", ""),
+            "regionLabel": g.get("regionLabel", ""),
+            "days": len(g.get("days", [])),
+            "steps": steps,
+        })
+    raw = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+    return f'<script id="shelf-data" type="application/json">{raw.replace("</", "<\\/")}</script>'
+
+
+def shelf_shell(guides: list) -> str:
+    """모바일(<768px) 홈 — 책장. js/shelf.js 가 저장한 플랜을 더하고 진행을 채웁니다."""
+    return f"""<div class="shelf" data-shelf-shell>
+  <header class="shelf__head">
+    <div class="shelf__headline">
+      <p class="shelf__kicker">MY TRAVEL BOOKS</p>
+      <a class="shelf__web" href="?view=web#top">웹 판</a>
+    </div>
+    <h1 class="shelf__title">내 여행북 책장</h1>
+    <p class="shelf__hint">표지를 고르면 일정이 책처럼 펼쳐집니다</p>
+  </header>
+
+  <div class="shelf__body">
+    <div class="shelf__labelrow">
+      <p class="shelf__label">내 책장 <span data-shelf-count>{len(guides)}권</span></p>
+      <p class="shelf__label"><span>옆으로 넘겨 보세요</span></p>
+    </div>
+    <div class="shelf__rail" data-shelf-rail aria-label="여행북 책장">
+      {shelf_books(guides)}
+    </div>
+    <div class="shelf__plank" aria-hidden="true"></div>
+    <p class="shelf__tip"><b>여행 중</b> 표지를 눌러 펼치고, 장 아래 <b>✓ 도착·완료</b>로 한 장씩 넘기면 진행이 이 책에 남습니다.</p>
+    <p class="shelf__empty" data-shelf-empty hidden></p>
+  </div>
+
+  <div class="shelf__foot">
+    <a class="shelf__new" href="planner.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      새 여행북 만들기
+    </a>
+    <p class="shelf__foot-hint">진행 상황은 이 기기에 저장됩니다</p>
+  </div>
+</div>
+{shelf_data(guides)}"""
 
 
 # 현장 도구 시트 — 라이브 바 오른쪽 ‘도구’ 버튼으로 엽니다 (guide · live · trip · planner 공통)
@@ -1147,12 +1235,12 @@ def main() -> int:
         "OG_TYPE": "website",
         "CANONICAL": f"{SITE_URL}/",
         "ROBOTS": "index,follow",
-        "EXTRA_HEAD": f'<script type="application/ld+json">{website_ld}</script>',
+        "EXTRA_HEAD": f'<script type="application/ld+json">{website_ld}</script>' + APP_BOOT,
         "READING_BAR": "",
         "DATELINE": today,
         "TABBAR": tabbar("home", ""),
         "NAV": nav("index", ""),
-        "APP_SHELL": "",
+        "APP_SHELL": shelf_shell(guides),
         "CONTENT": render(page("index"), {
             "TOTAL_COUNT": total,
             "THEME_CHIPS": chips,
@@ -1166,7 +1254,8 @@ def main() -> int:
         "EXTRA_SCRIPTS": (
             '<script src="js/transit-config.js" defer></script>\n'
             '<script src="js/transit-adapter.js" defer></script>\n'
-            '<script src="js/main.js" defer></script>'
+            '<script src="js/main.js" defer></script>\n'
+            '<script src="js/shelf.js" defer></script>'
         ),
     }))
 
@@ -1247,7 +1336,7 @@ def main() -> int:
             "TABBAR": tabbar("guides", "../"),
             "NAV": nav("guides", "../"),
             "CONTENT": content,
-            "APP_SHELL": app_shell(guide["shortTitle"], app_info_body(guide)),
+            "APP_SHELL": app_shell(guide["shortTitle"], app_info_body(guide), "../"),
             "EXTRA_SCRIPTS": (
                 '<script src="../vendor/leaflet/leaflet.js" defer></script>\n'
                 '<script src="../js/trip-map.js" defer></script>\n'

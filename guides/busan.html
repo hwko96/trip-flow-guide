@@ -48,7 +48,7 @@
         <span class="wordmark__ko">트립플로우</span>
       </span>
     </a>
-    <p class="dateline">2026년 12월 15일 화요일<span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
+    <p class="dateline"><span data-dateline>2026년 12월 16일 수요일</span><span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
     <nav class="site-nav" id="site-nav" data-nav aria-label="주요 메뉴">
       <a href="../guides/index.html" aria-current="page">가이드</a>
       <a href="../community.html">커뮤니티</a>
@@ -1100,18 +1100,22 @@
 <div class="app" data-app-shell>
   <header class="app__top">
     <div class="app__topline">
+      <a class="app__back" href="../index.html" aria-label="내 여행북 책장으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.4 5.6 8 12l6.4 6.4"/></svg>
+      </a>
       <p class="app__trip" data-app-title>부산 1박 2일</p>
       <button class="app__info" type="button" data-app-info aria-haspopup="dialog" aria-label="여행 정보 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 11.2v5.2M12 7.9v.4"/></svg><span>정보</span></button>
     </div>
-    <div class="app__pos">
-      <span class="app__chapter" data-app-chapter>CHAPTER 01</span>
-      <span class="app__count" data-app-count>1 / 1</span>
-    </div>
-    <div class="app__bar" data-app-bar role="progressbar" aria-label="여행 진행" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"><i data-app-progress></i></div>
+    <div class="app__chapters" data-app-chapters role="tablist" aria-label="일차 선택"></div>
   </header>
 
   <div class="app__stage" data-app-stage>
-    <div class="app__track" data-app-track></div>
+    <div class="app__book">
+      <div class="app__binding" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="app__viewport">
+        <div class="app__track" data-app-track></div>
+      </div>
+    </div>
   </div>
   <p class="app__loading" data-app-loading>여행북을 펴는 중…</p>
 

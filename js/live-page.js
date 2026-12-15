@@ -14,19 +14,29 @@
     return new TextDecoder().decode(bytes);
   }
 
-  function decode(code) {
-    try {
-      var plan = JSON.parse(fromB64url(code));
-      if (!plan || !plan.days) return null;
-      plan.days.forEach(function (day, di) {
-        day.id = day.id || ('day' + (di + 1));
-        (day.steps || []).forEach(function (step, si) {
-          step.id = step.id || (day.id + '-s' + (si + 1));
-          step.done = false;
-          step.altIndex = null;
-        });
+  function normalize(plan) {
+    if (!plan || !plan.days) return null;
+    plan.days.forEach(function (day, di) {
+      day.id = day.id || ('day' + (di + 1));
+      (day.steps || []).forEach(function (step, si) {
+        step.id = step.id || (day.id + '-s' + (si + 1));
+        step.done = false;
+        step.altIndex = null;
       });
-      return plan;
+    });
+    return plan;
+  }
+
+  function decode(code) {
+    try { return normalize(JSON.parse(fromB64url(code))); } catch (e) { return null; }
+  }
+
+  /* 책장에서 넘어온 링크(?plan=<저장 id>) — 이 기기의 localStorage 에서 플랜을 꺼냅니다. */
+  function fromStore(id) {
+    try {
+      var store = JSON.parse(localStorage.getItem('tripflow_custom_plans') || '{}') || {};
+      var row = store[id];
+      return normalize(row && row.plan ? JSON.parse(JSON.stringify(row.plan)) : null);
     } catch (e) { return null; }
   }
 
@@ -36,6 +46,10 @@
     if (!page) return;
     var match = /#plan=([A-Za-z0-9\-_]+)/.exec(location.hash || '');
     var plan = match ? decode(match[1]) : null;
+    if (!plan) {
+      var idMatch = /[?&]plan=([^&#]+)/.exec(location.search || '');
+      if (idMatch) plan = fromStore(decodeURIComponent(idMatch[1]));
+    }
 
     var bar = document.querySelector('[data-livebar]');
     if (bar) bar.innerHTML = window.TripLive.livebarMarkup();

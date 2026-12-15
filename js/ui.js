@@ -271,6 +271,17 @@
     el.textContent = String(year);
   });
 
+  /* 날짜 띠 — 빌드 시점 날짜가 아니라 오늘 날짜를 씁니다 (정적 사이트라도 매일 맞게) */
+  (function () {
+    var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+    var now = new Date();
+    var text = now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 '
+      + WEEK[now.getDay()] + '요일';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dateline]'), function (el) {
+      el.textContent = text;
+    });
+  })();
+
   window.TripUI = {
     openSheet: openSheet,
     closeSheets: closeSheets,

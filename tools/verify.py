@@ -21,7 +21,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = Path(os.environ.get("SHOT_DIR") or "/workspace/downloads/tripflow-screens-v8")
+SHOTS = Path(os.environ.get("SHOT_DIR") or "/workspace/downloads/tripflow-screens-v9")
 PORT = 8791
 
 DESKTOP = {"width": 1280, "height": 800}
@@ -131,6 +131,31 @@ def main() -> int:
                     report["shots"].append(str(SHOTS / f"{name}-desktop.png"))
 
             if not args.quick:
+                # 데스크톱 회귀 — 날짜 띠는 오늘 날짜(빌드 날짜 고정 아님), 책장·앱 셸은 감춤
+                from datetime import datetime as _dt, timezone as _tz, timedelta as _td
+                kst = _dt.now(_tz(_td(hours=9)))
+                week = ["월", "화", "수", "목", "금", "토", "일"][kst.weekday()]
+                expect = f"{kst.year}년 {kst.month}월 {kst.day}일 {week}요일"
+                page.goto(f"{base}/index.html", wait_until="load")
+                page.wait_for_timeout(700)
+                desk = page.evaluate(
+                    "() => ({ dateline: (document.querySelector('[data-dateline]') || {}).textContent || '',"
+                    "  shelf: document.querySelector('[data-shelf-shell]') ? getComputedStyle(document.querySelector('[data-shelf-shell]')).display : 'none',"
+                    "  cards: document.querySelectorAll('.mag-grid > *').length })"
+                )
+                check("데스크톱 홈 — 매거진 유지 · 오늘 날짜 띠(동적)",
+                      desk["dateline"].strip() == expect and desk["shelf"] == "none" and desk["cards"] >= 3,
+                      {"dateline": desk["dateline"], "expect": expect, "cards": desk["cards"]})
+                page.goto(f"{base}/guides/jeju-east.html", wait_until="load")
+                page.wait_for_timeout(900)
+                desk_guide = page.evaluate(
+                    "() => ({ app: document.querySelector('[data-app-shell]') ? getComputedStyle(document.querySelector('[data-app-shell]')).display : 'none',"
+                    "  article: getComputedStyle(document.querySelector('[data-article]')).display,"
+                    "  steps: document.querySelectorAll('[data-article] .step').length })")
+                check("데스크톱 가이드 — 기사 판면 그대로(행 슬라이드 숨김)",
+                      desk_guide["app"] == "none" and desk_guide["article"] != "none" and desk_guide["steps"] >= 20,
+                      desk_guide)
+
                 # 지도 렌더 확인 — 가이드
                 page.goto(f"{base}/guides/jeju-east.html", wait_until="load")
                 page.wait_for_timeout(2200)
@@ -341,6 +366,95 @@ def main() -> int:
                                            geolocation={"latitude": 33.4600, "longitude": 126.9250})
                 mpage = mctx.new_page()
                 collect(mpage, bucket, "mobile")
+
+                # ---------- 모바일 홈 = 내 여행북 책장 ----------
+                mpage.goto(f"{base}/index.html", wait_until="load")
+                mpage.wait_for_timeout(1300)
+                shelf0 = mpage.evaluate("""() => {
+                  const sh = document.querySelector('[data-shelf-shell]');
+                  const books = Array.from(document.querySelectorAll('.book'));
+                  return { on: document.documentElement.getAttribute('data-app'),
+                    shelf: sh ? getComputedStyle(sh).display : 'none',
+                    h: sh ? Math.round(sh.getBoundingClientRect().height) : 0,
+                    main: getComputedStyle(document.querySelector('main')).display,
+                    books: books.length, guides: document.querySelectorAll('[data-book-slug]').length,
+                    newBook: document.querySelectorAll('.book--new').length,
+                    progs: Array.from(document.querySelectorAll('.book[data-book-slug] .book__progtext')).map(e => e.textContent.trim()),
+                    chapters: Array.from(document.querySelectorAll('.book[data-book-slug] .book__chapters')).map(e => e.textContent.trim()),
+                    railScroll: !!document.querySelector('.shelf__rail') && getComputedStyle(document.querySelector('.shelf__rail')).overflowX,
+                    docH: document.documentElement.scrollHeight, docW: document.documentElement.scrollWidth,
+                    vh: window.innerHeight, winW: window.innerWidth }; }
+                """)
+                check("모바일 홈(index.html)이 책장으로 열림 — 매거진 스크롤 아님",
+                      shelf0["on"] == "on" and shelf0["shelf"] == "flex" and shelf0["main"] == "none"
+                      and shelf0["h"] == shelf0["vh"],
+                      {k: shelf0[k] for k in ("on", "shelf", "h", "main")})
+                check("책장 — 가이드 표지 3권 + 새 여행북 + 진행 수치(0/23 · 1일차~3일차)",
+                      shelf0["guides"] == 3 and shelf0["newBook"] == 1
+                      and len(shelf0["progs"]) == 3 and all("/" in p and "완료" in p for p in shelf0["progs"])
+                      and any("3일차" in c for c in shelf0["chapters"]),
+                      {"books": shelf0["books"], "progs": shelf0["progs"], "chapters": shelf0["chapters"][:3]})
+                check("책장 가로 스와이프(스냅) · 세로 스크롤 없음",
+                      shelf0["railScroll"] in ("auto", "scroll")
+                      and shelf0["docH"] <= shelf0["vh"] + 1 and shelf0["docW"] <= shelf0["winW"] + 1,
+                      {"overflowX": shelf0["railScroll"], "docH": shelf0["docH"], "vh": shelf0["vh"]})
+                mpage.screenshot(path=str(SHOTS / "home-bookshelf-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "home-bookshelf-mobile.png"))
+
+                # 저장한 플랜을 책장에 꽂고 → 표지를 누르면 그 책이 펼쳐지는지
+                demo_plan = {
+                    "v": 1, "id": "my-jeju-loop", "title": "제주 서쪽 한 바퀴 1박 2일",
+                    "shortTitle": "제주 서쪽 1박 2일", "region": "domestic", "regionLabel": "국내",
+                    "area": "제주 서부", "city": "제주", "themes": ["자연"],
+                    "days": [
+                        {"id": "day1", "label": "1일차", "title": "공항 → 협재 → 한림", "steps": [
+                            {"id": "day1-s1", "time": "10:00", "type": "출발", "title": "제주공항 → 협재해수욕장", "body": "급행 102번으로 서쪽 해안을 따라 이동합니다.", "meta": "약 50분", "tips": []},
+                            {"id": "day1-s2", "time": "12:30", "type": "식사", "title": "협재 흑돼지 점심", "body": "바다가 보이는 식당에서 점심.", "meta": "1시간", "tips": []},
+                        ]},
+                        {"id": "day2", "label": "2일차", "title": "한림 → 애월 → 공항", "steps": [
+                            {"id": "day2-s1", "time": "09:30", "type": "스팟", "title": "애월 카페거리", "body": "바다를 보며 아침 커피.", "meta": "1시간", "tips": []},
+                        ]},
+                    ],
+                }
+                mpage.evaluate("""(plan) => {
+                  localStorage.setItem('tripflow_custom_plans', JSON.stringify({[plan.id]: {title: plan.title, updatedAt: new Date().toISOString(), plan: plan}}));
+                  localStorage.setItem('tripflow_field_v1', JSON.stringify({[plan.id]: {entries: {'day1-s1': {checkedAt: new Date().toISOString()}}}}));
+                }""", demo_plan)
+                mpage.reload(wait_until="load")
+                mpage.wait_for_timeout(1300)
+                mine = mpage.evaluate("""() => ({ n: document.querySelectorAll('.book--mine').length,
+                  first: (document.querySelector('.book .book__name') || {}).textContent.trim() || '',
+                  firstLabel: (document.querySelector('.book .book__area') || {}).textContent || '',
+                  firstProg: (document.querySelector('.book .book__progtext') || {}).textContent.trim() || '',
+                  firstW: Math.round((document.querySelector('.book--mine') || {getBoundingClientRect: () => ({width: 0})}).getBoundingClientRect().width),
+                  href: (document.querySelector('.book--mine') || {}).getAttribute ? document.querySelector('.book--mine').getAttribute('href') : '' })""")
+                check("저장한 플랜이 '내 책'으로 책장 맨 앞에 꽂힘(진행 1/3)",
+                      mine["n"] == 1 and "제주 서쪽" in mine["first"] and "1 / 3 완료" in mine["firstProg"]
+                      and "plan=my-jeju-loop" in mine["href"], mine)
+                mpage.click(".book--mine")
+                mpage.wait_for_timeout(2200)
+                mine_open = mpage.evaluate("""() => ({ pages: document.querySelectorAll('.app__page').length,
+                  title: (document.querySelector('[data-app-title]') || {}).textContent || '',
+                  docH: document.documentElement.scrollHeight, vh: window.innerHeight })""")
+                check("책장의 내 책 → 이동 모드(live.html?plan=) 여행북이 펼쳐짐",
+                      mine_open["pages"] == 3 and "제주 서쪽" in mine_open["title"]
+                      and mine_open["docH"] <= mine_open["vh"] + 1,
+                      {"pages": mine_open["pages"], "title": mine_open["title"], "url": mpage.url[-40:]})
+                mpage.screenshot(path=str(SHOTS / "book-mine-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "book-mine-mobile.png"))
+
+                # 책장의 가이드 표지 → 그 가이드의 여행북
+                mpage.goto(f"{base}/index.html", wait_until="load")
+                mpage.wait_for_timeout(1200)
+                mpage.click('[data-book-slug="jeju-east"]')
+                mpage.wait_for_timeout(2600)
+                from_shelf = mpage.evaluate("""() => ({ pages: document.querySelectorAll('.app__page').length,
+                  shown: document.querySelectorAll('.app__page.is-current').length,
+                  title: (document.querySelector('[data-app-title]') || {}).textContent || '' })""")
+                check("책장 표지를 누르면 그 가이드의 여행북이 바로 펼쳐짐",
+                      from_shelf["pages"] >= 20 and from_shelf["shown"] == 1
+                      and "제주" in from_shelf["title"], from_shelf)
+
                 mpage.goto(f"{base}/guides/jeju-east.html", wait_until="load")
                 mpage.wait_for_timeout(2600)
 
@@ -364,10 +478,21 @@ def main() -> int:
                         shown: pad.length,
                         steps: document.querySelectorAll('.step[data-step-id]').length,
                         title: (q('[data-app-title]') || {}).textContent || '',
-                        chapter: (q('[data-app-chapter]') || {}).textContent || '',
-                        count: (q('[data-app-count]') || {}).textContent || '',
-                        barW: q('[data-app-progress]') ? q('[data-app-progress]').getBoundingClientRect().width : 0,
-                        barBox: q('[data-app-bar]') ? q('[data-app-bar]').getBoundingClientRect().width : 0,
+                        chapter: (q('.app__page.is-current [data-app-chapter]') || {}).textContent || '',
+                        count: (q('.app__page.is-current [data-app-count]') || {}).textContent || '',
+                        dayNo: (q('.app__page.is-current .app__dayno') || {}).textContent || '',
+                        back: (q('.app__back') || {getAttribute: () => ''}).getAttribute('href') || '',
+                        dayTab: (q('.app__tab[aria-selected="true"]') || {}).textContent || '',
+                        tabN: document.querySelectorAll('.app__tab').length,
+                        ribbonH: q('.app__page.is-current .app__ribbon') ? Math.round(q('.app__page.is-current .app__ribbon').getBoundingClientRect().height) : 0,
+                        bindingW: Math.round((box('.app__binding') || {width: 0}).width),
+                        stack: (() => { const vp = box('.app__viewport'); const pg = box('.app__page.is-current');
+                          return vp && pg ? Math.round(vp.right - pg.right) : 0; })(),
+                        stamp: (() => { const st = q('.app__page.is-current .app__stamp');
+                          return st ? getComputedStyle(st).opacity : null; })(),
+                        ribbonCol: (() => { const rb = q('.app__page.is-current .app__ribbon');
+                          return rb ? getComputedStyle(rb).backgroundImage : ''; })(),
+                        idx: window.TripApp ? window.TripApp.index() : -1,
                         doneH: Math.round((box('[data-app-done]') || {height: 0}).height),
                         turnH: Math.round((box('.app__turn') || {height: 0}).height),
                         dockH: Math.round((box('.app__dock') || {height: 0}).height),
@@ -402,11 +527,15 @@ def main() -> int:
                 check("한 장 = 한 정류장 (페이지 수 = 단계 수 · 동시에 한 장만)",
                       shell["pages"] == shell["steps"] and shell["steps"] >= 20 and shell["shown"] == 1,
                       {"pages": shell["pages"], "steps": shell["steps"], "shown": shell["shown"]})
-                check("상단 상태줄(제목 · CHAPTER · 3 / 23 · 진행 막대)",
+                check("책 장 머리(CHAPTER 01 · DAY 1 / p.01 / 23) + 일차 색인 탭 3장 + 책갈피 리본",
                       "제주" in shell["title"] and "CHAPTER 01" in shell["chapter"]
-                      and shell["count"].strip() == f"1 / {shell['pages']}"
-                      and 0 < shell["barW"] < shell["barBox"],
-                      {"title": shell["title"], "chapter": shell["chapter"], "count": shell["count"]})
+                      and shell["count"].strip() == f"p.01 / {shell['pages']}"
+                      and shell["tabN"] == 3 and "1일차" in shell["dayTab"]
+                      and shell["ribbonH"] >= 20 and shell["stack"] >= 4,
+                      {"title": shell["title"], "chapter": shell["chapter"], "count": shell["count"],
+                       "tabs": shell["tabN"], "ribbonH": shell["ribbonH"], "stack": shell["stack"]})
+                check("책등(제본)이 왼쪽에 붙어 있음", 10 <= shell["bindingW"] <= 18, shell["bindingW"])
+                check("책에서 책장으로 돌아가는 길(‹ 책장)", shell["back"] in ("../index.html", "index.html"), shell["back"]),
                 check("엄지 존 — 큰 완료 버튼(56px 이상) + 넘김 줄 + 독 4개(44px 이상)",
                       shell["doneH"] >= 56 and shell["dockN"] == 4 and shell["dockMin"] >= 44,
                       {"doneH": shell["doneH"], "dockN": shell["dockN"], "dockMin": shell["dockMin"]})
@@ -419,6 +548,8 @@ def main() -> int:
                       {"titlePx": shell["titlePx"], "bodyPx": shell["bodyPx"], "time": shell["cardTime"]})
                 mpage.screenshot(path=str(SHOTS / "app-page-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "app-page-mobile.png"))
+                mpage.screenshot(path=str(SHOTS / "book-spread-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "book-spread-mobile.png"))
 
                 # ---------- 페이지 넘김: 버튼 · 스와이프 ----------
                 first_title = shell["cardTitle"]
@@ -426,14 +557,14 @@ def main() -> int:
                 mpage.wait_for_timeout(500)
                 page2 = shell_state()
                 check("다음 › → 2장으로 넘김",
-                      page2["count"].strip().startswith("2 /") and page2["cardTitle"] != first_title
-                      and page2["shown"] == 1,
+                      page2["idx"] == 1 and page2["cardTitle"] != first_title
+                      and page2["shown"] == 1 and page2["dayNo"] == "DAY 1",
                       {"count": page2["count"], "title": page2["cardTitle"]})
                 mpage.click("[data-app-prev]")
                 mpage.wait_for_timeout(500)
                 back = shell_state()
                 check("‹ 이전 → 1장으로 되돌아감",
-                      back["count"].strip().startswith("1 /") and back["cardTitle"] == first_title, back["count"])
+                      back["idx"] == 0 and back["cardTitle"] == first_title, back["count"])
 
                 stage = mpage.locator(".app__stage").bounding_box()
                 sx, sy = stage["x"] + stage["width"] * 0.78, stage["y"] + stage["height"] * 0.55
@@ -445,10 +576,12 @@ def main() -> int:
                 mpage.wait_for_timeout(600)
                 swiped = shell_state()
                 check("엄지 좌우 스와이프로 페이지 넘김",
-                      swiped["count"].strip().startswith("2 /") and swiped["cardTitle"] != first_title,
+                      swiped["idx"] == 1 and swiped["cardTitle"] != first_title,
                       {"count": swiped["count"], "title": swiped["cardTitle"]})
                 mpage.screenshot(path=str(SHOTS / "app-page-swiped-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "app-page-swiped-mobile.png"))
+                mpage.screenshot(path=str(SHOTS / "book-slide-mid-or-next-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "book-slide-mid-or-next-mobile.png"))
                 mpage.click("[data-app-prev]")
                 mpage.wait_for_timeout(450)
 
@@ -457,7 +590,7 @@ def main() -> int:
                 mpage.wait_for_timeout(900)
                 done1 = shell_state()
                 check("✓ 도착·완료 → 완료 기록 + 다음 장으로",
-                      done1["prog"].startswith("1/") and done1["count"].strip().startswith("2 /"),
+                      done1["prog"].startswith("1/") and done1["idx"] == 1,
                       {"prog": done1["prog"], "count": done1["count"]})
                 mpage.screenshot(path=str(SHOTS / "app-done-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "app-done-mobile.png"))
@@ -469,6 +602,38 @@ def main() -> int:
                 mpage.wait_for_timeout(600)
                 undone2 = shell_state()
                 check("한 번 더 누르면 완료 취소", undone2["prog"].startswith("0/"), undone2["prog"])
+
+                # ---------- 잉크 도장 · 책갈피 리본 색 ----------
+                mpage.click("[data-app-done]")
+                mpage.wait_for_timeout(900)
+                stamped = mpage.evaluate("""() => { const p = document.querySelector('.app__page[data-app-page="0"]');
+                  const st = p.querySelector('.app__stamp'); const rb = p.querySelector('.app__ribbon');
+                  return { done: p.getAttribute('data-done'), opacity: getComputedStyle(st).opacity,
+                    text: st.textContent.replace(/\\s+/g, ' ').trim(),
+                    ribbon: getComputedStyle(rb).backgroundImage,
+                    ribbon2: getComputedStyle(document.querySelector('.app__page[data-app-page="1"] .app__ribbon')).backgroundImage }; }""")
+                check("도착·완료 → 장 위에 잉크 도장(완료 / CHECKED) + 리본 색이 바뀜",
+                      stamped["done"] == "true" and stamped["opacity"] == "1"
+                      and "완료" in stamped["text"] and "CHECKED" in stamped["text"]
+                      and "124, 42, 30" in stamped["ribbon"] and "124, 42, 30" not in stamped["ribbon2"],
+                      stamped)
+                mpage.click("[data-app-prev]")
+                mpage.wait_for_timeout(2200)
+                mpage.screenshot(path=str(SHOTS / "book-stamped-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "book-stamped-mobile.png"))
+
+                # ---------- 일차 색인 탭 → 챕터 넘김 ----------
+                mpage.click('[data-app-day="2"]')
+                mpage.wait_for_timeout(800)
+                tab2 = shell_state()
+                check("2일차 색인 탭 → CHAPTER 02 첫 장으로 넘김",
+                      tab2["idx"] == 9 and "CHAPTER 02" in tab2["chapter"]
+                      and tab2["count"].strip().startswith("p.10") and "2일차" in tab2["dayTab"],
+                      {"idx": tab2["idx"], "chapter": tab2["chapter"], "count": tab2["count"]})
+                mpage.screenshot(path=str(SHOTS / "book-daytab-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "book-daytab-mobile.png"))
+                mpage.click('[data-app-day="1"]')
+                mpage.wait_for_timeout(700)
 
                 # ---------- 지도 · 목록 시트 ----------
                 mpage.click("[data-app-map]")
@@ -499,7 +664,7 @@ def main() -> int:
                 mpage.wait_for_timeout(700)
                 jumped = shell_state()
                 check("목록에서 한 장 고르면 그 장으로 이동",
-                      jumped["count"].strip().startswith("7 /")
+                      jumped["idx"] == 6
                       and not mpage.evaluate("() => !!document.querySelector('[data-sheet-layer=\\'map\\'][data-open=\\'true\\']')"),
                       jumped["count"])
 
@@ -1174,19 +1339,35 @@ def main() -> int:
                 m_progress = mpage.inner_text("[data-live-progress]")
                 check("여행기 모바일 완료 처리", m_progress.startswith("1/"), m_progress)
 
-                # 모바일 홈
+                # 모바일 홈 = 책장 (매거진 스크롤 아님) · ?view=web 은 기존 매거진
                 mpage.goto(f"{base}/index.html", wait_until="load")
                 mpage.wait_for_timeout(1200)
                 home_m = mpage.evaluate(
-                    "() => ({ dock: !!document.querySelector('.dock'),"
-                    "  dockDisplay: (() => { const d = document.querySelector('.dock'); return d ? getComputedStyle(d).display : 'none'; })(),"
-                    "  quickacts: document.querySelectorAll('.quickacts__btn').length,"
-                    "  bottom: Math.round(document.querySelector('.tabbar').getBoundingClientRect().height) })"
+                    """() => ({ shelf: getComputedStyle(document.querySelector('[data-shelf-shell]')).display,
+                      main: getComputedStyle(document.querySelector('main')).display,
+                      tabbar: getComputedStyle(document.querySelector('.tabbar')).display,
+                      books: document.querySelectorAll('.book').length,
+                      app: document.documentElement.getAttribute('data-app') })"""
                 )
-                check("모바일 홈 하단은 탭바 하나(독 제거 · 빠른 실행은 본문 안)",
-                      home_m["dockDisplay"] == "none" and home_m["quickacts"] == 2, home_m)
+                check("모바일 홈은 책장 한 화면(탭바·매거진 숨김)",
+                      home_m["shelf"] == "flex" and home_m["main"] == "none"
+                      and home_m["tabbar"] == "none" and home_m["books"] >= 3, home_m)
                 mpage.screenshot(path=str(SHOTS / "home-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "home-mobile.png"))
+
+                mpage.goto(f"{base}/index.html?view=web", wait_until="load")
+                mpage.wait_for_timeout(1200)
+                web_home = mpage.evaluate(
+                    """() => ({ app: document.documentElement.getAttribute('data-app'),
+                      shelf: getComputedStyle(document.querySelector('[data-shelf-shell]')).display,
+                      main: getComputedStyle(document.querySelector('main')).display,
+                      tabbar: getComputedStyle(document.querySelector('.tabbar')).display })"""
+                )
+                check("?view=web — 모바일에서도 기존 매거진 홈(비상용)",
+                      web_home["app"] is None and web_home["shelf"] == "none"
+                      and web_home["main"] != "none" and web_home["tabbar"] != "none", web_home)
+                mpage.screenshot(path=str(SHOTS / "home-web-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "home-web-mobile.png"))
 
                 # 모바일 오버플로 검사
                 for rel, name in PAGES:

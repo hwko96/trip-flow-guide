@@ -40,10 +40,7 @@
 
   var refs = {
     title: qs('[data-app-title]', shell),
-    chapter: qs('[data-app-chapter]', shell),
-    count: qs('[data-app-count]', shell),
-    bar: qs('[data-app-bar]', shell),
-    progress: qs('[data-app-progress]', shell),
+    chapters: qs('[data-app-chapters]', shell),
     stage: qs('[data-app-stage]', shell),
     track: qs('[data-app-track]', shell),
     loading: qs('[data-app-loading]', shell),
@@ -67,7 +64,8 @@
     index: 0,
     plan: null,
     building: false,
-    suppressClick: false
+    suppressClick: false,
+    stamped: false
   };
   var home = { steps: [], figure: null, mapParent: null, mapNext: null, moved: false };
 
@@ -126,7 +124,7 @@
       var a = rows[i], b = state.rows[i];
       if (a.id !== b.id || a.node !== b.node) return false;
       if (!document.documentElement.contains(a.node)) return false;
-      if (a.node.parentNode !== b.page) return false;
+      if (a.node.parentNode !== qs('[data-app-pagebody]', b.page)) return false;
     }
     return true;
   }
@@ -168,22 +166,47 @@
     refs.track.innerHTML = '';
 
     var idx = 0;
+    var dayDone = {};
     rows.forEach(function (r, i) {
+      var firstOfDay = i === 0 || rows[i - 1].dayIndex !== r.dayIndex;
       r.page = document.createElement('article');
       r.page.className = 'app__page';
       r.page.setAttribute('data-app-page', String(i));
-      r.page.innerHTML = '<p class="app__pagehead"><span>' + esc(r.dayTitle || r.label) + '</span>'
-        + '<span class="app__pageno">p.' + pad(i + 1) + '</span></p>';
+      r.page.setAttribute('data-day', String(r.dayIndex));
+      r.page.setAttribute('aria-roledescription', '여행북 장');
+      var head = '<header class="app__pagehead">'
+        + '<p class="app__chapterline">'
+        + '<span class="app__chapno" data-app-chapter>CHAPTER ' + pad(r.dayIndex) + '</span>'
+        + '<span class="app__dayno">DAY ' + r.dayIndex + '</span>'
+        + '</p>'
+        + '<p class="app__pageno" data-app-count>p.' + pad(i + 1) + ' / ' + rows.length + '</p>'
+        + '</header>'
+        + (firstOfDay && (r.day.title || r.day.label)
+          ? '<p class="app__daytitle"><span>' + esc(r.label) + '</span>' + esc(r.day.title || '') + '</p>'
+          : '')
+        + '<div class="app__pagebody" data-app-pagebody></div>'
+        + '<span class="app__ribbon" aria-hidden="true"><i></i></span>'
+        + '<span class="app__stamp" aria-hidden="true"><b>완료</b><small>CHECKED</small></span>';
+      r.page.innerHTML = head;
+      var body = qs('[data-app-pagebody]', r.page);
       r.node.classList.add('app__card');
-      r.page.appendChild(r.node);
+      body.appendChild(r.node);
       var next = rows[i + 1];
       if (next) {
         r.page.insertAdjacentHTML('beforeend', '<button class="app__peek" type="button" data-app-peek="'
           + esc(next.id) + '"><span class="app__peeklabel">다음 장</span>'
           + '<span class="app__peektext">' + esc((next.step.time ? next.step.time + ' ' : '') + next.step.title) + '</span>'
           + '<span class="app__peekico" aria-hidden="true">›</span></button>');
+      } else {
+        r.page.insertAdjacentHTML('beforeend', '<p class="app__theend"><span>— 끝 —</span>마지막 장입니다</p>');
       }
+      var rate = (i + 1) / rows.length;
+      var ribbon = qs('.app__ribbon', r.page);
+      if (ribbon) ribbon.style.setProperty('--p', rate.toFixed(3));
       refs.track.appendChild(r.page);
+      if (!dayDone[r.dayIndex]) dayDone[r.dayIndex] = { done: 0, total: 0 };
+      dayDone[r.dayIndex].total++;
+      if (r.step.done) dayDone[r.dayIndex].done++;
       if (r.id === currentId) idx = i;
     });
 
@@ -191,9 +214,35 @@
     state.index = Math.max(0, Math.min(rows.length - 1, idx));
     if (refs.loading) refs.loading.hidden = rows.length > 0;
     state.building = false;
+    buildTabs(rows, dayDone);
     if (!rows.length) emptyState(plan);
     apply(false);
     return rows.length > 0;
+  }
+
+  /* 일차 색인 탭 — 책 갈피처럼 위에 붙어 있는 챕터 탭 */
+  function buildTabs(rows, dayDone) {
+    if (!refs.chapters) return;
+    var days = [];
+    rows.forEach(function (r) {
+      if (!days.length || days[days.length - 1].index !== r.dayIndex) {
+        days.push({ index: r.dayIndex, label: r.label });
+      }
+    });
+    refs.chapters.innerHTML = days.map(function (d) {
+      var c = (dayDone && dayDone[d.index]) || { done: 0, total: 0 };
+      return '<button class="app__tab" type="button" role="tab" data-app-day="' + d.index + '" aria-selected="false">'
+        + '<b>' + esc(d.label) + '</b><span data-app-tabcount>' + c.done + '/' + c.total + '</span></button>';
+    }).join('');
+  }
+
+  function paintTabs(row) {
+    if (!refs.chapters) return;
+    qsa('[data-app-day]', refs.chapters).forEach(function (btn) {
+      var on = Number(btn.getAttribute('data-app-day')) === row.dayIndex;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.setAttribute('tabindex', on ? '0' : '-1');
+    });
   }
 
   /* 이동 모드에 플랜이 없을 때 — 무엇을 하면 되는지 한 화면에 */
@@ -245,8 +294,6 @@
     var total = state.rows.length;
     var row = currentRow();
     if (!row) {
-      if (refs.chapter) refs.chapter.textContent = 'CHAPTER —';
-      if (refs.count) refs.count.textContent = '0 / 0';
       if (refs.prev) refs.prev.disabled = true;
       if (refs.next) refs.next.disabled = true;
       refs.track.style.transition = 'none';
@@ -254,18 +301,6 @@
     }
     refs.track.style.transition = animate === false ? 'none' : '';
     setTrack(0);
-
-    if (refs.chapter) {
-      refs.chapter.innerHTML = 'CHAPTER ' + pad(row.dayIndex)
-        + '<b> · ' + esc(row.label) + '</b>';
-    }
-    if (refs.count) refs.count.textContent = (state.index + 1) + ' / ' + total;
-    if (refs.bar) {
-      refs.bar.setAttribute('aria-valuemax', String(total));
-      refs.bar.setAttribute('aria-valuenow', String(state.index + 1));
-      refs.bar.setAttribute('aria-valuetext', (state.index + 1) + ' / ' + total + ' · ' + row.step.title);
-    }
-    if (refs.progress) refs.progress.style.width = ((state.index + 1) / total * 100).toFixed(2) + '%';
 
     if (refs.prev) refs.prev.disabled = state.index <= 0;
     if (refs.next) refs.next.disabled = state.index >= total - 1;
@@ -279,14 +314,56 @@
     if (refs.doneLabel) refs.doneLabel.textContent = done ? '완료됨' : '도착·완료';
 
     state.rows.forEach(function (r, i) {
+      var wasDone = r.page.getAttribute('data-done') === 'true';
+      var isDone = !!r.step.done;
       r.page.setAttribute('aria-hidden', i === state.index ? 'false' : 'true');
       r.page.classList.toggle('is-current', i === state.index);
-      r.page.setAttribute('data-done', r.step.done ? 'true' : 'false');
+      r.page.setAttribute('data-done', isDone ? 'true' : 'false');
+      r.page.setAttribute('data-reading', i < state.index ? 'read' : (i === state.index ? 'now' : 'next'));
+      r.page.setAttribute('aria-label', 'CHAPTER ' + pad(r.dayIndex) + ' · ' + r.label + ' · p.'
+        + pad(i + 1) + ' / ' + total + ' · ' + r.step.title + (isDone ? ' · 완료' : ''));
+      /* 사용자가 방금 완료한 장에는 도장이 쿵 찍히는 애니메이션 */
+      if (isDone && !wasDone && state.stamped) stamp(r.page);
+    });
+    state.stamped = true;
+    paintTabs(row);
+    if (refs.chapters) {
+      var active = qs('[data-app-day][aria-selected="true"]', refs.chapters);
+      if (active) {
+        var box = refs.chapters.getBoundingClientRect();
+        var tb = active.getBoundingClientRect();
+        if (tb.left < box.left + 8 || tb.right > box.right - 8) {
+          refs.chapters.scrollLeft += (tb.left - box.left) - (box.width - tb.width) / 2;
+        }
+      }
+    }
+
+    /* 일차 탭의 완료 수 */
+    var dayDone = {};
+    state.rows.forEach(function (r) {
+      if (!dayDone[r.dayIndex]) dayDone[r.dayIndex] = { done: 0, total: 0 };
+      dayDone[r.dayIndex].total++;
+      if (r.step.done) dayDone[r.dayIndex].done++;
+    });
+    qsa('[data-app-day]', refs.chapters || document).forEach(function (btn) {
+      var c = dayDone[Number(btn.getAttribute('data-app-day'))];
+      var span = btn.querySelector('[data-app-tabcount]');
+      if (c && span) span.textContent = c.done + '/' + c.total;
+      btn.setAttribute('data-complete', c && c.done >= c.total && c.total > 0 ? 'true' : 'false');
     });
 
     if (refs.mapTitle) refs.mapTitle.textContent = row.label + ' 동선';
     if (state.mapOpen) syncMap();
     highlightList();
+  }
+
+  function stamp(page) {
+    if (!page) return;
+    page.classList.remove('is-just-stamped');
+    void page.offsetWidth;
+    page.classList.add('is-just-stamped');
+    setTimeout(function () { page.classList.remove('is-just-stamped'); }, 900);
+    if (navigator.vibrate) { try { navigator.vibrate(16); } catch (e) { /* 무시 */ } }
   }
 
   function go(n, animate) {
@@ -295,7 +372,8 @@
     if (next === state.index) { apply(true); return; }
     state.index = next;
     var page = state.rows[next].page;
-    if (page) page.scrollTop = 0;
+    var body = page && qs('[data-app-pagebody]', page);
+    if (body) body.scrollTop = 0;
     apply(animate === false ? false : true);
   }
 
@@ -416,7 +494,7 @@
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     var t = e.target;
     if (t.closest && t.closest('a, button, input, textarea, select, label, [data-sheet-layer]')) return;
-    drag = { x: e.clientX, y: e.clientY, dx: 0, on: false, id: e.pointerId };
+    drag = { x: e.clientX, y: e.clientY, dx: 0, on: false, id: e.pointerId, t: Date.now(), lastX: e.clientX, lastT: Date.now(), v: 0 };
   }
 
   function dragMove(e) {
@@ -431,22 +509,34 @@
         try { refs.stage.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
       }
       refs.track.style.transition = 'none';
+      refs.stage.classList.add('is-dragging');
     }
+    var now = Date.now();
+    var dt = now - drag.lastT;
+    if (dt > 0) drag.v = (e.clientX - drag.lastX) / dt;
+    drag.lastX = e.clientX;
+    drag.lastT = now;
     drag.dx = dx;
-    /* 양 끝에서는 저항을 줍니다 */
+    /* 양 끝에서는 종이를 당기는 저항을 줍니다 */
     var edge = (state.index <= 0 && dx > 0) || (state.index >= state.rows.length - 1 && dx < 0);
-    setTrack(edge ? dx * 0.32 : dx);
+    setTrack(edge ? dx * 0.28 : dx);
+    var pull = Math.max(-1, Math.min(1, dx / 260));
+    refs.stage.style.setProperty('--pull', pull.toFixed(3));
   }
 
   function dragEnd() {
     if (!drag) return;
     var dx = drag.dx;
     var moved = drag.on;
+    var v = drag.v;
     drag = null;
     refs.track.style.transition = '';
+    refs.stage.classList.remove('is-dragging');
+    refs.stage.style.setProperty('--pull', '0');
     if (!moved) { setTrack(0); return; }
     state.suppressClick = Math.abs(dx) > 10;
-    if (Math.abs(dx) > 48) go(state.index + (dx < 0 ? 1 : -1), true);
+    var flick = Math.abs(v) > 0.42 && Math.abs(dx) > 18;
+    if (Math.abs(dx) > 56 || flick) go(state.index + ((dx < 0 || (flick && v < 0)) ? 1 : -1), true);
     else apply(true);
   }
 
@@ -484,6 +574,16 @@
     refs.prev.addEventListener('click', function () { go(state.index - 1, true); });
     refs.next.addEventListener('click', function () { go(state.index + 1, true); });
     refs.done.addEventListener('click', toggleDone);
+    if (refs.chapters) {
+      refs.chapters.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-app-day]') : null;
+        if (!btn) return;
+        var day = Number(btn.getAttribute('data-app-day'));
+        var at = -1;
+        state.rows.forEach(function (r, i) { if (at < 0 && r.dayIndex === day) at = i; });
+        if (at >= 0) go(at, true);
+      });
+    }
     refs.btnMap.addEventListener('click', function () { openMap('map'); });
     refs.btnRecord.addEventListener('click', openRecord);
     refs.btnIssue.addEventListener('click', openIssue);
@@ -617,6 +717,7 @@
   function teardown() {
     if (home.steps.length) restore();
     refs.track.innerHTML = '';
+    if (refs.chapters) refs.chapters.innerHTML = '';
     if (state.rows.length === 0) return;
   }
 

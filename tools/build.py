@@ -40,6 +40,17 @@ SITE_DESC = (
 )
 BUILD_DATE = date.today().isoformat()
 
+# 모바일 앱 셸(<768px) 전환 스위치 — 첫 페인트 전에 켜서 기사 판면이 잠깐 비치지 않게 합니다.
+# 주소에 ?view=web 이 있으면 앱 셸을 쓰지 않고 매거진 판면을 그대로 봅니다(모바일에서도).
+APP_BOOT = (
+    "<script>(function(){var m=window.matchMedia('(max-width:767px)');"
+    "function s(){var on=m.matches&&!/[?&]view=web/.test(location.search);"
+    "if(on){document.documentElement.setAttribute('data-app','on');}"
+    "else{document.documentElement.removeAttribute('data-app');}}"
+    "s();if(m.addEventListener){m.addEventListener('change',s);}"
+    "else if(m.addListener){m.addListener(s);}})();</script>"
+)
+
 MODE_LABEL = {
     "bus": "버스", "subway": "지하철", "train": "철도", "ferry": "여객선",
     "flight": "항공", "walk": "도보", "car": "자동차", "tram": "열차", "bike": "자전거",
@@ -691,6 +702,147 @@ def live_bar() -> str:
     </div>"""
 
 
+# --------------------------- 모바일 앱 셸 (100dvh 페이지 넘김) ---------------------------
+#
+# 가이드 상세·이동 모드(live.html)는 모바일에서 매거진 기사 대신
+# ‘한 화면 = 한 장’ 여행북 앱 셸로 그립니다. 데스크톱(>=768px)은 기존 매거진 판면 그대로입니다.
+#   · css/mobile-app.css — 앱 셸 전용 스타일 (웹 스타일과 섞이지 않게 따로 둡니다)
+#   · js/mobile-app.js  — 기존 단계(.step) 카드를 한 장씩 페이지로 옮겨 붙이고 넘김·스와이프를 맡습니다
+APP_ICON = {
+    "map": '<path d="M9 4.6 3.8 6.9v12.5L9 17.1l6 2.3 5.2-2.3V4.6L15 6.9z"/><path d="M9 4.6v12.5M15 6.9v12.5"/>',
+    "record": '<path d="M5 4.5h14v15H5z"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/>',
+    "issue": '<path d="M12 4.5 21 19H3z"/><path d="M12 10v4M12 16.6v.4"/>',
+    "more": '<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>',
+    "info": '<circle cx="12" cy="12" r="8.2"/><path d="M12 11.2v5.2M12 7.9v.4"/>',
+    "prev": '<path d="M14.4 5.6 8 12l6.4 6.4"/>',
+    "next": '<path d="M9.6 5.6 16 12l-6.4 6.4"/>',
+    "book": '<path d="M4.5 5.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4.5z"/><path d="M19.5 5.5H13a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6.5z"/>',
+    "near": '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    "alarm": '<circle cx="12" cy="12" r="7.4"/><path d="M12 8v4.3l3 1.8"/>',
+    "pin": '<path d="M12 21s6.5-5.8 6.5-10.2A6.5 6.5 0 1 0 5.5 10.8C5.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.2"/>',
+}
+
+
+def app_icon(name: str) -> str:
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            f'{APP_ICON[name]}</svg>')
+
+
+def app_info_body(guide: dict) -> str:
+    """앱 셸 ‘정보’ 시트 — 기사 머리말에서 걷어낸 여행 개요·준비물을 여기에 담습니다."""
+    stats = {s["label"]: s["value"] for s in guide.get("stats", [])}
+    rows = [
+        ("기간", guide["duration"]),
+        ("예산", guide["budget"]),
+        ("최적 시즌", guide.get("season", "연중")),
+        ("추천 대상", guide.get("fit", "—")),
+        ("총 이동", stats.get("총 이동", "—")),
+    ]
+    spec = "".join(
+        f'<div class="appinfo__row"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in rows
+    )
+    highlights = "".join(f"<li>{esc(h)}</li>" for h in guide.get("highlights", []))
+    checklist = "".join(f"<li>{esc(c)}</li>" for c in guide.get("checklist", []))
+    return f"""<div class="appinfo">
+        <p class="appinfo__kicker">TRIPFLOW GUIDE</p>
+        <h3 class="appinfo__title">{esc(guide['title'])}</h3>
+        <p class="appinfo__sub">{esc(guide.get('subtitle') or guide['summary'])}</p>
+        <dl class="appinfo__spec">{spec}</dl>
+        <p class="appinfo__lead">{esc(guide['summary'])}</p>
+        <h4 class="appinfo__h">이 여행의 포인트</h4>
+        <ul class="appinfo__list">{highlights}</ul>
+        <h4 class="appinfo__h">출발 전 준비물</h4>
+        <ul class="appinfo__list appinfo__list--check">{checklist}</ul>
+        <p class="appinfo__note">이 가이드는 서비스 구조와 기능을 보여 주기 위한 샘플입니다. 실제 방문 전에는 운영사 공식 안내에서 운행 시각과 요금을 확인하세요.</p>
+        <div class="appinfo__acts">
+          <a class="appinfo__web" href="?view=web#overview">웹 판으로 전체 보기</a>
+          <span class="appinfo__hint">추천 스팟·대안 코스·교통 시간표·FAQ 는 웹 판에 있습니다.</span>
+        </div>
+      </div>"""
+
+
+def app_shell(title: str, info_body: str = "") -> str:
+    """모바일 전용 앱 셸 — 상단 상태 줄 / 한 장 페이지 / 엄지 존(넘김·독).
+
+    페이지 내용은 js/mobile-app.js 가 기존 단계 카드를 옮겨 채웁니다.
+    (같은 DOM 을 쓰므로 현장 기록·지도·알람 같은 기능이 그대로 살아 있습니다)
+    """
+    dock = "".join(
+        f'<button class="app__dockbtn" type="button" data-app-{key} aria-label="{label}">'
+        f'{app_icon(icon)}<span>{label}</span></button>'
+        for key, icon, label in (
+            ("map", "map", "지도"),
+            ("record", "record", "기록"),
+            ("issue", "issue", "이슈"),
+            ("more", "more", "더보기"),
+        )
+    )
+    info_layer = ""
+    if info_body:
+        info_layer = f"""
+<div class="sheet-layer" data-sheet-layer="info">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--info" role="dialog" aria-modal="true" aria-labelledby="info-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">OVERVIEW<span>여행 정보</span></p>
+      <h2 id="info-sheet-h">이 여행에 대하여</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body">{info_body}</div>
+  </section>
+</div>"""
+    return f"""<div class="app" data-app-shell>
+  <header class="app__top">
+    <div class="app__topline">
+      <p class="app__trip" data-app-title>{esc(title)}</p>
+      <button class="app__info" type="button" data-app-info aria-haspopup="dialog" aria-label="여행 정보 열기">{app_icon('info')}<span>정보</span></button>
+    </div>
+    <div class="app__pos">
+      <span class="app__chapter" data-app-chapter>CHAPTER 01</span>
+      <span class="app__count" data-app-count>1 / 1</span>
+    </div>
+    <div class="app__bar" data-app-bar role="progressbar" aria-label="여행 진행" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"><i data-app-progress></i></div>
+  </header>
+
+  <div class="app__stage" data-app-stage>
+    <div class="app__track" data-app-track></div>
+  </div>
+  <p class="app__loading" data-app-loading>여행북을 펴는 중…</p>
+
+  <div class="app__turn" role="group" aria-label="페이지 넘기기">
+    <button class="app__turnbtn" type="button" data-app-prev disabled aria-label="이전 페이지">{app_icon('prev')}<span>이전</span></button>
+    <button class="app__done" type="button" data-app-done aria-pressed="false">
+      <span class="app__donecheck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>
+      <span class="app__donetext"><b data-app-donelabel>도착·완료</b><small data-live-progress>0/0 완료</small></span>
+    </button>
+    <button class="app__turnbtn" type="button" data-app-next aria-label="다음 페이지"><span>다음</span>{app_icon('next')}</button>
+  </div>
+
+  <nav class="app__dock" aria-label="현장 도구">{dock}</nav>
+</div>
+
+<div class="sheet-layer" data-sheet-layer="map">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--map" role="dialog" aria-modal="true" aria-labelledby="map-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">ROUTE<span>오늘의 동선</span></p>
+      <h2 id="map-sheet-h" data-app-map-title>경로 지도</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="app__maptabs" role="group" aria-label="지도 · 목록">
+      <button class="app__maptab" type="button" data-app-maptab="map" aria-pressed="true">지도</button>
+      <button class="app__maptab" type="button" data-app-maptab="list" aria-pressed="false">목록</button>
+    </div>
+    <div class="sheet__body app__mapbody" data-app-mapbody></div>
+    <ul class="app__stoplist" data-app-stoplist hidden></ul>
+  </section>
+</div>
+{info_layer}"""
+
+
 # 현장 도구 시트 — 라이브 바 오른쪽 ‘도구’ 버튼으로 엽니다 (guide · live · trip · planner 공통)
 TOOLS_SHEET = """
 <div class="sheet-layer" data-sheet-layer="tools">
@@ -738,6 +890,10 @@ TOOLS_SHEET = """
         </button>
         <button class="toolrow" type="button" data-live-locate>
           <span class="toolrow__text"><b>내 위치 표시</b><small>지도에 지금 자리를 찍고 가까운 지점 찾기</small></span>
+          <span class="toolrow__go" aria-hidden="true">›</span>
+        </button>
+        <button class="toolrow" type="button" data-app-book>
+          <span class="toolrow__text"><b>여행북 미리보기</b><small>기록·사진을 책처럼 엮어 인쇄·PDF로</small></span>
           <span class="toolrow__go" aria-hidden="true">›</span>
         </button>
       </div>
@@ -962,6 +1118,7 @@ def main() -> int:
         "DATELINE": today,
         "TABBAR": tabbar("guides", "../"),
         "NAV": nav("guides", "../"),
+        "APP_SHELL": "",
         "CONTENT": render(page("guides"), {
             "TOTAL_COUNT": total,
             "GUIDE_CARDS": "\n      ".join(
@@ -995,6 +1152,7 @@ def main() -> int:
         "DATELINE": today,
         "TABBAR": tabbar("home", ""),
         "NAV": nav("index", ""),
+        "APP_SHELL": "",
         "CONTENT": render(page("index"), {
             "TOTAL_COUNT": total,
             "THEME_CHIPS": chips,
@@ -1083,12 +1241,13 @@ def main() -> int:
             "OG_TYPE": "article",
             "CANONICAL": absolute(f"guides/{guide['slug']}.html"),
             "ROBOTS": "index,follow",
-            "EXTRA_HEAD": json_ld(guide),
+            "EXTRA_HEAD": json_ld(guide) + APP_BOOT,
             "READING_BAR": '<div class="reading-bar" data-reading-bar aria-hidden="true"></div>',
             "DATELINE": today,
             "TABBAR": tabbar("guides", "../"),
             "NAV": nav("guides", "../"),
             "CONTENT": content,
+            "APP_SHELL": app_shell(guide["shortTitle"], app_info_body(guide)),
             "EXTRA_SCRIPTS": (
                 '<script src="../vendor/leaflet/leaflet.js" defer></script>\n'
                 '<script src="../js/trip-map.js" defer></script>\n'
@@ -1101,6 +1260,7 @@ def main() -> int:
                 '<script src="../js/nearby.js" defer></script>\n'
                 '<script src="../js/alarms.js" defer></script>\n'
                 '<script src="../js/field.js" defer></script>'
+                '\n<script src="../js/mobile-app.js" defer></script>'
             ),
         }))
 
@@ -1123,6 +1283,7 @@ def main() -> int:
         "DATELINE": today,
         "TABBAR": tabbar("plan", ""),
         "NAV": nav("planner", ""),
+        "APP_SHELL": "",
         "CONTENT": render(page_with_tools("planner"), {"GUIDES_JSON": guides_json(guides)}),
         "EXTRA_SCRIPTS": (
             '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
@@ -1144,12 +1305,13 @@ def main() -> int:
         "OG_TYPE": "website",
         "CANONICAL": absolute("live.html"),
         "ROBOTS": "noindex,follow",
-        "EXTRA_HEAD": "",
+        "EXTRA_HEAD": APP_BOOT,
         "READING_BAR": "",
         "DATELINE": today,
         "TABBAR": tabbar("plan", ""),
         "NAV": nav("planner", ""),
         "CONTENT": render(page_with_tools("live"), {}),
+        "APP_SHELL": app_shell("이동 모드"),
         "EXTRA_SCRIPTS": (
             '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
             '<script src="js/trip-map.js" defer></script>\n'
@@ -1160,6 +1322,7 @@ def main() -> int:
             '<script src="js/nearby.js" defer></script>\n'
             '<script src="js/alarms.js" defer></script>\n'
             '<script src="js/field.js" defer></script>'
+            '\n<script src="js/mobile-app.js" defer></script>'
         ),
     }))
 
@@ -1181,6 +1344,7 @@ def main() -> int:
         "DATELINE": today,
         "TABBAR": tabbar("community", ""),
         "NAV": nav("community", ""),
+        "APP_SHELL": "",
         "CONTENT": render(page("community"), {}),
         "EXTRA_SCRIPTS": (
             '<script src="js/community-db.js" defer></script>\n'
@@ -1203,6 +1367,7 @@ def main() -> int:
         "DATELINE": today,
         "TABBAR": tabbar("community", ""),
         "NAV": nav("community", ""),
+        "APP_SHELL": "",
         "CONTENT": render(page_with_tools("trip"), {}),
         "EXTRA_SCRIPTS": (
             '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
@@ -1248,6 +1413,7 @@ def main() -> int:
             "DATELINE": today,
             "TABBAR": tabbar("", ""),
             "NAV": nav(nav_key, ""),
+            "APP_SHELL": "",
             "CONTENT": render(page(tpl), {"SITE_BASE": SITE_URL}),
             "EXTRA_SCRIPTS": "",
         }))

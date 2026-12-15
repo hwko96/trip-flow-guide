@@ -3530,3 +3530,23 @@ html[data-cm-open="true"] body { overflow: hidden; }
   .bookmedia img, .bookmedia video { aspect-ratio: 4 / 3; }
 }
 @page { margin: 14mm 12mm; }
+
+/* 데스크톱 매거진 판면은 그대로 — 페이지 넘김 UI는 모바일 전용입니다 */
+@media (min-width: 768px) {
+  .daypager,
+  .day__page { display: none; }
+}
+
+/* 단계 머리 줄은 한 줄로 — 구분 · 메타 · 완료가 겹치지 않고 나란히 */
+@media (max-width: 767px) {
+  .step__top { flex-wrap: nowrap; }
+  .step__type { flex: 0 0 auto; }
+  .step__meta {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .step__done { flex: 0 0 auto; margin-left: auto; min-height: 38px; padding: 0 13px; font-size: 12.5px; }
+  .step__field { margin: 0 0 6px; }
+}

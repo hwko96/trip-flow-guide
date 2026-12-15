@@ -5,7 +5,7 @@
     python3 tools/verify.py --quick    # 콘솔 오류·오버플로만
 
 로컬 HTTP 서버를 임시로 띄워 실제 배포본과 같은 경로에서 확인합니다.
-스크린샷은 /workspace/downloads/tripflow-screens-v5/ 에 저장됩니다.
+스크린샷은 /workspace/downloads/tripflow-screens-v7/ 에 저장됩니다.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = Path(os.environ.get("SHOT_DIR") or "/workspace/downloads/tripflow-screens-v6")
+SHOTS = Path(os.environ.get("SHOT_DIR") or "/workspace/downloads/tripflow-screens-v7")
 PORT = 8791
 
 DESKTOP = {"width": 1280, "height": 800}
@@ -275,6 +275,20 @@ def main() -> int:
                 page.screenshot(path=str(SHOTS / "trip-desktop.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "trip-desktop.png"))
 
+                page.click("[data-book-open]")
+                page.wait_for_timeout(800)
+                trip_book = page.evaluate(
+                    "() => ({ open: !!document.querySelector('.bookview'),"
+                    "  chapters: document.querySelectorAll('.bookchapter').length,"
+                    "  title: (document.querySelector('.bookcover__title')||{}).textContent || '' })"
+                )
+                check("여행기 → 여행북 미리보기(챕터 3장)",
+                      trip_book["open"] and trip_book["chapters"] >= 3 and "제주" in trip_book["title"], trip_book)
+                page.screenshot(path=str(SHOTS / "book-preview-desktop.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "book-preview-desktop.png"))
+                page.click("[data-book-close]")
+                page.wait_for_timeout(400)
+
                 likes_before = page.inner_text("[data-trip-likes]")
                 page.click("[data-trip-like]")
                 page.wait_for_timeout(500)
@@ -315,6 +329,11 @@ def main() -> int:
                 page.screenshot(path=str(SHOTS / "trip-published-desktop.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "trip-published-desktop.png"))
 
+                page.goto(f"{base}/index.html", wait_until="load")
+                page.wait_for_timeout(1200)
+                page.screenshot(path=str(SHOTS / "home-desktop.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "home-desktop.png"))
+
                 # ---------- 모바일 ----------
                 mctx = browser.new_context(viewport=MOBILE, device_scale_factor=2,
                                            is_mobile=True, has_touch=True,
@@ -339,6 +358,54 @@ def main() -> int:
                 mpage.screenshot(path=str(SHOTS / "guide-jeju-live-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "guide-jeju-live-mobile.png"))
 
+                # ---------- 한 손 조작(엄지 반경) · 가독성 ----------
+                ergo = mpage.evaluate("""() => {
+                  const el = s => document.querySelector(s);
+                  const box = s => { const e = el(s); return e ? e.getBoundingClientRect() : null; };
+                  const r = s => { const b = box(s); return b ? Math.round(b.height) : 0; };
+                  const px = s => { const e = el(s); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; };
+                  const vh = window.innerHeight;
+                  document.documentElement.style.scrollBehavior = 'auto';
+                  window.scrollTo(0, 1500);
+                  const dayAfter = box('.daytabs');
+                  const dayCss = getComputedStyle(el('.daytabs'));
+                  const tab = box('.tabbar'), bar = box('.livebar');
+                  const bottom = (tab ? tab.height : 0) + (bar ? bar.height : 0);
+                  const fixed = Array.from(document.querySelectorAll('body *')).filter(e => {
+                    const c = getComputedStyle(e);
+                    const b = e.getBoundingClientRect();
+                    return c.position === 'fixed' && c.display !== 'none' && c.visibility !== 'hidden'
+                      && c.opacity !== '0' && b.height > 24 && b.bottom > vh - 4
+                      && !e.closest('[data-sheet-layer]') && !e.classList.contains('tabbar')
+                      && !e.classList.contains('livebar') && !e.classList.contains('livetoast');
+                  }).map(e => (e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height));
+                  return {
+                    tabH: Math.round(tab ? tab.height : 0),
+                    barH: Math.round(bar ? bar.height : 0),
+                    bottomRatio: +((bottom / vh).toFixed(3)),
+                    extraFixed: fixed,
+                    dayPos: getComputedStyle(el('.daytabs')).position,
+                    dayTop: Math.round(dayAfter ? dayAfter.top : -1),
+                    dayTopCss: Math.round(parseFloat(dayCss.top) || 0),
+                    doneH: r('[data-live-done]'), toolsH: r('.livebar__tools'),
+                    dayBtnH: r('.seg--days .seg__btn'), viewBtnH: r('.seg--views .seg__btn'),
+                    tabLinkH: r('.tabbar a'),
+                    stepTitle: px('.step__title'), stepBody: px('.step__body'),
+                    legDetail: px('.leg__detail'), meta: px('.article-meta'), tabLabel: px('.tabbar a')
+                  };
+                }""")
+                check("하단 고정 영역은 탭바+엄지 독뿐(화면의 18% 이내)",
+                      ergo["bottomRatio"] <= 0.18 and ergo["extraFixed"] == [], ergo)
+                check("엄지 독 버튼 48px 이상(완료 · 도구)",
+                      ergo["doneH"] >= 48 and ergo["toolsH"] >= 48, {"done": ergo["doneH"], "tools": ergo["toolsH"]})
+                check("일차·보기 전환은 상단 고정(헤더 바로 아래 · 40px 이상)",
+                      ergo["dayPos"] == "sticky" and 40 <= ergo["dayTop"] <= 58
+                      and ergo["dayBtnH"] >= 40 and ergo["viewBtnH"] >= 40, ergo)
+                check("탭바 항목 52px 이상", ergo["tabLinkH"] >= 52, ergo["tabLinkH"])
+                check("본문 15px대·보조 정보 12.5px 이상",
+                      ergo["stepTitle"] >= 16 and ergo["stepBody"] >= 14
+                      and ergo["legDetail"] >= 12.5 and ergo["meta"] >= 12.5 and ergo["tabLabel"] >= 11, ergo)
+
                 # 일차 필터 → 지도 동기화
                 mpage.evaluate("() => document.querySelector('[data-day-tab=\"2\"]').click()")
                 mpage.wait_for_timeout(1200)
@@ -350,10 +417,47 @@ def main() -> int:
                 mpage.evaluate("() => document.querySelector('[data-day-tab=\"all\"]').click()")
                 mpage.wait_for_timeout(900)
 
+                # 여행북 — CHAPTER 머리글 · 페이지 번호 · 페이지 넘김
+                book_guide = mpage.evaluate(
+                    "() => ({ chapters: document.querySelectorAll('.day__label').length,"
+                    "  label: (document.querySelector('.day__label')||{}).textContent || '',"
+                    "  page: (document.querySelector('.day__page')||{}).textContent || '',"
+                    "  pager: document.querySelectorAll('[data-day-pager]').length })"
+                )
+                check("여행북 CHAPTER 머리글 · 페이지 번호",
+                      book_guide["chapters"] == 3 and "CHAPTER 01" in book_guide["label"]
+                      and "p.01 / 03" in book_guide["page"] and book_guide["pager"] >= 4, book_guide)
+                mpage.evaluate("() => document.querySelector('.day[data-day-index=\"1\"] [data-day-pager=\"next\"]').click()")
+                mpage.wait_for_timeout(1000)
+                turned = mpage.evaluate(
+                    "() => ({ pressed: document.querySelector('[data-day-tab=\"2\"]').getAttribute('aria-pressed'),"
+                    "  visible: Array.from(document.querySelectorAll('.day[data-day-index]'))"
+                    "    .filter(d => d.offsetParent !== null).map(d => d.getAttribute('data-day-index')) })"
+                )
+                check("페이지 넘김(다음 날) → 2일차로 이동",
+                      turned["pressed"] == "true" and turned["visible"] == ["2"], turned)
+                mpage.screenshot(path=str(SHOTS / "book-page-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "book-page-mobile.png"))
+                mpage.evaluate("() => document.querySelector('[data-day-tab=\"all\"]').click()")
+                mpage.wait_for_timeout(700)
+
                 # +30분 → 남은 단계 시각 변경
                 before_times = mpage.evaluate(
                     "() => Array.from(document.querySelectorAll('.step[data-step-id]')).map(e => e.getAttribute('data-step-time'))"
                 )
+                # 엄지 독 '도구' → 시트에서 +30분
+                mpage.click(".livebar__tools")
+                mpage.wait_for_timeout(600)
+                dock_tools = mpage.evaluate(
+                    "() => ({ open: !!document.querySelector('[data-sheet-layer=\"tools\"][data-open=\"true\"]'),"
+                    "  cards: document.querySelectorAll('.sheet--tools .toolcard').length,"
+                    "  minH: Math.min(...Array.from(document.querySelectorAll('.sheet--tools .toolcard'))"
+                    "    .map(c => Math.round(c.getBoundingClientRect().height))) })"
+                )
+                check("도구 시트(큰 카드 4개 · 60px 이상)",
+                      dock_tools["open"] and dock_tools["cards"] == 4 and dock_tools["minH"] >= 60, dock_tools)
+                mpage.screenshot(path=str(SHOTS / "tools-sheet-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "tools-sheet-mobile.png"))
                 mpage.click('[data-live-shift="30"]')
                 mpage.wait_for_timeout(600)
                 after_times = mpage.evaluate(
@@ -364,6 +468,8 @@ def main() -> int:
                 check("+30분 시간 이동 반영", len(changed) >= 5 and "+30" in delay, {"changed": changed[:3], "delay": delay})
                 mpage.screenshot(path=str(SHOTS / "live-delay-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "live-delay-mobile.png"))
+                mpage.keyboard.press("Escape")
+                mpage.wait_for_timeout(400)
 
                 # 완료 → 현재 구간 이동
                 first_now = mpage.inner_text("[data-live-now]")
@@ -384,7 +490,9 @@ def main() -> int:
                 mpage.keyboard.press("Escape")
                 mpage.wait_for_timeout(400)
 
-                # 플랜B
+                # 플랜B (도구 시트 안)
+                mpage.click(".livebar__tools")
+                mpage.wait_for_timeout(500)
                 mpage.click("[data-live-planb]")
                 mpage.wait_for_timeout(700)
                 planb_cards = mpage.evaluate("() => document.querySelectorAll('[data-planb-item]').length")
@@ -399,12 +507,16 @@ def main() -> int:
 
                 # 내 위치
                 mpage.evaluate("() => window.scrollTo(0,0)")
+                mpage.click(".livebar__tools")
+                mpage.wait_for_timeout(500)
                 mpage.click("[data-live-locate]")
                 mpage.wait_for_timeout(1600)
                 located = mpage.evaluate("() => document.querySelectorAll('.leaflet-marker-icon').length >= 0 && !!document.querySelector('.livetoast[data-open=\"true\"]')")
                 check("내 위치 표시", located)
                 mpage.screenshot(path=str(SHOTS / "mylocation-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "mylocation-mobile.png"))
+                mpage.keyboard.press("Escape")
+                mpage.wait_for_timeout(400)
 
                 # 지도 펼치기
                 mpage.evaluate("() => window.scrollTo(0,0)")
@@ -516,6 +628,8 @@ def main() -> int:
 
                 # ---------- 일정 알람 ----------
                 mctx.grant_permissions(["notifications"], origin=base)
+                mpage.click(".livebar__tools")
+                mpage.wait_for_timeout(500)
                 mpage.click("[data-live-alarm]")
                 mpage.wait_for_timeout(800)
                 alarm = mpage.evaluate(
@@ -604,6 +718,27 @@ def main() -> int:
                 mpage.screenshot(path=str(SHOTS / "field-record-mobile.png"))
                 report["shots"].append(str(SHOTS / "field-record-mobile.png"))
 
+                # 사진 · 영상 담기 (데모: 브라우저 저장 + 카드 미리보기)
+                sample = Path("/workspace/.tmp") / "tripflow-sample.png"
+                if not sample.exists():
+                    from base64 import b64decode
+                    sample.write_bytes(b64decode(
+                        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="))
+                mpage.set_input_files("[data-field-media]", str(sample))
+                mpage.wait_for_timeout(1200)
+                media = mpage.evaluate(
+                    "() => ({ tiles: document.querySelectorAll('[data-media-grid] .mediaitem').length,"
+                    "  thumb: !!document.querySelector('.step[data-step-id=\"day1-s2\"] .step__media img'),"
+                    "  stored: (() => { const all = JSON.parse(localStorage.getItem('tripflow_field_v1') || '{}');"
+                    "    const bucket = Object.values(all)[0] || {}; const e = (bucket.entries || {})['day1-s2'] || {};"
+                    "    const m = (e.media || [])[0] || {}; return { n: (e.media || []).length, name: m.name || '', inline: !!(m.url || '').startsWith('data:image') }; })() })"
+                )
+                check("현장 기록 사진 담기(썸네일·카드 미리보기·저장)",
+                      media["tiles"] == 1 and media["thumb"] and media["stored"]["n"] == 1
+                      and media["stored"]["inline"], media)
+                mpage.screenshot(path=str(SHOTS / "field-media-mobile.png"))
+                report["shots"].append(str(SHOTS / "field-media-mobile.png"))
+
                 # 내보내기(JSON)
                 with mpage.expect_download() as dl_info:
                     mpage.click("[data-field-export]")
@@ -615,6 +750,24 @@ def main() -> int:
                 check("현장 기록 JSON 내보내기",
                       exported.get("kind") == "field-log" and exported["days"][0]["steps"][1]["actualMin"] == 20
                       and exported["days"][0]["steps"][1]["note"], {"file": export_path.name})
+                # 여행북 미리보기 (표지 · 챕터 · 사진)
+                mpage.click("[data-book-preview]")
+                mpage.wait_for_timeout(900)
+                bookview = mpage.evaluate(
+                    "() => ({ open: !!document.querySelector('.bookview'),"
+                    "  cover: (document.querySelector('.bookcover__title')||{}).textContent || '',"
+                    "  chapters: document.querySelectorAll('.bookchapter').length,"
+                    "  photos: document.querySelectorAll('.bookentry__media img').length,"
+                    "  memos: document.querySelectorAll('.bookentry__memo').length,"
+                    "  print: !!document.querySelector('[data-book-print]') })"
+                )
+                check("여행북 미리보기(표지·챕터·사진·기록)",
+                      bookview["open"] and bookview["chapters"] == 3 and bookview["photos"] >= 1
+                      and bookview["memos"] >= 1 and bookview["print"] and "제주" in bookview["cover"], bookview)
+                mpage.screenshot(path=str(SHOTS / "book-preview-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "book-preview-mobile.png"))
+                mpage.click("[data-book-close]")
+                mpage.wait_for_timeout(600)
                 mpage.keyboard.press("Escape")
                 mpage.wait_for_timeout(2200)
 
@@ -786,15 +939,33 @@ def main() -> int:
                 report["shots"].append(str(SHOTS / "trip-mobile.png"))
 
                 m_before = mpage.evaluate("() => Array.from(document.querySelectorAll('.step[data-step-id]')).map(e => e.getAttribute('data-step-time'))")
+                mpage.click(".livebar__tools")
+                mpage.wait_for_timeout(500)
                 mpage.click('[data-live-shift="30"]')
                 mpage.wait_for_timeout(700)
                 m_after = mpage.evaluate("() => Array.from(document.querySelectorAll('.step[data-step-id]')).map(e => e.getAttribute('data-step-time'))")
                 m_delay = mpage.inner_text("[data-live-delay]") if mpage.query_selector("[data-live-delay]") else ""
                 check("여행기 모바일 라이브 바(+30분)", m_before != m_after and "+30" in m_delay, {"delay": m_delay})
+                mpage.keyboard.press("Escape")
+                mpage.wait_for_timeout(400)
                 mpage.click("[data-live-done]")
                 mpage.wait_for_timeout(600)
                 m_progress = mpage.inner_text("[data-live-progress]")
                 check("여행기 모바일 완료 처리", m_progress.startswith("1/"), m_progress)
+
+                # 모바일 홈
+                mpage.goto(f"{base}/index.html", wait_until="load")
+                mpage.wait_for_timeout(1200)
+                home_m = mpage.evaluate(
+                    "() => ({ dock: !!document.querySelector('.dock'),"
+                    "  dockDisplay: (() => { const d = document.querySelector('.dock'); return d ? getComputedStyle(d).display : 'none'; })(),"
+                    "  quickacts: document.querySelectorAll('.quickacts__btn').length,"
+                    "  bottom: Math.round(document.querySelector('.tabbar').getBoundingClientRect().height) })"
+                )
+                check("모바일 홈 하단은 탭바 하나(독 제거 · 빠른 실행은 본문 안)",
+                      home_m["dockDisplay"] == "none" and home_m["quickacts"] == 2, home_m)
+                mpage.screenshot(path=str(SHOTS / "home-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "home-mobile.png"))
 
                 # 모바일 오버플로 검사
                 for rel, name in PAGES:

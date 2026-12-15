@@ -1105,3 +1105,204 @@
 @media (max-width: 767px) {
   .studio__role { font-size: 10.5px; line-height: 1.6; margin-bottom: 10px; }
 }
+
+/* =========================================================================
+   9. 현장 도구 시트 (v7) — 라이브 바 오른쪽 ‘도구’ 버튼이 여는 큰 목록
+   ========================================================================= */
+@media (max-width: 767px) {
+  .sheet--tools .sheet__kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+  .sheet--tools .sheet__kicker span {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    text-transform: none;
+    color: var(--ink);
+  }
+
+  .toolgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toolcard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 108px;
+    padding: 14px;
+    appearance: none;
+    font: inherit;
+    text-align: left;
+    background: var(--fill-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform .14s ease, background .14s ease;
+  }
+  .toolcard:active { transform: scale(.98); background: var(--fill); }
+  .toolcard__ico {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--accent);
+  }
+  .toolcard__ico svg { width: 19px; height: 19px; }
+  .toolcard__text { display: grid; gap: 2px; min-width: 0; }
+  .toolcard__text b {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    color: var(--ink);
+  }
+  .toolcard__text small { font-size: 12px; line-height: 1.42; color: var(--ink-2); }
+
+  .toolchips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .toolchip {
+    min-height: 46px;
+    padding: 0 6px;
+    appearance: none;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    background: var(--fill);
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .toolchip:active { transform: scale(.97); }
+
+  .toolrows { display: grid; gap: 8px; }
+  .toolrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 62px;
+    padding: 12px 14px;
+    appearance: none;
+    font: inherit;
+    text-align: left;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .toolrow__text { display: grid; gap: 2px; }
+  .toolrow__text b { font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+  .toolrow__text small { font-size: 12px; color: var(--ink-2); }
+  .toolrow__go { font-size: 20px; line-height: 1; color: var(--ink-3); }
+
+  /* ---------- 9-1. 시트·도구 안의 글자 크기 상향 (9~11px → 12~13px) ---------- */
+  .nearfilter__btn { min-height: 40px; padding: 0 13px; font-size: 13px; font-weight: 700; border: 0; background: var(--fill); }
+  .nearfilter__btn i { font-size: 11px; color: var(--ink-3); }
+  .nearfilter__btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nearbasis__label { font-size: 12.5px; color: var(--ink-2); }
+  .nearbasis__select { min-height: 44px; font-size: 13.5px; }
+  .nearbasis__btn { min-height: 44px; font-size: 12.5px; }
+  .nearnote { font-size: 12px; color: var(--ink-2); }
+  .nearnotice { font-size: 13px; }
+  .neargroup__head { font-size: 13.5px; }
+  .neargroup__head b { font-size: 12px; }
+  .nearrow { padding: 13px 0 14px; }
+  .nearrow__top { font-size: 12px; color: var(--ink-2); }
+  .nearrow__dist { font-size: 12.5px; color: var(--ink); }
+  .nearrow__name { font-size: 16.5px; }
+  .nearrow__why { font-size: 13.5px; line-height: 1.62; color: var(--ink-2); }
+  .nearrow__meta { font-size: 12.5px; color: var(--ink-2); }
+  .nearrow__state { font-size: 12.5px; }
+  .nearrow__tip { font-size: 13px; padding: 9px 11px; }
+  .nearrow__stops { font-size: 12.5px; color: var(--ink-2); }
+  .nearrow__btn, .neardge { min-height: 44px; padding: 0 15px; font-size: 13px; border: 0; background: var(--fill); color: var(--ink); }
+  .nearrow__btn--add { background: var(--ink); color: #fff; }
+
+  .alarmblock__h { font-size: 14px; }
+  .alarmblock__h span, .alarmblock__h em { font-size: 12px; }
+  .alarmhint { font-size: 13px; line-height: 1.62; color: var(--ink-2); }
+  .alarmperm__state { font-size: 12.5px; color: var(--ink-2); }
+  .alarmperm__btn { min-height: 44px; font-size: 13px; border: 0; background: var(--fill); }
+  .alarmstep { padding: 12px 0; }
+  .alarmstep__when b { font-size: 15px; }
+  .alarmstep__when span { font-size: 12px; color: var(--ink-2); }
+  .alarmstep__title { font-size: 14px; color: var(--ink); }
+  .alarmlead { min-height: 42px; padding: 0 13px; font-size: 13px; border: 0; background: var(--fill); }
+  .alarmquick__btn { min-height: 44px; font-size: 13px; border: 0; background: var(--fill); }
+  .alarmclock__label { font-size: 12.5px; color: var(--ink-2); }
+  .alarmclock__input { min-height: 44px; font-size: 14px; }
+  .alarmclock__btn { min-height: 44px; font-size: 13px; }
+  .alarmitem__when { font-size: 12.5px; }
+  .alarmitem__when span { font-size: 12px; }
+  .alarmitem__label { font-size: 14px; }
+  .alarmitem__del { min-height: 40px; font-size: 12.5px; border: 0; background: var(--fill); }
+  .alarmempty { font-size: 12.5px; color: var(--ink-2); }
+  .alarmfoot { font-size: 12px; color: var(--ink-2); }
+
+  .fieldmeta { font-size: 13px; color: var(--ink-2); }
+  .fieldblock__h { font-size: 14px; }
+  .fieldblock__h span { font-size: 12px; }
+  .fstatus { font-size: 11.5px; padding: 2px 9px; }
+  .step__stamp { font-size: 12px; }
+  .step__notelive { font-size: 12.5px; color: var(--ink-2); }
+  .fieldbtn { min-height: 42px; padding: 0 14px; font-size: 13px; border: 0; background: var(--fill); color: var(--ink); }
+  .fieldbtn--solid { background: var(--ink); color: #fff; }
+  .fieldchip { min-height: 42px; padding: 0 15px; font-size: 13px; border: 0; background: var(--fill); color: var(--ink); }
+  .fieldinline { min-height: 44px; font-size: 12.5px; }
+  .fieldnote { min-height: 84px; font-size: 14.5px; line-height: 1.6; padding: 12px; }
+  .fieldtime { min-height: 44px; font-size: 14px; }
+  .fieldhint { font-size: 12px; line-height: 1.55; color: var(--ink-2); }
+  .fieldhint--lead { font-size: 13px; }
+  .fieldempty { font-size: 12.5px; color: var(--ink-2); }
+  .changeitem__when { font-size: 12px; color: var(--ink-2); }
+  .changeitem__what { font-size: 13.5px; }
+  .altpick__top { font-size: 12px; color: var(--ink-2); }
+  .altpick__name { font-size: 16.5px; }
+  .altpick__why { font-size: 13.5px; }
+  .altpick__fit { font-size: 12.5px; }
+  .altpick__btn, .issuechips .fieldchip { min-height: 44px; }
+
+  .nearby__kicker { font-size: 11px; }
+  .nearby__kicker span { font-size: 12.5px; }
+  .nearby__all { min-height: 40px; font-size: 12.5px; border: 0; background: var(--fill); }
+  .nearby__all i { font-size: 11px; }
+  .nearby__where { font-size: 16.5px; line-height: 1.32; }
+  .nearby__state { font-size: 12.5px; color: var(--ink-2); }
+  .nearby__btn { min-height: 40px; font-size: 12.5px; border: 0; background: var(--fill); }
+  .nearby__select { min-height: 44px; font-size: 13.5px; }
+  .nearslot { min-height: 48px; padding: 7px 13px 8px; border: 0; background: var(--surface); }
+  .nearslot__label { font-size: 13px; }
+  .nearslot__time { font-size: 11px; color: var(--ink-3); }
+  .nearcard { flex-basis: 76%; padding: 12px 14px 13px; border-radius: 14px; }
+  .nearcard__kind { font-size: 10.5px; }
+  .nearcard__dist { font-size: 12.5px; }
+  .nearcard__name { font-size: 16px; }
+  .nearcard__meta { font-size: 12.5px; color: var(--ink-2); }
+  .nearcard__state { font-size: 12.5px; }
+  .nearcard__btn { min-height: 44px; font-size: 13px; border: 0; background: var(--fill); }
+  .nearcard__btn--add { background: var(--ink); color: #fff; }
+  .nearby__note { font-size: 11.5px; color: var(--ink-2); }
+
+  .alarmbanner__kicker { font-size: 10.5px; }
+  .alarmbanner__text { font-size: 14px; }
+  .alarmbanner__btn { min-height: 40px; font-size: 12.5px; }
+}
+
+/* ---------- 9-2. 플랜B 시트 글자 크기 (v7) ---------- */
+@media (max-width: 767px) {
+  .planb { padding: 15px 0; }
+  .planb__meta { font-size: 12.5px; color: var(--ink-2); }
+  .planb__title { font-size: 17px; letter-spacing: -.03em; }
+  .planb__note { font-size: 13.5px; line-height: 1.62; }
+  .planb__diff { font-size: 12.5px; }
+  .planb__acts .btn { min-height: 46px; font-size: 13.5px; }
+  .legsheet__row { font-size: 13.5px; padding: 11px 0; }
+  .legsheet__status { font-size: 13px; }
+  .legsheet__source { font-size: 12px; color: var(--ink-2); }
+  .legsheet__link { min-height: 52px; font-size: 13.5px; }
+  .legsheet__tip { font-size: 13px; line-height: 1.6; }
+  .legsheet__tip b { font-size: 11px; }
+  .sheet__acts .thumb-act { font-size: 13px; }
+}

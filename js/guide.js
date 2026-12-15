@@ -99,7 +99,9 @@
     var scrollToTarget = function (target) {
       if (!target) return;
       var headerH = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 52;
-      var offset = headerH + 10;
+      /* 상단에 붙어 있는 일차·보기 서브헤더 높이까지 비켜 줍니다 */
+      var barH = bar.getBoundingClientRect().height || 0;
+      var offset = headerH + barH + 10;
       var top = target.getBoundingClientRect().top + window.scrollY - offset;
       if (Math.abs(window.scrollY - top) < 12) return;
       try { window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
@@ -131,6 +133,49 @@
         scrollToTarget(viewTarget());
       });
     });
+
+    /* ---------- 여행북 페이지 넘김 ----------
+       일차 카드 끝의 ‘이전 날 · 다음 날’ 버튼과 좌우 스와이프로
+       책장을 넘기듯 다음 일차로 이동합니다. */
+    var dayCount = dayBtns.length - 1; /* ‘전체’ 제외 */
+    var playDay = function (n) {
+      if (!n || n < 1 || n > dayCount) return;
+      var btn = findBtn(dayBtns, String(n));
+      if (!btn) return;
+      viewState.day = String(n);
+      if (viewState.view !== 'timeline') viewState.view = 'timeline';
+      applyView();
+      scrollToTarget(viewTarget());
+    };
+    qsa('[data-day-pager]', article).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var host = btn.closest('.day');
+        var cur = host ? Number(host.getAttribute('data-day-index')) : 1;
+        playDay(cur + (btn.getAttribute('data-day-pager') === 'next' ? 1 : -1));
+      });
+    });
+
+    var swipe = { x: 0, y: 0, on: false };
+    var swipeBlock = '.routemap, .chips-scroll, .nearby__list, .nearby__slots, .seg, .spot-grid, .alt-list, .ticker, .sheet-layer, input, textarea, select';
+    article.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { swipe.on = false; return; }
+      var t = e.target;
+      if (t.closest && t.closest(swipeBlock)) { swipe.on = false; return; }
+      swipe.x = e.touches[0].clientX;
+      swipe.y = e.touches[0].clientY;
+      swipe.on = true;
+    }, { passive: true });
+    article.addEventListener('touchend', function (e) {
+      if (!swipe.on) return;
+      swipe.on = false;
+      var t = e.changedTouches[0];
+      if (!t) return;
+      var dx = t.clientX - swipe.x;
+      var dy = t.clientY - swipe.y;
+      if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      var cur = viewState.day === 'all' ? (dx < 0 ? 0 : 1) : Number(viewState.day);
+      playDay(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
 
     window.addEventListener('resize', function () {
       placeInd(daySeg, findBtn(dayBtns, viewState.day));

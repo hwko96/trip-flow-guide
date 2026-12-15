@@ -149,10 +149,18 @@
           + (leg ? legMarkup(step, day, leg) : '')
           + '</div></li>';
       }).join('');
-      return '<section class="day live-day" data-day-index="' + (di + 1) + '" aria-labelledby="live-day-' + esc(day.id) + '">'
-        + '<header class="day__head"><p class="day__label">DAY ' + (di + 1 < 10 ? '0' : '') + (di + 1) + '<span>' + esc(day.label) + '</span></p>'
+      var dnum = di + 1;
+      var total = (plan.days || []).length;
+      var pager = '<nav class="daypager" aria-label="일차 페이지 넘기기">'
+        + '<button class="daypager__btn" type="button" data-day-pager="prev"' + (dnum <= 1 ? ' disabled aria-disabled="true"' : '') + '>이전 날</button>'
+        + '<span class="daypager__pos">' + (dnum < 10 ? '0' : '') + dnum + ' / ' + (total < 10 ? '0' : '') + total + '</span>'
+        + '<button class="daypager__btn" type="button" data-day-pager="next"' + (dnum >= total ? ' disabled aria-disabled="true"' : '') + '>다음 날</button>'
+        + '</nav>';
+      return '<section class="day live-day" data-day-index="' + dnum + '" data-day-label="' + esc(day.label || '') + '" aria-labelledby="live-day-' + esc(day.id) + '">'
+        + '<header class="day__head"><p class="day__label">CHAPTER ' + (dnum < 10 ? '0' : '') + dnum + '<span>' + esc(day.label || '') + '</span>'
+        + '<span class="day__page">p.' + (dnum < 10 ? '0' : '') + dnum + ' / ' + (total < 10 ? '0' : '') + total + '</span></p>'
         + '<h2 id="live-day-' + esc(day.id) + '">' + esc(day.title || day.label) + '</h2></header>'
-        + '<ol class="steps">' + steps + '</ol></section>';
+        + '<ol class="steps">' + steps + '</ol>' + pager + '</section>';
     }).join('');
     root.innerHTML = '<div class="live-timeline">' + html + '</div>';
     decorateSteps(root);
@@ -174,25 +182,26 @@
     });
   }
 
-  /* ---------------- 라이브 바 ---------------- */
+  /* ---------------- 라이브 바 (엄지 독) ----------------
+     한 손으로 잡은 자리(화면 아래)에 큰 버튼 두 개만 둡니다.
+     · 왼쪽(넓게) — 지금 단계 + 완료
+     · 오른쪽(좁게) — 도구 시트 열기(주변·알람·기록·이슈·지연·플랜B·내 위치) */
   function livebarMarkup() {
-    return '<div class="livebar__head">'
-      + '<p class="livebar__now"><span class="livebar__dot" aria-hidden="true"></span><b data-live-now>일정을 불러오는 중</b></p>'
-      + '<p class="livebar__meta"><span data-live-progress>0/0 완료</span>'
-      + '<span class="livebar__delay" data-live-delay hidden>지연 +0분</span></p>'
-      + '</div>'
-      + '<div class="livebar__acts">'
-      + '<button type="button" class="livebar__btn livebar__btn--primary" data-live-done>완료</button>'
-      + '<button type="button" class="livebar__btn" data-live-nearby hidden>주변</button>'
-      + '<button type="button" class="livebar__btn" data-live-alarm hidden>알람</button>'
-      + '<button type="button" class="livebar__btn" data-live-field hidden>기록</button>'
-      + '<button type="button" class="livebar__btn" data-live-issue hidden>이슈</button>'
-      + '<button type="button" class="livebar__btn" data-live-shift="15">+15분</button>'
-      + '<button type="button" class="livebar__btn" data-live-shift="30">+30분</button>'
-      + '<button type="button" class="livebar__btn" data-live-shift="60">+1시간</button>'
-      + '<button type="button" class="livebar__btn" data-live-shift="0">원래대로</button>'
-      + '<button type="button" class="livebar__btn" data-live-planb>플랜B</button>'
-      + '<button type="button" class="livebar__btn" data-live-locate>내 위치</button>'
+    return '<div class="livebar__dock">'
+      + '<button type="button" class="livebar__primary" data-live-done aria-label="현재 단계를 완료로 표시">'
+      + '<span class="livebar__check" aria-hidden="true">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>'
+      + '</span>'
+      + '<span class="livebar__text">'
+      + '<b class="livebar__now" data-live-now>일정을 불러오는 중</b>'
+      + '<span class="livebar__meta"><span data-live-progress>0/0 완료</span>'
+      + '<span class="livebar__delay" data-live-delay hidden>지연 +0분</span></span>'
+      + '</span>'
+      + '</button>'
+      + '<button type="button" class="livebar__tools" data-sheet-open="tools" aria-haspopup="dialog">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h4M12 12h8M4 17h10M18 17h2"/><circle cx="15" cy="7" r="1.9"/><circle cx="10" cy="12" r="1.9"/><circle cx="16" cy="17" r="1.9"/></svg>'
+      + '<span>도구</span>'
+      + '</button>'
       + '</div>';
   }
 
@@ -357,7 +366,7 @@
     });
     qsa('[data-live-done]').forEach(function (btn) {
       btn.disabled = !current;
-      btn.textContent = current ? '완료 · ' + current.step.title.slice(0, 12) : '완료';
+      btn.setAttribute('data-state', current ? 'active' : 'all-done');
     });
 
     var dayLabel = shift ? '지연 +' + (shift >= 60 ? (shift / 60) + '시간' : shift + '분') : '';
@@ -540,6 +549,21 @@
       if (t.closest('[data-live-done]')) { self.markDone(); return; }
       if (t.closest('[data-live-planb]')) { self.openPlanB(); return; }
       if (t.closest('[data-live-locate]')) { self.locate(); return; }
+
+      /* 여행북 페이지 넘김 — 가이드(일차 탭이 있는 화면)는 guide.js가 처리합니다 */
+      var pageBtn = t.closest('[data-day-pager]');
+      if (pageBtn && !pageBtn.closest('[data-article]')) {
+        var hostDay = pageBtn.closest('.day');
+        var list = qsa('.day');
+        var at = hostDay ? list.indexOf(hostDay) : -1;
+        var target = at >= 0 ? list[at + (pageBtn.getAttribute('data-day-pager') === 'next' ? 1 : -1)] : null;
+        if (target) {
+          var headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 52;
+          var top = target.getBoundingClientRect().top + window.scrollY - headerH - 8;
+          try { window.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, top); }
+        }
+        return;
+      }
 
       var legEl = t.closest('.leg[data-leg-id], .tt[data-leg-id]');
       if (legEl && self.map) {

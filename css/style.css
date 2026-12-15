@@ -20,12 +20,12 @@
   --paper: #fafaf8;
   --surface: #ffffff;
   --ink: #121212;
-  --ink-2: #5c5c58;
-  --ink-3: #8c8c86;
-  --line: #e6e5e0;
-  --line-2: #d6d5cf;
-  --fill: #f1f0ec;
-  --fill-2: #f7f6f3;
+  --ink-2: #46463f;
+  --ink-3: #6b6b64;
+  --line: #e3e1da;
+  --line-2: #cfcdc5;
+  --fill: #f0eee8;
+  --fill-2: #f7f5f0;
   --accent: #14532d;
   --accent-2: #2f6b45;
   --accent-soft: #eef3ef;
@@ -37,7 +37,7 @@
   --radius-lg: 14px;
 
   --wrap: 1280px;
-  --tabbar-h: 58px;
+  --tabbar-h: 60px;
   --header-h: 52px;
 
   --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
@@ -375,22 +375,34 @@ code { font-family: var(--mono); font-size: .88em; }
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabbar a {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   min-height: var(--tabbar-h);
-  padding: 7px 2px 6px;
-  font-size: 10.5px;
-  font-weight: 600;
+  padding: 8px 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink-3);
   text-decoration: none;
 }
-.tabbar svg { width: 20px; height: 20px; }
+.tabbar svg { width: 22px; height: 22px; }
 .tabbar a[aria-current="page"] { color: var(--accent); }
-.tabbar a[aria-current="page"] svg { stroke-width: 1.9; }
+.tabbar a[aria-current="page"] svg { stroke-width: 2; }
+.tabbar a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 26px;
+  height: 3px;
+  transform: translateX(-50%);
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+}
 
 /* ---------- 6. 섹션 ---------- */
 main { background: var(--app-bg); }
@@ -1387,10 +1399,10 @@ main { background: var(--app-bg); }
 .rail { display: none; }
 
 @media (max-width: 767px) {
-  :root { --dock-h: 59px; --switch-h: 114px; }
+  :root { --dock-h: 0px; --switch-h: 94px; }
 
   body.page-home {
-    padding-bottom: calc(var(--tabbar-h) + var(--dock-h) + 14px + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
   }
 
   /* ---------- 히어로 압축 ---------- */
@@ -1558,19 +1570,7 @@ main { background: var(--app-bg); }
 
   /* ---------- 하단 엄지 독 (탭바 바로 위 액션 바) ---------- */
   .dock {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    z-index: 79;
-    padding: 7px 12px;
-    background: rgba(255, 255, 255, .96);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid var(--line);
-    transition: transform .26s cubic-bezier(.22, .61, .36, 1), opacity .2s ease;
+    display: none;
   }
   .dock__btn {
     display: inline-flex;
@@ -1598,24 +1598,22 @@ main { background: var(--app-bg); }
   html[data-sheet="open"] .dock { transform: translateY(calc(100% + 2px)); opacity: 0; }
   html[data-sheet="open"] .dock__btn { pointer-events: none; }
 
-  /* ---------- 일차 · 보기 세그먼트 (가이드) — 엄지 반경(하단)에 고정 ---------- */
+  /* ---------- 일차 · 보기 세그먼트 (가이드) — 상단 고정 서브헤더 ---------- */
   .daytabs {
     display: block;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    z-index: 72;
-    padding: 7px 16px 7px;
-    background: rgba(255, 255, 255, .97);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -12px 26px -24px rgba(18, 18, 18, .45);
+    position: sticky;
+    top: var(--header-h);
+    z-index: 66;
+    margin: 0 -16px 12px;
+    padding: 7px 16px 8px;
+    background: rgba(250, 250, 248, .97);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
   }
   body.page-guide {
-    padding-bottom: calc(var(--tabbar-h) + var(--switch-h) + 12px + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));
   }
-  .daytabs__row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .daytabs__row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
   .daytabs[data-mode="transit"] .daytabs__row,
   .daytabs[data-mode="spots"] .daytabs__row { display: none; }
 
@@ -2956,3 +2954,579 @@ html[data-cm-open="true"] body { overflow: hidden; }
   }
   .page-trip .ad-slot--footer { margin-bottom: 40px; }
 }
+
+/* =========================================================================
+   18. 모바일 가독성 · 한 손 조작 개편 (v7, < 768px)
+   -------------------------------------------------------------------------
+   · 본문 15px대, 카드 제목 17~18px, 보조 정보 13px 이상 + 진한 회색
+   · 테두리 알약 → 면(fill) 위계: 회색 바탕 위 흰 카드, 선택은 먹색
+   · 누르는 것은 모두 44px 이상 (엄지 반경 안쪽)
+   · 데스크톱 매거진 판면은 이 블록의 영향을 받지 않습니다.
+   ========================================================================= */
+@media (max-width: 767px) {
+  :root { --tap: 44px; --tap-lg: 48px; }
+
+  body { font-size: 15px; line-height: 1.62; }
+
+  /* ---------- 18-1. 머리 · 본문 ---------- */
+  .crumb { font-size: 12.5px; gap: 5px; color: var(--ink-2); padding-top: 8px; }
+  .crumb a { color: var(--ink-2); }
+  .kicker { font-size: 11px; letter-spacing: .13em; color: var(--ink-3); margin-bottom: 8px; }
+  .article-head { padding: 10px 0 12px; }
+  .article-head h1 { font-size: clamp(24px, 6.6vw, 29px); line-height: 1.22; letter-spacing: -0.045em; margin-bottom: 8px; }
+  .article-head .standfirst { font-size: 15px; line-height: 1.62; color: var(--ink-2); margin-bottom: 10px; }
+  .article-meta { font-size: 13px; color: var(--ink-2); gap: 4px 9px; }
+  .article-meta span + span::before { background: var(--line-2); margin-right: 9px; }
+
+  /* scroll-padding-top(64px)과 합쳐져 상단 서브헤더를 비켜 갑니다 */
+  .article-section { margin: 22px 0; scroll-margin-top: calc(var(--switch-h) - 10px); }
+  .article-section p { font-size: 15px; line-height: 1.7; }
+  .article-section .lead { font-size: 16.5px; line-height: 1.62; }
+  .article-section > h2,
+  .section-title h2 { font-size: 21px; letter-spacing: -0.04em; padding-top: 12px; margin-bottom: 10px; }
+  .section-note { font-size: 13.5px !important; line-height: 1.65; color: var(--ink-2) !important; }
+  .footnote { font-size: 12.5px; line-height: 1.62; color: var(--ink-2); }
+  .note { font-size: 14px; line-height: 1.66; padding: 13px 15px; border-left-width: 3px; }
+  .note__label { font-size: 11px; letter-spacing: .12em; }
+  .spec dt { font-size: 12.5px; }
+  .spec dd { font-size: 14.5px; }
+
+  /* 태그: 테두리 대신 면 */
+  .tag {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    min-height: 34px;
+    border: 0;
+    background: var(--fill);
+    color: var(--ink-2);
+  }
+  .tag--accent { background: var(--accent-soft); color: var(--accent); }
+  .article-head .tags { margin-top: 12px; }
+
+  /* ---------- 18-2. 필터 칩 (누르기 쉬운 40~44px) ---------- */
+  .chips-scroll { gap: 7px; padding: 2px 16px 8px; }
+  .chip-filter {
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 0 15px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    background: var(--fill);
+    color: var(--ink-2);
+  }
+  .chip-filter[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  /* ---------- 18-3. 일차 · 보기 세그먼트 ---------- */
+  .seg { padding: 3px; background: var(--fill); border: 0; border-radius: 999px; }
+  .seg__btn {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    border-radius: 999px;
+  }
+  .seg--days { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .seg--days::-webkit-scrollbar { display: none; }
+  .seg--days .seg__ind { display: none; }
+  .seg--days .seg__btn { flex: 0 0 auto; }
+  .seg--days .seg__btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .seg--days .seg__btn::after { top: 0; bottom: 0; }
+  .seg--views { display: flex; width: 100%; }
+  .seg--views .seg__btn { flex: 1 1 0; padding: 0 4px; min-height: 42px; }
+  .seg--views .seg__ind { border-radius: 999px; background: var(--surface); box-shadow: 0 1px 3px rgba(18, 18, 18, .12); }
+
+  .livechip {
+    min-height: 42px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 0;
+    border-radius: 999px;
+  }
+
+  /* ---------- 18-4. 일정 카드 ---------- */
+  .day { margin: 20px 0; scroll-margin-top: calc(var(--switch-h) - 10px); }
+  .day__head { padding-top: 12px; }
+  .day__label { font-size: 12px; letter-spacing: .14em; }
+  .day__label span { font-size: 12.5px; color: var(--ink-2); }
+  .day__head h2 { font-size: 21px; letter-spacing: -0.04em; }
+  .day__summary { font-size: 13.5px; color: var(--ink-2); }
+
+  .steps { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .step {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px;
+    background: var(--surface);
+    border: 0;
+    border-radius: 14px;
+  }
+  .step:first-child { border: 0; }
+  .step__time { font-size: 14.5px; color: var(--ink); padding-top: 0; }
+  .step__top { gap: 7px; }
+  .step__type {
+    font-size: 11.5px;
+    padding: 2px 7px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--ink-2);
+  }
+  .step__type[data-type="출발"] { background: var(--accent-soft); color: var(--accent); }
+  .step__type[data-type="숙소"] { background: var(--ink); color: #fff; }
+  .step__meta { font-size: 12.5px; color: var(--ink-3); }
+  .step.is-current { border-left: 0; padding-left: 14px; margin-left: 0; box-shadow: inset 3px 0 0 var(--accent); }
+  .step.is-active { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--accent); }
+  /* 카드 안 읽기 순서: 제목 → 구분/메타(+완료) → 기록·이슈 → 본문 → 팁 → 구간 */
+  .step__main { display: flex; flex-direction: column; min-width: 0; }
+  .step__main > .step__title { order: 1; }
+  .step__main > .step__top { order: 2; margin-bottom: 6px; }
+  .step__main > .step__field { order: 3; }
+  .step__main > .step__body { order: 4; }
+  .step__main > .step__tips { order: 5; }
+  .step__main > .leg { order: 6; }
+  .step__title { font-size: 17px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.34; margin: 0 0 6px; }
+  .step__body { font-size: 14.5px; line-height: 1.66; color: var(--ink-2); }
+  .step__tips { font-size: 13.5px; line-height: 1.62; }
+
+  /* 이동 구간 카드 — 탭하면 시트 */
+  .leg {
+    margin-top: 10px;
+    padding: 13px 14px 14px;
+    background: var(--fill-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    min-height: var(--tap-lg);
+  }
+  .leg__mode { font-size: 12.5px; color: var(--ink-2); }
+  .leg__path { font-size: 14.5px; line-height: 1.45; margin-top: 6px; }
+  .leg__path .arrow { font-size: 13px; color: var(--ink-3); }
+  .leg__detail { font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  .leg__status { font-size: 13px; }
+  .leg__source { font-size: 12px; padding-right: 78px; color: var(--ink-3); }
+  .leg::after { font-size: 12px; padding: 5px 10px; right: 12px; bottom: 11px; border: 0; background: var(--surface); color: var(--ink-2); }
+  .lbadge { font-size: 12px; min-width: 34px; height: 23px; }
+
+  /* 구간 시간표 행 */
+  .tt { padding: 14px 0; min-height: var(--tap-lg); gap: 6px 10px; }
+  .tt__when { font-size: 12.5px; color: var(--ink-2); }
+  .tt__when b { font-size: 14.5px; }
+  .tt__mode { font-size: 12.5px; }
+  .tt__path { font-size: 14.5px; }
+  .tt__path i { font-size: 13px; }
+  .tt__path small { font-size: 12.5px; color: var(--ink-2); }
+  .tt__map a { min-height: 40px; font-size: 12.5px; padding: 0 11px; border: 0; background: var(--fill); color: var(--ink-2); }
+  .tt::after { color: var(--ink-3); }
+
+  /* ---------- 18-5. 시트 (엄지로 누르는 큰 목록) ---------- */
+  .sheet__head { padding: 2px 16px 12px; }
+  .sheet__kicker { font-size: 11px; letter-spacing: .14em; color: var(--ink-3); }
+  .sheet__head h2 { font-size: 19px; letter-spacing: -0.03em; padding-right: 62px; }
+  .sheet__close {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--fill);
+    border: 0;
+    border-radius: 999px;
+    right: 14px;
+  }
+  .sheet__body { flex: 1 1 auto; min-height: 0; padding: 16px 16px 20px; }
+  .sheet__foot { padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .sheet__label { font-size: 12.5px; letter-spacing: .02em; color: var(--ink-2); margin: 16px 0 8px; }
+  .sheet__count { font-size: 13.5px; }
+  .thumb-act { min-height: 62px; font-size: 13px; border: 0; background: var(--fill-2); }
+  .thumb-act small { font-size: 11.5px; color: var(--ink-3); }
+  .thumb-act--solid { background: var(--ink); color: #fff; }
+  .thumb-act--solid small { color: rgba(255, 255, 255, .75); }
+  .thumb-act--refresh { background: var(--fill); }
+
+  /* ---------- 18-6. 홈 ---------- */
+  .cover .standfirst { font-size: 14.5px; line-height: 1.6; -webkit-line-clamp: 3; }
+  .cover__stats dt { font-size: 11.5px; color: var(--ink-2); }
+  .cover__stats dd { font-size: 15px; }
+  .section--now h2 { font-size: 20px; }
+  .ticker__item { min-height: 52px; padding: 8px 13px; border: 0; background: var(--surface); align-items: flex-end; }
+  .ticker__item .leg__status { margin-bottom: 1px; }
+  .ticker__label { font-size: 11.5px; color: var(--ink-2); }
+  .ticker__label b { font-size: 14px; color: var(--ink); }
+  .ticker__item .leg__status { font-size: 12px; }
+  .ticker__refresh { min-height: 52px; font-size: 12.5px; border: 0; }
+  .rail-hint { font-size: 12.5px; color: var(--ink-2); }
+  .rail-card__body { padding: 12px 14px 14px; }
+  .rail-card__kicker { font-size: 11.5px; color: var(--ink-2); }
+  .rail-card__title { font-size: 17px; line-height: 1.34; }
+  .rail-card__path { font-size: 13px; }
+  .rail-card__leg .leg__status { font-size: 12.5px; }
+  .result-count { font-size: 13.5px; }
+  .guide-card__title { font-size: 17px; line-height: 1.38; }
+  .guide-card__sum { font-size: 14px; line-height: 1.62; }
+  .guide-card__meta span { font-size: 12.5px; }
+
+  /* 홈 빠른 실행 (하단 고정 독 대신 본문 안쪽 큰 버튼) */
+  .quickacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 14px; }
+  .quickacts__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: var(--tap-lg);
+    padding: 0 12px;
+    appearance: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    background: var(--surface);
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .quickacts__btn svg { width: 17px; height: 17px; color: var(--accent); }
+  .quickacts__btn--solid { background: var(--ink); color: #fff; }
+  .quickacts__btn--solid svg { color: #fff; }
+
+  /* ---------- 18-7. 커뮤니티 · 여행기 · 기타 ---------- */
+  .cm-card { border-radius: 14px; }
+  .cm-card__title { font-size: 17px; line-height: 1.36; }
+  .cm-card__sum { font-size: 14px; line-height: 1.6; }
+  .cm-card__meta { font-size: 12.5px; }
+  .cm-chip, .cm-tab { min-height: 40px; }
+  .trip-title { font-size: 25px; }
+  .live-page__head h1 { font-size: 24px; }
+  .live-page__meta { font-size: 13px; color: var(--ink-2); }
+  .live-page__role { font-size: 12.5px; color: var(--ink-2); }
+}
+
+@media (min-width: 768px) {
+  .quickacts { display: none; }
+}
+
+/* =========================================================================
+   19. 여행북 — 책 페이지처럼 읽는 일정 (v7, < 768px)
+   · 따뜻한 종이 바탕 · CHAPTER 머리글 · 페이지 번호 · 손으로 넘기는 페이지
+   ========================================================================= */
+@media (max-width: 767px) {
+  .day {
+    margin: 16px 0;
+    padding: 16px 16px 12px;
+    background: #fffdf8;
+    border: 1px solid #ece5d6;
+    border-radius: 18px;
+  }
+  .day__head { padding-top: 0; border-top: 0; }
+  .day__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    color: #8a6a2e;
+  }
+  .day__label span {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+  }
+  .day__label .day__page {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0;
+    color: var(--ink-3);
+  }
+  .day__head h2 { font-size: 22px; letter-spacing: -0.045em; margin-bottom: 6px; }
+  .day__summary { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+
+  /* 카드 대신 책 페이지의 항목 — 가는 괘선으로 나눕니다 */
+  .steps { gap: 0; margin-top: 12px; }
+  .step {
+    padding: 16px 0 18px;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid #efe8d8;
+    border-radius: 0;
+  }
+  .step:first-child { border-top: 0; padding-top: 2px; }
+  .step.is-current { padding-left: 12px; margin-left: 0; box-shadow: inset 3px 0 0 var(--accent); }
+  .step.is-active { background: transparent; box-shadow: inset 3px 0 0 var(--accent); }
+  .step__time { font-size: 14.5px; color: #8a6a2e; }
+
+  /* 페이지 넘김 */
+  .daypager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid #efe8d8;
+  }
+  .daypager__btn {
+    min-height: 44px;
+    min-width: 96px;
+    padding: 0 18px;
+    appearance: none;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    background: #f5efe2;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .daypager__btn:active { transform: scale(.97); }
+  .daypager__btn[disabled] { color: var(--ink-3); background: #f8f4ea; opacity: .55; cursor: default; }
+  .daypager__pos {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .06em;
+    color: var(--ink-3);
+  }
+
+  /* 단계 카드의 사진 · 영상 줄 */
+  .step__media {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .step__media::-webkit-scrollbar { display: none; }
+  .stepmedia__tile {
+    position: relative;
+    flex: 0 0 auto;
+    width: 78px;
+    height: 78px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--fill);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    color: var(--ink-3);
+  }
+  .stepmedia__tile img,
+  .stepmedia__tile video { width: 100%; height: 100%; object-fit: cover; }
+  .stepmedia__play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    font-size: 18px;
+    color: #fff;
+    background: rgba(18, 18, 18, .28);
+  }
+  .stepmedia__tile--file { font-size: 11px; padding: 6px; text-align: center; }
+
+  /* 기록 시트 — 사진 담기 */
+  .mediaadd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 18px;
+    margin: 2px 0 4px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .mediaadd:active { transform: scale(.98); }
+  .mediaadd__ico { font-size: 17px; color: var(--accent); }
+  .mediaadd input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .mediagrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .mediagrid:empty { display: none; }
+  .mediaitem {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  .mediaitem img,
+  .mediaitem video { width: 100%; height: 100%; object-fit: cover; }
+  .mediaitem__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 100%;
+    padding: 6px;
+    font-size: 16px;
+    color: var(--ink-3);
+  }
+  .mediaitem__empty b { font-size: 10.5px; font-weight: 600; text-align: center; word-break: break-all; }
+  .mediaitem__del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(18, 18, 18, .68);
+    color: #fff;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .fieldbtn--book { color: var(--accent); background: var(--accent-soft); }
+}
+
+/* =========================================================================
+   20. 여행북 미리보기 · 인쇄용 보기 (모든 화면)
+   ========================================================================= */
+.bookview {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #f2ecdf;
+}
+.bookview__bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, .96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e6dfcf;
+}
+.bookview__title {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.bookview__close,
+.bookview__print {
+  appearance: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.bookview__close { color: var(--ink); background: var(--fill); }
+.bookview__print { color: #fff; background: var(--ink); }
+.bookview__body { max-width: 760px; margin: 0 auto; padding: 16px 14px 64px; }
+.bookpage {
+  margin: 0 0 14px;
+  padding: 22px 20px;
+  background: #fffdf8;
+  border: 1px solid #ebe4d4;
+  border-radius: 16px;
+}
+.bookcover { padding: 44px 24px; text-align: center; }
+.bookcover__kicker,
+.bookchapter__kicker,
+.bookclosing__kicker {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: .2em;
+  color: #8a6a2e;
+}
+.bookcover__title { margin: 0 0 12px; font-size: 27px; line-height: 1.24; letter-spacing: -0.045em; }
+.bookcover__meta { margin: 0 0 14px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.bookcover__note { margin: 0 0 18px; font-size: 14px; line-height: 1.66; color: var(--ink-2); }
+.bookcover__foot { margin: 0; font-size: 12px; color: var(--ink-3); }
+.bookchapter__kicker { display: flex; align-items: center; gap: 8px; }
+.bookchapter__kicker span { font-family: var(--sans); font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink-2); }
+.bookchapter__page { margin-left: auto; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0; color: var(--ink-3); }
+.bookchapter__title { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.04em; }
+.bookchapter__sum { margin: 0 0 6px; font-size: 13.5px; color: var(--ink-2); }
+.bookentry { padding: 16px 0; border-top: 1px solid #efe8d8; }
+.bookentry:first-of-type { border-top: 0; }
+.bookentry__when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 12.5px; color: var(--ink-3); }
+.bookentry__when b { font-size: 14.5px; color: #8a6a2e; font-variant-numeric: tabular-nums; }
+.bookentry__done { padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.bookentry__title { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.035em; }
+.bookentry__body { margin: 0 0 8px; font-size: 14px; line-height: 1.66; color: var(--ink-2); }
+.bookentry__memo { margin: 0 0 10px; padding: 10px 12px; border-left: 3px solid #d8c9a4; background: #fbf6ea; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+.bookentry__memo b { margin-right: 6px; font-size: 11px; letter-spacing: .08em; color: #8a6a2e; }
+.bookentry__media { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bookmedia { margin: 0; overflow: hidden; border-radius: 8px; background: var(--fill); }
+.bookmedia img,
+.bookmedia video { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.bookmedia--empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; aspect-ratio: 1; font-size: 15px; color: var(--ink-3); }
+.bookmedia figcaption { padding: 4px 6px; font-size: 10.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bookclosing { text-align: center; padding: 34px 24px; }
+.bookclosing h2 { font-size: 20px; margin: 0 0 10px; }
+
+@media (min-width: 768px) {
+  .bookview__body { padding: 24px 20px 80px; }
+  .bookpage { padding: 34px 38px; }
+  .bookcover { padding: 64px 40px; }
+  .bookcover__title { font-size: 38px; }
+  .bookentry__media { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media print {
+  html, body { background: #fff !important; }
+  body > *:not(.bookview) { display: none !important; }
+  .bookview {
+    position: static !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  .bookview__bar { display: none !important; }
+  .bookview__body { max-width: none; margin: 0; padding: 0; }
+  .bookpage {
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 0 10mm !important;
+    margin: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  .bookpage:last-child { break-after: auto; page-break-after: auto; }
+  .bookcover { padding: 20mm 0 !important; text-align: center; }
+  .bookentry { break-inside: avoid; page-break-inside: avoid; }
+  .bookentry__media { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bookmedia img, .bookmedia video { aspect-ratio: 4 / 3; }
+}
+@page { margin: 14mm 12mm; }

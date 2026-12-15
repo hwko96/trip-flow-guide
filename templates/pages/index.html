@@ -132,6 +132,17 @@
       </p>
     </div>
 
+    <div class="quickacts" role="group" aria-label="빠른 실행">
+      <button class="quickacts__btn" type="button" data-sheet-open="filters">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+        가이드 필터
+      </button>
+      <button class="quickacts__btn quickacts__btn--solid" type="button" data-sheet-open="quick">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 6 12h4.5L10 20.5 18 11h-4.5z"/></svg>
+        코스 추천
+      </button>
+    </div>
+
     <div data-hub>
       <div class="filterbar">
         <div class="chips-scroll" role="group" aria-label="지역 필터">
@@ -228,18 +239,6 @@
     </ol>
   </div>
 </section>
-
-<!-- 모바일 엄지 독 — 하단에 붙어 있는 빠른 실행 -->
-<div class="dock" role="group" aria-label="빠른 실행">
-  <button class="dock__btn" type="button" data-sheet-open="filters">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
-    필터
-  </button>
-  <button class="dock__btn dock__btn--solid" type="button" data-sheet-open="quick">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 6 12h4.5L10 20.5 18 11h-4.5z"/></svg>
-    코스 추천
-  </button>
-</div>
 
 <!-- 바텀 시트: 필터 -->
 <div class="sheet-layer" data-sheet-layer="filters">

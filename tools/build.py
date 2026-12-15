@@ -449,7 +449,7 @@ def leg_block(leg: dict, leg_id: str, when: str = "", tip: str = "", time: str =
             </div>"""
 
 
-def day_block(day: dict, counter: dict, index: int) -> str:
+def day_block(day: dict, counter: dict, index: int, total: int = 1) -> str:
     steps_html = []
     for step_index, step in enumerate(day["steps"], start=1):
         step_id = f"{day['id']}-s{step_index}"
@@ -483,15 +483,23 @@ def day_block(day: dict, counter: dict, index: int) -> str:
           </li>""")
 
     summary = f'<p class="day__summary">{esc(day["summary"])}</p>' if day.get("summary") else ""
+    prev_attr = ' disabled aria-disabled="true"' if index <= 1 else ""
+    next_attr = ' disabled aria-disabled="true"' if index >= total else ""
+    pager = f"""<nav class="daypager" aria-label="일차 페이지 넘기기">
+          <button class="daypager__btn" type="button" data-day-pager="prev"{prev_attr}>이전 날</button>
+          <span class="daypager__pos">{index:02d} / {total:02d}</span>
+          <button class="daypager__btn" type="button" data-day-pager="next"{next_attr}>다음 날</button>
+        </nav>"""
     return f"""<section class="day" id="{esc(day['id'])}" data-day-index="{index}" data-day-label="{esc(day['label'])}" aria-labelledby="{esc(day['id'])}-h">
         <header class="day__head">
-          <p class="day__label">DAY {index:02d}<span>{esc(day['label'])}</span></p>
+          <p class="day__label">CHAPTER {index:02d}<span>{esc(day['label'])}</span><span class="day__page">p.{index:02d} / {total:02d}</span></p>
           <h2 id="{esc(day['id'])}-h">{esc(day['title'])}</h2>
           {summary}
         </header>
         <ol class="steps">
           {chr(10).join(steps_html)}
         </ol>
+        {pager}
       </section>"""
 
 
@@ -665,26 +673,81 @@ def route_map(guide: dict) -> str:
 
 
 def live_bar() -> str:
-    """모바일 하단 라이브 바 — 완료 · 시간 밀림 · 플랜B · 내 위치."""
+    """모바일 엄지 독 — 큰 버튼 두 개(완료 · 도구). 나머지 도구는 시트 안으로."""
     return """<div class="livebar" data-livebar aria-label="실시간 이동 대응">
-      <div class="livebar__head">
-        <p class="livebar__now"><span class="livebar__dot" aria-hidden="true"></span><b data-live-now>일정을 불러오는 중</b></p>
-        <p class="livebar__meta"><span data-live-progress>0/0 완료</span><span class="livebar__delay" data-live-delay hidden>지연 +0분</span></p>
-      </div>
-      <div class="livebar__acts">
-        <button type="button" class="livebar__btn livebar__btn--primary" data-live-done>완료</button>
-        <button type="button" class="livebar__btn" data-live-nearby hidden>주변</button>
-        <button type="button" class="livebar__btn" data-live-alarm hidden>알람</button>
-        <button type="button" class="livebar__btn" data-live-field hidden>기록</button>
-        <button type="button" class="livebar__btn" data-live-issue hidden>이슈</button>
-        <button type="button" class="livebar__btn" data-live-shift="15">+15분</button>
-        <button type="button" class="livebar__btn" data-live-shift="30">+30분</button>
-        <button type="button" class="livebar__btn" data-live-shift="60">+1시간</button>
-        <button type="button" class="livebar__btn" data-live-shift="0">원래대로</button>
-        <button type="button" class="livebar__btn" data-live-planb>플랜B</button>
-        <button type="button" class="livebar__btn" data-live-locate>내 위치</button>
+      <div class="livebar__dock">
+        <button type="button" class="livebar__primary" data-live-done aria-label="현재 단계를 완료로 표시">
+          <span class="livebar__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>
+          <span class="livebar__text">
+            <b class="livebar__now" data-live-now>일정을 불러오는 중</b>
+            <span class="livebar__meta"><span data-live-progress>0/0 완료</span><span class="livebar__delay" data-live-delay hidden>지연 +0분</span></span>
+          </span>
+        </button>
+        <button type="button" class="livebar__tools" data-sheet-open="tools" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h4M12 12h8M4 17h10M18 17h2"/><circle cx="15" cy="7" r="1.9"/><circle cx="10" cy="12" r="1.9"/><circle cx="16" cy="17" r="1.9"/></svg>
+          <span>도구</span>
+        </button>
       </div>
     </div>"""
+
+
+# 현장 도구 시트 — 라이브 바 오른쪽 ‘도구’ 버튼으로 엽니다 (guide · live · trip · planner 공통)
+TOOLS_SHEET = """
+<div class="sheet-layer" data-sheet-layer="tools">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--tools" role="dialog" aria-modal="true" aria-labelledby="tools-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">FIELD TOOLS<span>현장 도구</span></p>
+      <h2 id="tools-sheet-h">지금 필요한 것</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body">
+      <div class="toolgrid">
+        <button class="toolcard" type="button" data-live-nearby>
+          <span class="toolcard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+          <span class="toolcard__text"><b>주변 추천</b><small>지금 위치 기준 맛집·카페</small></span>
+        </button>
+        <button class="toolcard" type="button" data-live-alarm>
+          <span class="toolcard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v4.4l3 1.8"/></svg></span>
+          <span class="toolcard__text"><b>일정 알람</b><small>출발 10·15분 전 알림</small></span>
+        </button>
+        <button class="toolcard" type="button" data-live-field>
+          <span class="toolcard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/></svg></span>
+          <span class="toolcard__text"><b>현장 기록</b><small>체크인·실제 소요·메모</small></span>
+        </button>
+        <button class="toolcard" type="button" data-live-issue>
+          <span class="toolcard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 21 19H3z"/><path d="M12 10v4M12 16.6v.4"/></svg></span>
+          <span class="toolcard__text"><b>이슈 대응</b><small>우천·대기·휴무 → 대안</small></span>
+        </button>
+      </div>
+
+      <p class="sheet__label">일정이 밀렸을 때</p>
+      <div class="toolchips">
+        <button class="toolchip" type="button" data-live-shift="15">+15분</button>
+        <button class="toolchip" type="button" data-live-shift="30">+30분</button>
+        <button class="toolchip" type="button" data-live-shift="60">+1시간</button>
+        <button class="toolchip" type="button" data-live-shift="0">원래대로</button>
+      </div>
+
+      <p class="sheet__label">경로</p>
+      <div class="toolrows">
+        <button class="toolrow" type="button" data-live-planb>
+          <span class="toolrow__text"><b>플랜B</b><small>지금 구간을 다른 경로로 바꾸기</small></span>
+          <span class="toolrow__go" aria-hidden="true">›</span>
+        </button>
+        <button class="toolrow" type="button" data-live-locate>
+          <span class="toolrow__text"><b>내 위치 표시</b><small>지도에 지금 자리를 찍고 가까운 지점 찾기</small></span>
+          <span class="toolrow__go" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+    <div class="sheet__foot">
+      <button class="btn btn--line" type="button" data-sheet-close>닫기</button>
+    </div>
+  </section>
+</div>
+"""
 
 
 def guide_json(guide: dict) -> str:
@@ -863,6 +926,15 @@ def main() -> int:
     def page(name: str) -> str:
         return read(ROOT / "templates" / "pages" / f"{name}.html")
 
+    # 라이브 바가 있는 페이지에는 현장 도구 시트(도구 버튼이 여는 시트)를 함께 넣습니다.
+    TOOL_SHEET_PAGES = {"guide", "live", "trip", "planner"}
+
+    def page_with_tools(name: str) -> str:
+        body = page(name)
+        if name in TOOL_SHEET_PAGES:
+            body = body + TOOLS_SHEET
+        return body
+
     written = []
 
     def write(rel: str, content: str) -> None:
@@ -943,7 +1015,7 @@ def main() -> int:
     # 3. 가이드 상세
     for guide in guides:
         counter = {"n": 0}
-        blocks = [day_block(day, counter, index=i) for i, day in enumerate(guide["days"], start=1)]
+        blocks = [day_block(day, counter, index=i, total=len(guide["days"])) for i, day in enumerate(guide["days"], start=1)]
         if len(blocks) > 1:
             blocks.insert(1, ad_slot("articleMid", "inarticle"))
         day_blocks = "\n      ".join(blocks)
@@ -970,7 +1042,7 @@ def main() -> int:
             f'<span class="tag">{esc(guide["budget"])}</span>',
         ])
 
-        content = render(page("guide"), {
+        content = render(page_with_tools("guide"), {
             "SHORT_TITLE": esc(guide["shortTitle"]),
             "TITLE": esc(guide["title"]),
             "SUBTITLE": esc(guide.get("subtitle") or guide["summary"]),
@@ -1023,6 +1095,7 @@ def main() -> int:
                 '<script src="../js/transit-config.js" defer></script>\n'
                 '<script src="../js/transit-adapter.js" defer></script>\n'
                 '<script src="../js/live.js" defer></script>\n'
+                '<script src="../js/book.js" defer></script>\n'
                 '<script src="../js/guide.js" defer></script>\n'
                 '<script src="../js/places-data.js" defer></script>\n'
                 '<script src="../js/nearby.js" defer></script>\n'
@@ -1050,11 +1123,12 @@ def main() -> int:
         "DATELINE": today,
         "TABBAR": tabbar("plan", ""),
         "NAV": nav("planner", ""),
-        "CONTENT": render(page("planner"), {"GUIDES_JSON": guides_json(guides)}),
+        "CONTENT": render(page_with_tools("planner"), {"GUIDES_JSON": guides_json(guides)}),
         "EXTRA_SCRIPTS": (
             '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
             '<script src="js/trip-map.js" defer></script>\n'
             '<script src="js/live.js" defer></script>\n'
+                '<script src="js/book.js" defer></script>\n'
             '<script src="js/community-db.js" defer></script>\n'
             '<script src="js/community-ui.js" defer></script>\n'
             '<script src="js/planner.js" defer></script>'
@@ -1075,11 +1149,12 @@ def main() -> int:
         "DATELINE": today,
         "TABBAR": tabbar("plan", ""),
         "NAV": nav("planner", ""),
-        "CONTENT": render(page("live"), {}),
+        "CONTENT": render(page_with_tools("live"), {}),
         "EXTRA_SCRIPTS": (
             '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
             '<script src="js/trip-map.js" defer></script>\n'
             '<script src="js/live.js" defer></script>\n'
+                '<script src="js/book.js" defer></script>\n'
             '<script src="js/live-page.js" defer></script>\n'
             '<script src="js/places-data.js" defer></script>\n'
             '<script src="js/nearby.js" defer></script>\n'
@@ -1128,11 +1203,12 @@ def main() -> int:
         "DATELINE": today,
         "TABBAR": tabbar("community", ""),
         "NAV": nav("community", ""),
-        "CONTENT": render(page("trip"), {}),
+        "CONTENT": render(page_with_tools("trip"), {}),
         "EXTRA_SCRIPTS": (
             '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
             '<script src="js/trip-map.js" defer></script>\n'
             '<script src="js/live.js" defer></script>\n'
+                '<script src="js/book.js" defer></script>\n'
             '<script src="js/community-db.js" defer></script>\n'
             '<script src="js/community-ui.js" defer></script>\n'
             '<script src="js/trip-page.js" defer></script>'

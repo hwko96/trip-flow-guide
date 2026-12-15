@@ -27,6 +27,114 @@
   var data = { entries: {}, changes: [], all: {} };
   var refs = {};
 
+  /* 사진 · 영상 — 데모 모드에서는 이 브라우저(localStorage)에만 보관합니다.
+     · 작은 이미지(<= 180KB)는 dataURL로 저장해 새로고침 뒤에도 남습니다.
+     · 영상·큰 이미지는 이름·형식·크기만 남기고, 이번 세션에서는 objectURL로 미리 봅니다.
+     · Supabase Storage(또는 S3)를 연결하면 item.url 을 업로드 주소로 바꾸면 됩니다. */
+  var MEDIA_LIMIT = 6;
+  var INLINE_MAX = 180 * 1024;
+  var blobUrls = {};
+
+  function mediaList(step) {
+    var e = entry(step);
+    if (!Array.isArray(e.media)) e.media = (step.media || []).slice();
+    return e.media;
+  }
+  function mediaUrl(item) { return item.url || blobUrls[item.id] || ''; }
+  function isVideoItem(item) { return /^video\//.test(item.type || ''); }
+
+  function mediaStrip(step) {
+    var list = (step.media && step.media.length) ? step.media : [];
+    if (!list.length) return '';
+    return '<div class="step__media" data-step-media>'
+      + list.slice(0, MEDIA_LIMIT).map(function (item) {
+          var url = mediaUrl(item);
+          if (!url) {
+            return '<span class="stepmedia__tile stepmedia__tile--file" title="' + esc(item.name) + '">'
+              + (isVideoItem(item) ? '▷' : '□') + '</span>';
+          }
+          if (isVideoItem(item)) {
+            return '<span class="stepmedia__tile"><video src="' + esc(url) + '" muted playsinline preload="metadata"></video>'
+              + '<i class="stepmedia__play" aria-hidden="true">▷</i></span>';
+          }
+          return '<span class="stepmedia__tile"><img src="' + esc(url) + '" alt="' + esc(item.name || '여행 사진') + '" loading="lazy"></span>';
+        }).join('')
+      + '</div>';
+  }
+
+  function mediaTiles(step) {
+    var list = (step.media || []);
+    if (!list.length) return '<p class="fieldempty">아직 담은 사진이 없습니다.</p>';
+    return list.map(function (item) {
+      var url = mediaUrl(item);
+      var inner = url
+        ? (isVideoItem(item)
+            ? '<video src="' + esc(url) + '" muted playsinline preload="metadata"></video>'
+            : '<img src="' + esc(url) + '" alt="' + esc(item.name || '여행 사진') + '" loading="lazy">')
+        : '<span class="mediaitem__empty">' + (isVideoItem(item) ? '▷' : '□') + '<b>' + esc(item.name || '') + '</b></span>';
+      return '<figure class="mediaitem">' + inner
+        + '<button class="mediaitem__del" type="button" data-media-remove="' + esc(item.id) + '" aria-label="이 사진 빼기">×</button>'
+        + '</figure>';
+    }).join('');
+  }
+
+  function attachMedia(step, files) {
+    if (!step || !files || !files.length) return;
+    var list = mediaList(step);
+    var room = MEDIA_LIMIT - list.length;
+    if (room <= 0) { toast('한 단계에 사진은 ' + MEDIA_LIMIT + '개까지 담을 수 있습니다', 'warn'); return; }
+    var picked = Array.prototype.slice.call(files, 0, room);
+    picked.forEach(function (file) {
+      var item = {
+        id: 'md-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4),
+        name: file.name || '파일',
+        type: file.type || '',
+        size: file.size || 0,
+        at: Date.now(),
+        url: ''
+      };
+      list.push(item);
+      if (/^image\//.test(item.type) && item.size <= INLINE_MAX) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          item.url = String(reader.result || '');
+          save();
+          refreshMedia(step);
+          decorate();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        try { blobUrls[item.id] = URL.createObjectURL(file); } catch (e) { /* 무시 */ }
+      }
+    });
+    step.media = list;
+    save();
+    refreshMedia(step);
+    decorate();
+    toast(picked.length + '개 담았습니다 · 이 브라우저에 보관 중');
+  }
+
+  function removeMedia(step, id) {
+    if (!step) return;
+    var list = mediaList(step).filter(function (item) { return item.id !== id; });
+    var e = entry(step);
+    e.media = list;
+    step.media = list;
+    save();
+    refreshMedia(step);
+    decorate();
+    toast('사진을 뺐습니다');
+  }
+
+  /* 시트 전체를 다시 그리지 않고 사진 칸만 갱신합니다 */
+  function refreshMedia(step) {
+    if (!refs.recordBody || !step) return;
+    var grid = refs.recordBody.querySelector('[data-media-grid]');
+    if (grid) grid.innerHTML = mediaTiles(step);
+    var count = refs.recordBody.querySelector('[data-media-count]');
+    if (count) count.textContent = String((step.media || []).length);
+  }
+
   /* ---------------- 유틸 ---------------- */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function toMin(value) {
@@ -116,6 +224,7 @@
       step.checkedAt = e.checkedAt || null;
       if (e.checkedAt) step.done = true;
       if (e.time) step.time = e.time;
+      if (e.media && e.media.length) step.media = e.media;
     });
     if (changed && c.sync) c.sync();
   }
@@ -176,6 +285,16 @@
         else { note.hidden = true; note.textContent = ''; }
       }
       node.setAttribute('data-field-state', step.status || '');
+
+      /* 단계 카드에 사진 · 영상 미리보기 줄 */
+      var main = node.querySelector('.step__main');
+      if (main) {
+        var strip = main.querySelector('[data-step-media]');
+        var stripHtml = mediaStrip(step);
+        if (!stripHtml && strip) strip.remove();
+        else if (stripHtml && strip) strip.outerHTML = stripHtml;
+        else if (stripHtml) main.insertAdjacentHTML('beforeend', stripHtml);
+      }
     });
   }
 
@@ -492,6 +611,16 @@
       + '<span class="fieldhint">저장한 기록은 이 브라우저에만 남습니다</span></div></section>';
 
     html += '<section class="fieldblock">'
+      + '<h3 class="fieldblock__h">사진 · 영상 <span data-media-count>' + (step.media || []).length + '</span></h3>'
+      + '<label class="mediaadd">'
+      + '<span class="mediaadd__ico" aria-hidden="true">＋</span><span>사진 · 영상 추가</span>'
+      + '<input type="file" accept="image/*,video/*" multiple data-field-media>'
+      + '</label>'
+      + '<div class="mediagrid" data-media-grid>' + mediaTiles(step) + '</div>'
+      + '<p class="fieldhint">데모 모드에서는 이 브라우저에만 보관합니다(작은 사진은 새로고침해도 남습니다). Supabase 저장소를 연결하면 사진·영상이 클라우드에 올라가 여행기와 여행북에 함께 담깁니다.</p>'
+      + '</section>';
+
+    html += '<section class="fieldblock">'
       + '<h3 class="fieldblock__h">출발 시각</h3>'
       + '<div class="fieldbtns">'
       + '<input class="fieldtime" type="time" data-field-timetime value="' + esc(step.time) + '">'
@@ -518,8 +647,9 @@
       + '<div class="fieldbtns">'
       + '<button type="button" class="fieldbtn fieldbtn--solid" data-field-export>JSON 내려받기</button>'
       + '<button type="button" class="fieldbtn" data-field-copy>요약 복사</button>'
+      + '<button type="button" class="fieldbtn fieldbtn--book" data-book-preview>여행북 미리보기</button>'
       + '</div>'
-      + '<p class="fieldhint">여행기로 옮겨 쓸 수 있게 일정·실제 시각·메모·변경 사유를 담습니다.</p></section>';
+      + '<p class="fieldhint">기록한 일정·사진을 책처럼 엮어 인쇄하거나 PDF로 저장할 수 있습니다.</p></section>';
 
     refs.recordBody.innerHTML = html;
     if (refs.recordMeta) refs.recordMeta.textContent = dayLabel + ' · 현장 기록';
@@ -665,6 +795,9 @@
               checkedAt: step.checkedAt ? new Date(step.checkedAt).toISOString() : null,
               actualMin: step.actualMin != null ? step.actualMin : null,
               note: step.note || '',
+              media: (step.media || []).map(function (m) {
+                return { name: m.name, type: m.type, size: m.size, at: new Date(m.at).toISOString(), embedded: !!m.url };
+              }),
               place: step.place ? { name: step.place.name, lat: step.place.lat, lng: step.place.lng } : null,
               leg: step.leg ? {
                 from: step.leg.from && step.leg.from.name,
@@ -834,8 +967,22 @@
       }
       if (t.closest('[data-field-export]')) { exportJson(); return; }
       if (t.closest('[data-field-copy]')) { copySummary(); return; }
+      if (t.closest('[data-book-preview]')) {
+        if (window.TripBook) window.TripBook.open(controller() && controller().plan);
+        return;
+      }
+      var mediaDel = t.closest('[data-media-remove]');
+      if (mediaDel) { removeMedia(state.step, mediaDel.getAttribute('data-media-remove')); return; }
       var undoBtn = t.closest('[data-change-undo]');
       if (undoBtn) { undoChange(undoBtn.getAttribute('data-change-undo')); return; }
+    });
+
+    // 사진 · 영상 담기
+    document.addEventListener('change', function (e) {
+      var input = e.target && e.target.closest ? e.target.closest('[data-field-media]') : null;
+      if (!input || !state.step) return;
+      attachMedia(state.step, input.files);
+      input.value = '';
     });
 
     // 직접 입력한 실제 소요(분)

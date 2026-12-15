@@ -161,6 +161,61 @@
   </section>
 </div>
 
+<div class="sheet-layer" data-sheet-layer="tools">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--tools" role="dialog" aria-modal="true" aria-labelledby="tools-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">FIELD TOOLS<span>현장 도구</span></p>
+      <h2 id="tools-sheet-h">지금 필요한 것</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body">
+      <div class="toolgrid">
+        <button class="toolcard" type="button" data-live-nearby>
+          <span class="toolcard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+          <span class="toolcard__text"><b>주변 추천</b><small>지금 위치 기준 맛집·카페</small></span>
+        </button>
+        <button class="toolcard" type="button" data-live-alarm>
+          <span class="toolcard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v4.4l3 1.8"/></svg></span>
+          <span class="toolcard__text"><b>일정 알람</b><small>출발 10·15분 전 알림</small></span>
+        </button>
+        <button class="toolcard" type="button" data-live-field>
+          <span class="toolcard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/></svg></span>
+          <span class="toolcard__text"><b>현장 기록</b><small>체크인·실제 소요·메모</small></span>
+        </button>
+        <button class="toolcard" type="button" data-live-issue>
+          <span class="toolcard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 21 19H3z"/><path d="M12 10v4M12 16.6v.4"/></svg></span>
+          <span class="toolcard__text"><b>이슈 대응</b><small>우천·대기·휴무 → 대안</small></span>
+        </button>
+      </div>
+
+      <p class="sheet__label">일정이 밀렸을 때</p>
+      <div class="toolchips">
+        <button class="toolchip" type="button" data-live-shift="15">+15분</button>
+        <button class="toolchip" type="button" data-live-shift="30">+30분</button>
+        <button class="toolchip" type="button" data-live-shift="60">+1시간</button>
+        <button class="toolchip" type="button" data-live-shift="0">원래대로</button>
+      </div>
+
+      <p class="sheet__label">경로</p>
+      <div class="toolrows">
+        <button class="toolrow" type="button" data-live-planb>
+          <span class="toolrow__text"><b>플랜B</b><small>지금 구간을 다른 경로로 바꾸기</small></span>
+          <span class="toolrow__go" aria-hidden="true">›</span>
+        </button>
+        <button class="toolrow" type="button" data-live-locate>
+          <span class="toolrow__text"><b>내 위치 표시</b><small>지도에 지금 자리를 찍고 가까운 지점 찾기</small></span>
+          <span class="toolrow__go" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+    <div class="sheet__foot">
+      <button class="btn btn--line" type="button" data-sheet-close>닫기</button>
+    </div>
+  </section>
+</div>
+
 </main>
 <footer class="site-footer">
   <div class="container">
@@ -212,6 +267,7 @@
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="js/trip-map.js" defer></script>
 <script src="js/live.js" defer></script>
+<script src="js/book.js" defer></script>
 <script src="js/live-page.js" defer></script>
 <script src="js/places-data.js" defer></script>
 <script src="js/nearby.js" defer></script>

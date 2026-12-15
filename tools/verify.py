@@ -618,7 +618,8 @@ def main() -> int:
                       and "124, 42, 30" in stamped["ribbon"] and "124, 42, 30" not in stamped["ribbon2"],
                       stamped)
                 mpage.click("[data-app-prev]")
-                mpage.wait_for_timeout(2200)
+                mpage.wait_for_timeout(700)
+                mpage.evaluate("() => document.querySelectorAll('.livetoast').forEach(e => e.remove())")
                 mpage.screenshot(path=str(SHOTS / "book-stamped-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "book-stamped-mobile.png"))
 

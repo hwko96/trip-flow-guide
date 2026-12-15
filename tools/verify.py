@@ -21,7 +21,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = Path(os.environ.get("SHOT_DIR") or "/workspace/downloads/tripflow-screens-v5")
+SHOTS = Path(os.environ.get("SHOT_DIR") or "/workspace/downloads/tripflow-screens-v6")
 PORT = 8791
 
 DESKTOP = {"width": 1280, "height": 800}
@@ -78,6 +78,8 @@ def collect(page, bucket, label):
     page.on("console", lambda msg: bucket["console"].append((label, msg.type, msg.text)))
     page.on("pageerror", lambda err: bucket["pageerror"].append((label, str(err))))
     page.on("requestfailed", lambda req: bucket["failed"].append((label, req.url, req.failure)))
+    page.on("response", lambda resp: bucket["bad"].append((label, resp.status, resp.url))
+            if resp.status >= 400 else None)
 
 
 def overflow(page):
@@ -101,7 +103,7 @@ def main() -> int:
     SHOTS.mkdir(parents=True, exist_ok=True)
     httpd = serve()
     base = f"http://127.0.0.1:{PORT}"
-    bucket = {"console": [], "pageerror": [], "failed": []}
+    bucket = {"console": [], "pageerror": [], "failed": [], "bad": []}
     report = {"overflow": [], "checks": [], "shots": []}
 
     def check(name, ok, detail=""):
@@ -141,6 +143,13 @@ def main() -> int:
                     "    h: c.getBoundingClientRect().height }; }"
                 )
                 check("가이드 데스크톱 지도 렌더", info["leaflet"] and info["pins"] > 0 and info["lines"] > 0, info)
+                desktop_near = page.evaluate(
+                    "() => { const host = document.querySelector('[data-nearby-host]');"
+                    "  return { host: !!host, display: host ? getComputedStyle(host).display : 'none',"
+                    "   cards: document.querySelectorAll('.nearcard').length } }"
+                )
+                check("데스크톱에서는 주변 추천 숨김(매거진 판면 유지)",
+                      desktop_near["host"] and desktop_near["display"] == "none", desktop_near)
                 page.query_selector("[data-routemap]").screenshot(path=str(SHOTS / "guide-jeju-map-desktop.png"))
                 report["shots"].append(str(SHOTS / "guide-jeju-map-desktop.png"))
 
@@ -403,6 +412,328 @@ def main() -> int:
                 mpage.wait_for_timeout(700)
                 expanded = mpage.evaluate("() => Math.round(document.querySelector('[data-map-canvas]').getBoundingClientRect().height)")
                 check("지도 펼치기(>300)", expanded > 300, expanded)
+                mpage.click("[data-map-expand]")
+                mpage.wait_for_timeout(500)
+
+                # ---------- GPS 주변 추천 · 시간대별 필터 ----------
+                mctx.set_geolocation({"latitude": 33.4600, "longitude": 126.9250})
+                mpage.goto(f"{base}/guides/jeju-east.html", wait_until="load")
+                mpage.wait_for_timeout(2800)
+                near = mpage.evaluate(
+                    "() => { const s = document.querySelector('[data-nearby]');"
+                    "  return { section: !!s, where: (document.querySelector('[data-near-where]')||{}).textContent || '',"
+                    "   state: (document.querySelector('[data-near-state]')||{}).textContent || '',"
+                    "   cards: document.querySelectorAll('.nearcard').length,"
+                    "   pins: document.querySelectorAll('.rm-near').length,"
+                    "   slots: document.querySelectorAll('[data-near-slot]').length,"
+                    "   first: (document.querySelector('.nearcard__name')||{}).textContent || '',"
+                    "   dist: (document.querySelector('.nearcard__dist')||{}).textContent || '',"
+                    "   btn: !!document.querySelector('[data-live-nearby]:not([hidden])'),"
+                    "   alarmBtn: !!document.querySelector('[data-live-alarm]:not([hidden])') }; }"
+                )
+                check("GPS 주변 추천 섹션(GPS·카드·지도 핀)",
+                      near["section"] and near["cards"] >= 4 and near["pins"] >= 4 and near["slots"] == 6
+                      and "GPS" in near["state"] and "내 위치" in near["where"], near)
+                check("거리·도보 시간 표시", "m" in near["dist"] and "도보" in near["dist"], near["dist"])
+                check("라이브 바 주변·알람 버튼", near["btn"] and near["alarmBtn"])
+                mpage.evaluate("() => { const s = document.querySelector('[data-nearby]');"
+                              " window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 62); }")
+                mpage.wait_for_timeout(500)
+                mpage.screenshot(path=str(SHOTS / "nearby-section-mobile.png"))
+                report["shots"].append(str(SHOTS / "nearby-section-mobile.png"))
+
+                # 시간대 수동 전환
+                mpage.click("[data-near-slot='evening']")
+                mpage.wait_for_timeout(700)
+                evening = mpage.evaluate(
+                    "() => ({ pressed: document.querySelector('[data-near-slot=\"evening\"]').getAttribute('aria-pressed'),"
+                    "  where: (document.querySelector('[data-near-where]')||{}).textContent || '',"
+                    "  states: Array.from(document.querySelectorAll('.nearcard__state')).map(e => e.textContent),"
+                    "  first: (document.querySelector('.nearcard__name')||{}).textContent || '' })"
+                )
+                check("시간대 전환(저녁) → 카드 갱신",
+                      evening["pressed"] == "true" and "저녁" in evening["where"]
+                      and all("저녁" in s for s in evening["states"]) and evening["first"] != near["first"],
+                      {"where": evening["where"], "first": evening["first"]})
+                mpage.screenshot(path=str(SHOTS / "nearby-evening-mobile.png"))
+                report["shots"].append(str(SHOTS / "nearby-evening-mobile.png"))
+                mpage.click("[data-near-slot='auto']")
+                mpage.wait_for_timeout(500)
+
+                # 전체 시트 · 종류 필터
+                mpage.click("[data-near-all]")
+                mpage.wait_for_timeout(800)
+                sheet = mpage.evaluate(
+                    "() => ({ open: !!document.querySelector('[data-sheet-layer=\"nearby\"][data-open=\"true\"]'),"
+                    "  rows: document.querySelectorAll('.nearrow').length,"
+                    "  filters: document.querySelectorAll('[data-near-filter]').length })"
+                )
+                check("주변 추천 전체 시트", sheet["open"] and sheet["rows"] >= 10 and sheet["filters"] == 5, sheet)
+                mpage.screenshot(path=str(SHOTS / "nearby-sheet-mobile.png"))
+                report["shots"].append(str(SHOTS / "nearby-sheet-mobile.png"))
+                mpage.click("[data-near-filter='맛집']")
+                mpage.wait_for_timeout(600)
+                food = mpage.evaluate("() => document.querySelectorAll('.nearrow').length")
+                check("종류 필터(맛집)", 0 < food < sheet["rows"], {"before": sheet["rows"], "after": food})
+                mpage.click("[data-near-filter='전체']")
+                mpage.wait_for_timeout(400)
+                mpage.keyboard.press("Escape")
+                mpage.wait_for_timeout(500)
+
+                # 일정에 추가 → 타임라인·지도 경로 반영
+                before_steps = mpage.evaluate("() => document.querySelectorAll('.step[data-step-id]').length")
+                before_lines = mpage.evaluate("() => document.querySelectorAll('path.rm-line').length")
+                mpage.click("[data-near-add]")
+                mpage.wait_for_timeout(1400)
+                added = mpage.evaluate(
+                    "() => { const node = document.querySelector('.step[data-step-id^=\"nb-\"]');"
+                    "  const steps = Array.from(document.querySelectorAll('.day[data-day-index=\"1\"] .step'));"
+                    "  const i = node ? steps.indexOf(node) : -1;"
+                    "  return { exists: !!node, index: i,"
+                    "   times: steps.map(s => s.getAttribute('data-step-time')),"
+                    "   title: node ? node.querySelector('.step__title').textContent : '',"
+                    "   leg: node ? !!node.querySelector('[data-leg-id]') : false,"
+                    "   steps: document.querySelectorAll('.step[data-step-id]').length,"
+                    "   lines: document.querySelectorAll('path.rm-line').length,"
+                    "   current: (document.querySelector('[data-live-progress]')||{}).textContent || '' }; }"
+                )
+                ordered = False
+                if 0 <= added["index"] < len(added["times"]):
+                    prev_t = added["times"][added["index"] - 1] if added["index"] > 0 else "00:00"
+                    next_t = added["times"][added["index"] + 1] if added["index"] + 1 < len(added["times"]) else "99:99"
+                    me = added["times"][added["index"]]
+                    ordered = prev_t <= me <= next_t
+                check("추천 스팟 일정에 추가(시간표 순서 유지)",
+                      added["exists"] and added["leg"] and added["steps"] == before_steps + 1 and ordered,
+                      {"title": added["title"], "index": added["index"], "times": added["times"][:6]})
+                check("일정 추가 시 지도 경로 갱신", added["lines"] > before_lines,
+                      {"before": before_lines, "after": added["lines"]})
+                mpage.evaluate("() => { const s = document.querySelector('.step[data-step-id^=\"nb-\"]');"
+                              " if (s) window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 150); }")
+                mpage.wait_for_timeout(600)
+                mpage.screenshot(path=str(SHOTS / "nearby-added-mobile.png"))
+                report["shots"].append(str(SHOTS / "nearby-added-mobile.png"))
+
+                # ---------- 일정 알람 ----------
+                mctx.grant_permissions(["notifications"], origin=base)
+                mpage.click("[data-live-alarm]")
+                mpage.wait_for_timeout(800)
+                alarm = mpage.evaluate(
+                    "() => ({ open: !!document.querySelector('[data-sheet-layer=\"alarm\"][data-open=\"true\"]'),"
+                    "  steps: document.querySelectorAll('.alarmstep').length,"
+                    "  leads: document.querySelectorAll('.alarmstep [data-alarm-lead]').length,"
+                    "  quick: document.querySelectorAll('[data-alarm-in]').length,"
+                    "  perm: window.Notification ? Notification.permission : 'none' })"
+                )
+                check("알람 시트(다음 일정·10/15분·정시)",
+                      alarm["open"] and alarm["steps"] >= 3 and alarm["leads"] >= 12 and alarm["quick"] == 4, alarm)
+                mpage.screenshot(path=str(SHOTS / "alarm-sheet-mobile.png"))
+                report["shots"].append(str(SHOTS / "alarm-sheet-mobile.png"))
+
+                mpage.click(".alarmstep [data-alarm-lead='10']")
+                mpage.wait_for_timeout(600)
+                saved = mpage.evaluate("() => JSON.parse(localStorage.getItem('tripflow_alarms_v1') || '[]')")
+                pressed = mpage.evaluate("() => document.querySelector('.alarmstep [data-alarm-lead=\"10\"]').getAttribute('aria-pressed')")
+                check("출발 알람 예약(10분 전)", len(saved) == 1 and saved[0]["lead"] == 10 and pressed == "true",
+                      {"saved": saved[0] if saved else None})
+                mpage.screenshot(path=str(SHOTS / "alarm-set-mobile.png"))
+                report["shots"].append(str(SHOTS / "alarm-set-mobile.png"))
+
+                # 끄기 토글
+                mpage.click(".alarmstep [data-alarm-lead='off']")
+                mpage.wait_for_timeout(500)
+                cleared = mpage.evaluate("() => JSON.parse(localStorage.getItem('tripflow_alarms_v1') || '[]').length")
+                check("알람 끄기(끔)", cleared == 0, cleared)
+
+                # 울림 — 예약 시각을 지나게 만들어 스케줄러가 배너·알림을 띄우는지
+                mpage.click("[data-alarm-in='5']")
+                mpage.wait_for_timeout(500)
+                mpage.evaluate("() => { const a = window.TripAlarm.list().find(x => x.kind === 'timer');"
+                              " if (a) { a.at = Date.now() - 1000; } window.TripAlarm._tick(); }")
+                mpage.wait_for_timeout(900)
+                fired = mpage.evaluate(
+                    "() => ({ banner: !!document.querySelector('.alarmbanner:not([hidden])'),"
+                    "  text: (document.querySelector('[data-alarm-banner-text]')||{}).textContent || '',"
+                    "  fired: (window.TripAlarm.list().filter(a => a.fired) || []).length })"
+                )
+                check("알람 울림(배너 + 기록)", fired["banner"] and "5분" in fired["text"] and fired["fired"] >= 1, fired)
+                mpage.screenshot(path=str(SHOTS / "alarm-fired-mobile.png"))
+                report["shots"].append(str(SHOTS / "alarm-fired-mobile.png"))
+                mpage.click("[data-alarm-banner-close]")
+                mpage.keyboard.press("Escape")
+                mpage.wait_for_timeout(400)
+
+                # ---------- 현장 기록 · 이슈 대응 ----------
+                mpage.goto(f"{base}/guides/jeju-east.html", wait_until="load")
+                mpage.wait_for_timeout(2800)
+                mpage.evaluate("() => localStorage.removeItem('tripflow_field_v1')")
+                mpage.reload(wait_until="load")
+                mpage.wait_for_timeout(2600)
+                rows = mpage.evaluate(
+                    "() => ({ rows: document.querySelectorAll('[data-field-row]').length,"
+                    "  steps: document.querySelectorAll('.step[data-step-id]').length,"
+                    "  fieldBtn: !!document.querySelector('[data-live-field]:not([hidden])'),"
+                    "  issueBtn: !!document.querySelector('[data-live-issue]:not([hidden])') })"
+                )
+                check("단계마다 현장 기록·이슈 버튼",
+                      rows["rows"] == rows["steps"] and rows["fieldBtn"] and rows["issueBtn"], rows)
+
+                # 체크인 + 실제 소요 + 메모
+                mpage.evaluate("() => window.TripField.openRecord('day1-s2')")
+                mpage.wait_for_timeout(600)
+                mpage.click("[data-field-done]")
+                mpage.wait_for_timeout(500)
+                mpage.click("[data-field-actual='20']")
+                mpage.wait_for_timeout(400)
+                mpage.fill("[data-field-memo]", "버스가 일찍 와서 10분 단축")
+                mpage.click("[data-field-memosave]")
+                mpage.wait_for_timeout(500)
+                saved = mpage.evaluate(
+                    "() => ({ log: JSON.parse(localStorage.getItem('tripflow_field_v1') || '{}'),"
+                    "  stamp: (document.querySelector('.step[data-step-id=\"day1-s2\"] .step__stamp')||{}).textContent || '',"
+                    "  note: (document.querySelector('.step[data-step-id=\"day1-s2\"] .step__notelive')||{}).textContent || '',"
+                    "  done: document.querySelector('.step[data-step-id=\"day1-s2\"]').classList.contains('is-done') })"
+                )
+                bucket_log = list(saved["log"].values())[0] if saved["log"] else {}
+                entry = (bucket_log.get("entries") or {}).get("day1-s2", {})
+                check("체크인·실제 소요·메모 기록",
+                      bool(entry.get("checkedAt")) and entry.get("actualMin") == 20
+                      and entry.get("note") == "버스가 일찍 와서 10분 단축"
+                      and "체크인" in saved["stamp"] and "10분 단축" in saved["note"] and saved["done"],
+                      {"entry": entry, "stamp": saved["stamp"]})
+                mpage.screenshot(path=str(SHOTS / "field-record-mobile.png"))
+                report["shots"].append(str(SHOTS / "field-record-mobile.png"))
+
+                # 내보내기(JSON)
+                with mpage.expect_download() as dl_info:
+                    mpage.click("[data-field-export]")
+                download = dl_info.value
+                export_path = Path("/workspace/.tmp") / download.suggested_filename
+                export_path.parent.mkdir(parents=True, exist_ok=True)
+                download.save_as(str(export_path))
+                exported = json.loads(export_path.read_text(encoding="utf-8"))
+                check("현장 기록 JSON 내보내기",
+                      exported.get("kind") == "field-log" and exported["days"][0]["steps"][1]["actualMin"] == 20
+                      and exported["days"][0]["steps"][1]["note"], {"file": export_path.name})
+                mpage.keyboard.press("Escape")
+                mpage.wait_for_timeout(2200)
+
+                # 이슈 → 우천 대안 → 교체
+                mpage.evaluate("() => window.TripField.openIssue('day1-s3')")
+                mpage.wait_for_timeout(600)
+                issue_sheet = mpage.evaluate(
+                    "() => ({ open: !!document.querySelector('[data-sheet-layer=\"issue\"][data-open=\"true\"]'),"
+                    "  chips: Array.from(document.querySelectorAll('[data-issue]')).map(b => b.textContent) })"
+                )
+                check("이슈 시트 프리셋",
+                      issue_sheet["open"] and len(issue_sheet["chips"]) == 4
+                      and "날씨·우천" in issue_sheet["chips"] and "휴무·대기 김" in issue_sheet["chips"], issue_sheet)
+                mpage.click("[data-issue='rain']")
+                mpage.wait_for_timeout(700)
+                alts = mpage.evaluate(
+                    "() => Array.from(document.querySelectorAll('.altpick')).map(a => ({"
+                    "  name: a.querySelector('.altpick__name').textContent,"
+                    "  fit: a.querySelector('.altpick__fit').textContent,"
+                    "  indoor: a.querySelector('.altpick__fit').textContent.indexOf('실내') >= 0 }))"
+                )
+                check("우천 이슈 → 실내 대안 추천", len(alts) >= 3 and alts[0]["indoor"], alts[:3])
+                mpage.screenshot(path=str(SHOTS / "issue-alternatives-mobile.png"))
+                report["shots"].append(str(SHOTS / "issue-alternatives-mobile.png"))
+
+                before_swap = mpage.evaluate(
+                    "() => { const c = window.TripLive.controller; const d = c.plan.days[0];"
+                    "  return { title: d.steps[2].title, times: d.steps.map(s => s.time).slice(0, 5),"
+                    "   lines: document.querySelectorAll('path.rm-line').length }; }"
+                )
+                mpage.click("[data-alt-swap]")
+                mpage.wait_for_timeout(1400)
+                after_swap = mpage.evaluate(
+                    "() => { const c = window.TripLive.controller; const d = c.plan.days[0]; const s = d.steps[2];"
+                    "  const node = document.querySelector('.step[data-step-id=\"day1-s3\"]');"
+                    "  return { title: s.title, status: s.status, times: d.steps.map(x => x.time).slice(0, 5),"
+                    "   chip: (node.querySelector('.fstatus:not([hidden])')||{}).textContent || '',"
+                    "   legTo: node.querySelector('.leg__path b:last-child') ? node.querySelector('.leg__path b:last-child').textContent : '',"
+                    "   lines: document.querySelectorAll('path.rm-line').length,"
+                    "   changes: window.TripField.changes().length }; }"
+                )
+                check("대안으로 교체 → 상태·이후 시각 갱신",
+                      after_swap["title"] != before_swap["title"] and after_swap["status"] == "replaced"
+                      and after_swap["chip"] == "대체됨" and after_swap["legTo"] == after_swap["title"]
+                      and after_swap["times"][3] != before_swap["times"][3] and after_swap["changes"] == 1,
+                      {"before": before_swap["title"], "after": after_swap["title"],
+                       "timesBefore": before_swap["times"], "timesAfter": after_swap["times"]})
+                check("교체 후 지도 경로 갱신", after_swap["lines"] >= before_swap["lines"],
+                      {"before": before_swap["lines"], "after": after_swap["lines"]})
+                mpage.evaluate(
+                    "() => { const s = document.querySelector('.step[data-step-id=\"day1-s3\"]');"
+                    " if (s) window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 120); }"
+                )
+                mpage.wait_for_timeout(1900)
+                mpage.screenshot(path=str(SHOTS / "issue-swapped-mobile.png"))
+                report["shots"].append(str(SHOTS / "issue-swapped-mobile.png"))
+
+                # 건너뛰기 → 이후 시각 당겨짐
+                before_skip = mpage.evaluate(
+                    "() => { const d = window.TripLive.controller.plan.days[0]; return d.steps.map(s => s.time).slice(0, 6); }"
+                )
+                mpage.evaluate("() => window.TripField.openIssue('day1-s4')")
+                mpage.wait_for_timeout(600)
+                mpage.click("[data-issue-skip]")
+                mpage.wait_for_timeout(1200)
+                after_skip = mpage.evaluate(
+                    "() => { const c = window.TripLive.controller; const d = c.plan.days[0];"
+                    "  return { status: d.steps[3].status, done: d.steps[3].done, times: d.steps.map(s => s.time).slice(0, 6),"
+                    "   chip: (document.querySelector('.step[data-step-id=\"day1-s4\"] .fstatus:not([hidden])')||{}).textContent || '' }; }"
+                )
+                check("일정 건너뛰기 → 이후 시각 당김",
+                      after_skip["status"] == "skipped" and after_skip["done"] and after_skip["chip"] == "건너뜀"
+                      and after_skip["times"][4] != before_skip[4],
+                      {"before": before_skip[:5], "after": after_skip["times"][:5]})
+
+                # 변경 이력 · 되돌리기
+                mpage.evaluate("() => window.TripField.openRecord('day1-s4')")
+                mpage.wait_for_timeout(600)
+                history = mpage.evaluate("() => document.querySelectorAll('.changeitem').length")
+                check("변경 이력 표시", history >= 1, history)
+                mpage.screenshot(path=str(SHOTS / "field-history-mobile.png"))
+                report["shots"].append(str(SHOTS / "field-history-mobile.png"))
+                mpage.click("[data-change-undo]")
+                mpage.wait_for_timeout(900)
+                undone = mpage.evaluate(
+                    "() => { const d = window.TripLive.controller.plan.days[0];"
+                    "  return { status: d.steps[3].status, done: d.steps[3].done, times: d.steps.map(s => s.time).slice(0, 6) }; }"
+                )
+                check("변경 되돌리기", undone["status"] != "skipped" and undone["times"][4] == before_skip[4],
+                      {"status": undone["status"], "times": undone["times"][:5]})
+                mpage.keyboard.press("Escape")
+                mpage.wait_for_timeout(400)
+
+                # ---------- GPS 거부 → 기준점 대체 ----------
+                fb_ctx = browser.new_context(viewport=MOBILE, device_scale_factor=2, is_mobile=True, has_touch=True)
+                fb_page = fb_ctx.new_page()
+                collect(fb_page, bucket, "gps-fallback")
+                fb_page.goto(f"{base}/guides/busan.html", wait_until="load")
+                fb_page.wait_for_timeout(3000)
+                fallback = fb_page.evaluate(
+                    "() => ({ cards: document.querySelectorAll('.nearcard').length,"
+                    "  state: (document.querySelector('[data-near-state]')||{}).textContent || '',"
+                    "  where: (document.querySelector('[data-near-where]')||{}).textContent || '',"
+                    "  region: (document.querySelector('[data-near-region]')||{}).value || '' })"
+                )
+                check("GPS 거부 시 기준점 대체(부산 데이터)",
+                      fallback["cards"] >= 4 and "기준" in fallback["state"] and fallback["region"] == "busan", fallback)
+                fb_page.click("[data-near-basis]")
+                fb_page.wait_for_timeout(300)
+                fb_page.select_option("[data-near-region]", "tokyo")
+                fb_page.wait_for_timeout(900)
+                switched = fb_page.evaluate(
+                    "() => ({ where: (document.querySelector('[data-near-where]')||{}).textContent || '',"
+                    "  first: (document.querySelector('.nearcard__name')||{}).textContent || '' })"
+                )
+                check("기준 위치 전환(도쿄)", "도쿄" in switched["where"] and switched["first"] != "", switched)
+                fb_page.screenshot(path=str(SHOTS / "nearby-fallback-mobile.png"))
+                report["shots"].append(str(SHOTS / "nearby-fallback-mobile.png"))
+                fb_ctx.close()
 
                 # 모바일 플랜 스튜디오 → 라이브 모드
                 share_path = share.split(str(ROOT))[-1] if share else ""
@@ -417,6 +748,22 @@ def main() -> int:
                 check("공유 링크 모바일 이동 모드", live_info["steps"] > 0 and live_info["pins"] > 0, live_info)
                 mpage.screenshot(path=str(SHOTS / "live-shared-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "live-shared-mobile.png"))
+
+                # live.html(공유 이동 모드)에서도 주변 추천·일정 추가가 동작하는지
+                live_near = mpage.evaluate(
+                    "() => ({ section: !!document.querySelector('[data-nearby]'),"
+                    "  cards: document.querySelectorAll('.nearcard').length,"
+                    "  steps: document.querySelectorAll('.step[data-step-id]').length })"
+                )
+                check("이동 모드(live.html) 주변 추천 마운트", live_near["section"] and live_near["cards"] >= 4, live_near)
+                mpage.click("[data-near-add]")
+                mpage.wait_for_timeout(1200)
+                live_added = mpage.evaluate(
+                    "() => ({ steps: document.querySelectorAll('.step[data-step-id]').length,"
+                    "  added: !!document.querySelector('.step[data-step-id^=\"nb-\"]') })"
+                )
+                check("이동 모드에서 추천 스팟 일정 추가",
+                      live_added["added"] and live_added["steps"] == live_near["steps"] + 1, live_added)
 
                 # 모바일 커뮤니티 · 여행기
                 mpage.goto(f"{base}/community.html", wait_until="load")
@@ -476,6 +823,8 @@ def main() -> int:
         print("  pageerror:", item)
     for item in failed[:8]:
         print("  requestfailed:", item)
+    for item in [b for b in bucket["bad"] if "tile.openstreetmap.org" not in b[2]][:8]:
+        print("  HTTP", item[1], item[2])
 
     if report["overflow"]:
         print("\n가로 오버플로:")

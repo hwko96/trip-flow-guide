@@ -1,8 +1,9 @@
 <div class="live-page" data-live-page>
   <header class="live-page__head">
-    <p class="kicker">LIVE COMPANION<span>실시간 이동</span></p>
+    <p class="kicker">FIELD MODE<span>현장 동선 관리</span></p>
     <h1 data-live-title>공유된 플랜</h1>
     <p class="live-page__meta"><span data-live-sub>플랜을 불러오는 중입니다.</span></p>
+    <p class="live-page__role">웹에서 만든 플랜을 현장에서 따라가며 도착 시각·메모·일정 변경을 기록하는 화면입니다. <a href="planner.html">웹에서 플랜 수정</a></p>
   </header>
 
   <div class="live-page__empty live-empty" data-live-empty hidden>
@@ -22,6 +23,8 @@
     <figcaption><b>이동 모드</b> 단계를 완료로 표시하면 현재 구간이 지도에서 함께 넘어갑니다. 시간이 밀리면 아래에서 바로 조정하세요.</figcaption>
   </figure>
 
+  <div data-nearby-host></div>
+
   <div class="live-timeline" data-timeline></div>
 </div>
 
@@ -37,5 +40,61 @@
       <button class="sheet__close" type="button" data-sheet-close>닫기</button>
     </header>
     <div class="sheet__body" data-live-sheet-body></div>
+  </section>
+</div>
+
+<!-- 모바일 엄지 시트: 현장 기록 -->
+<div class="sheet-layer" data-sheet-layer="record">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--record" role="dialog" aria-modal="true" aria-labelledby="record-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">FIELD LOG<span data-record-sub>현장 기록</span></p>
+      <h2 id="record-sheet-h">현장 기록</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-record-body></div>
+  </section>
+</div>
+
+<!-- 모바일 엄지 시트: 이슈 · 일정 변경 -->
+<div class="sheet-layer" data-sheet-layer="issue">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--issue" role="dialog" aria-modal="true" aria-labelledby="issue-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">ISSUE<span data-issue-sub>일정 변경</span></p>
+      <h2 id="issue-sheet-h">이슈 · 일정 변경</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-issue-body></div>
+  </section>
+</div>
+
+<!-- 모바일 엄지 시트: GPS 주변 추천 -->
+<div class="sheet-layer" data-sheet-layer="nearby">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--nearby" role="dialog" aria-modal="true" aria-labelledby="nearby-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">NEARBY<span data-near-sheet-sub>주변 추천</span></p>
+      <h2 id="nearby-sheet-h" data-near-sheet-title>주변 추천</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-near-sheet-body></div>
+  </section>
+</div>
+
+<!-- 모바일 엄지 시트: 일정 · 출발 알람 -->
+<div class="sheet-layer" data-sheet-layer="alarm">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--alarm" role="dialog" aria-modal="true" aria-labelledby="alarm-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">REMINDER<span>출발 알람</span></p>
+      <h2 id="alarm-sheet-h">일정 알람</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-alarm-body></div>
   </section>
 </div>

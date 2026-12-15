@@ -673,6 +673,10 @@ def live_bar() -> str:
       </div>
       <div class="livebar__acts">
         <button type="button" class="livebar__btn livebar__btn--primary" data-live-done>완료</button>
+        <button type="button" class="livebar__btn" data-live-nearby hidden>주변</button>
+        <button type="button" class="livebar__btn" data-live-alarm hidden>알람</button>
+        <button type="button" class="livebar__btn" data-live-field hidden>기록</button>
+        <button type="button" class="livebar__btn" data-live-issue hidden>이슈</button>
         <button type="button" class="livebar__btn" data-live-shift="15">+15분</button>
         <button type="button" class="livebar__btn" data-live-shift="30">+30분</button>
         <button type="button" class="livebar__btn" data-live-shift="60">+1시간</button>
@@ -691,6 +695,39 @@ def guide_json(guide: dict) -> str:
 def guides_json(guides: list) -> str:
     raw = json.dumps(guides, ensure_ascii=False, separators=(",", ":"))
     return raw.replace("</", "<\\/")
+
+
+PLACES_DEFAULT = {
+    "v": 1,
+    "updated": "",
+    "slots": [
+        {"key": "morning", "label": "아침", "from": "06:00", "to": "11:00", "clock": "08:00"},
+        {"key": "lunch", "label": "점심", "from": "11:00", "to": "14:00", "clock": "12:30"},
+        {"key": "afternoon", "label": "오후", "from": "14:00", "to": "18:00", "clock": "16:00"},
+        {"key": "evening", "label": "저녁", "from": "18:00", "to": "21:00", "clock": "19:30"},
+        {"key": "night", "label": "야간", "from": "21:00", "to": "06:00", "clock": "22:30"},
+    ],
+    "regions": [],
+}
+
+
+def places_data() -> str:
+    """data/places.json → js/places-data.js (fetch 없이 바로 쓰도록 스크립트로 내보냅니다)"""
+    path = ROOT / "data" / "places.json"
+    if not path.exists():
+        payload = dict(PLACES_DEFAULT)
+    else:
+        payload = json.loads(read(path))
+        if not payload.get("slots"):
+            payload["slots"] = PLACES_DEFAULT["slots"]
+        payload.setdefault("updated", BUILD_DATE)
+        if not payload.get("regions"):
+            print("  ! data/places.json 에 regions 가 없어 주변 추천이 비어 있습니다", file=sys.stderr)
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    return (
+        "/*! places-data.js — data/places.json 에서 tools/build.py 가 만든 파일입니다. 직접 고치지 마세요. */\n"
+        "window.TRIPFLOW_PLACES = " + raw.replace("</", "<\\/") + ";\n"
+    )
 
 
 def ad_slot(name: str, modifier: str) -> str:
@@ -986,11 +1023,16 @@ def main() -> int:
                 '<script src="../js/transit-config.js" defer></script>\n'
                 '<script src="../js/transit-adapter.js" defer></script>\n'
                 '<script src="../js/live.js" defer></script>\n'
-                '<script src="../js/guide.js" defer></script>'
+                '<script src="../js/guide.js" defer></script>\n'
+                '<script src="../js/places-data.js" defer></script>\n'
+                '<script src="../js/nearby.js" defer></script>\n'
+                '<script src="../js/alarms.js" defer></script>\n'
+                '<script src="../js/field.js" defer></script>'
             ),
         }))
 
     # 3.5 플랜 스튜디오 · 공유 이동 모드
+    write("js/places-data.js", places_data())
     write("planner.html", render(page_tpl, {
         "ROOT": "",
         "BODY_CLASS": "page-planner",
@@ -1038,7 +1080,11 @@ def main() -> int:
             '<script src="vendor/leaflet/leaflet.js" defer></script>\n'
             '<script src="js/trip-map.js" defer></script>\n'
             '<script src="js/live.js" defer></script>\n'
-            '<script src="js/live-page.js" defer></script>'
+            '<script src="js/live-page.js" defer></script>\n'
+            '<script src="js/places-data.js" defer></script>\n'
+            '<script src="js/nearby.js" defer></script>\n'
+            '<script src="js/alarms.js" defer></script>\n'
+            '<script src="js/field.js" defer></script>'
         ),
     }))
 

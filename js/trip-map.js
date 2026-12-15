@@ -52,6 +52,9 @@
     var onPointClick = null;
     var onLegClick = null;
     var locationLayer = null;
+    var nearbyGroup = null;      // 주변 추천 핀 (경로 재그리기에도 남습니다)
+    var nearbyMarkers = {};
+    var onNearbySelect = null;
 
     var map = L.map(el, {
       zoomControl: true,
@@ -214,6 +217,58 @@
       return state.currentLeg || null;
     }
 
+    /* ---------------- 주변 추천 핀 ---------------- */
+    function ensureNearbyGroup() {
+      if (!nearbyGroup) nearbyGroup = L.layerGroup().addTo(map);
+      return nearbyGroup;
+    }
+
+    function setNearby(list, options) {
+      if (options && options.onSelect) onNearbySelect = options.onSelect;
+      var group = ensureNearbyGroup();
+      group.clearLayers();
+      nearbyMarkers = {};
+      (list || []).forEach(function (item) {
+        if (item.lat == null || item.lng == null) return;
+        var marker = L.marker([Number(item.lat), Number(item.lng)], {
+          icon: L.divIcon({
+            className: 'rm-near-wrap',
+            html: '<span class="rm-near" data-kind="' + (item.kind || '명소') + '" data-open="' + (item.open ? 'open' : 'closed') + '" aria-hidden="true"></span>',
+            iconSize: [18, 18],
+            iconAnchor: [9, 9]
+          }),
+          zIndexOffset: -200,
+          riseOnHover: true,
+          keyboard: true,
+          title: item.name,
+          alt: item.name
+        });
+        marker.bindTooltip(item.name + (item.label ? ' · ' + item.label : ''), {
+          direction: 'top', offset: [0, -8], className: 'rm-tip'
+        });
+        marker.on('click', function () {
+          if (onNearbySelect) onNearbySelect(item);
+        });
+        marker.addTo(group);
+        nearbyMarkers[item.id] = marker;
+      });
+      return group;
+    }
+
+    function clearNearby() {
+      if (nearbyGroup) nearbyGroup.clearLayers();
+      nearbyMarkers = {};
+    }
+
+    function focusNearby(id) {
+      Object.keys(nearbyMarkers).forEach(function (key) {
+        var layer = nearbyMarkers[key];
+        if (layer && layer.closeTooltip) layer.closeTooltip();
+      });
+      var target = nearbyMarkers[id];
+      if (target && target.openTooltip) target.openTooltip();
+    }
+
     function paint() {
       clearLayers();
       drawLegs();
@@ -333,6 +388,9 @@
       fitAll: fitAll,
       paint: paint,
       showLocation: showLocation,
+      setNearby: setNearby,
+      clearNearby: clearNearby,
+      focusNearby: focusNearby,
       setPick: setPick,
       invalidate: invalidate,
       destroy: destroy,

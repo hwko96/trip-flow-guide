@@ -91,6 +91,48 @@
 | 데이터 | Supabase 설정 시 실제 DB·Auth, 미설정 시 `data/community-demo.json` + `localStorage` | `js/config.js`, `supabase/schema.sql` |
 | 광고 | `adsenseClient` 설정 시 AdSense 로드, 미설정 시 CLS 0 인 빈 자리 | `js/adsense.js` |
 
+### 1-5. GPS 주변 추천 · 일정 알람 (모바일 이동 모드)
+
+모바일(<768px) 라이브 컴패니언에서만 나오는 기능입니다. 데스크톱 매거진 판면은 그대로입니다.
+
+| 기능 | 내용 | DOM 훅 / 파일 |
+| --- | --- | --- |
+| 내 주변 추천 | `navigator.geolocation` 좌표에서 큐레이션 장소까지 Haversine 직선거리 + 도보 4.2km/h·버스 추정 시간. 가까운 순·시간대 적합도로 정렬해 가로 카드 6장 + 전체 시트(종류 필터: 맛집·카페·명소·코스) | `js/nearby.js`, `data/places.json` |
+| 위치 대체 | 권한 거부·실패·데스크톱이면 `기준 바꾸기`에서 지역 기준점(성산일출봉·해운대·우에노)을 골라 같은 데이터로 동작. 현재 위치가 큐레이션 지역에서 60km 이상이면 그 사실을 적고 기준점 선택을 권함 | `[data-near-locate]`, `[data-near-basis]`, `[data-near-region]` |
+| 시간대 | 아침 06–11 · 점심 11–14 · 오후 14–18 · 저녁 18–21 · 야간 21–06 자동 판정 + `지금/아침/점심/오후/저녁/야간` 칩으로 수동 전환. 영업시간(브레이크 포함)과 겹치는 곳을 위로 올리고 닫는 곳은 아래 묶음 | `[data-near-slot]`, `[data-near-where]`, `[data-near-state]` |
+| 지도 연동 | 추천 장소를 종류별 표식(맛집 초록 테두리·카페 점선·코스 사각)으로 지도에 겹쳐 표시. 카드의 `지도`를 누르면 그 지점으로 이동 | `rm-near`, `[data-near-focus]`, `trip-map.js`의 `setNearby` |
+| 일정에 추가 | `일정에 추가` → 현재 시각·현재 단계에서 이동 시간을 더해 5분 단위로 끼워 넣고, 시간표 순서를 지키는 자리에 삽입. 지도 경로선·완료 진행률이 바로 갱신되고, 카드에 외부 지도(네이버·카카오·구글) 링크가 함께 있음 | `[data-near-add]`, `js/live.js` 타임라인 렌더 재사용 |
+| 출발 알람 | 다음 일정마다 `10분 전 / 15분 전 / 정시 / 끔` 1탭 설정, 5·10·20·30분 타이머, 시각 직접 지정. 울릴 때 화면 배너 + Web Audio 두 음 차임 + `navigator.vibrate` + (허용 시) 브라우저 알림. 설정은 `localStorage`(`tripflow_alarms_v1`)에만 저장 | `js/alarms.js`, `[data-live-alarm]`, `[data-alarm-banner]` |
+| 한계 (UI에도 표기) | 웹/PWA 알람은 **화면(탭)이 켜져 있는 동안**만 울립니다(백그라운드 푸시 아님). `manifest.webmanifest` + 아이콘으로 홈 화면에 추가할 수 있게 해 두었고, 정확한 알림이 필요하면 휴대폰 기본 시계 앱 알람을 함께 쓰도록 안내합니다 | `manifest.webmanifest`, `assets/icon-192.png`·`icon-512.png` |
+
+주변 추천 데이터는 `data/places.json` 하나만 고치면 됩니다. 지역(`regions[].center`)과 장소(`lat`·`lng`·`hours`·`slots`·`stayMin` 등)를 추가하고
+`python3 tools/build.py` 를 실행하면 `js/places-data.js` 가 다시 만들어집니다(스크립트로 넣어 두어 `fetch` 없이 동작 — `file://` 에서도 표시).
+영업시간·요금은 **2026-12 기준 정리값**이라 실제 운영 정보로 바꿔 쓰세요.
+
+### 1-6. 역할 분리 — 웹은 플랜, 앱은 현장 동선 관리
+
+| 화면 | 역할 | 무엇을 하나 |
+| --- | --- | --- |
+| `planner.html` (PC 웹) | **플랜 작성** | 일차·단계·이동 구간을 만들고 고치고 저장·공유·내보내기. 상단에 역할 안내(`.studio__role`)와 이동 모드 링크 |
+| `live.html` (모바일 앱) | **실시간 동선 관리 · 현장 기록 · 이슈 대응** | 웹에서 만든 플랜을 따라가며 단계 완료·시간 밀림·플랜B·주변 추천·알람·**현장 기록**·**이슈 대응** |
+| `guides/*.html` 모바일 | 같은 현장 도구 | 가이드 샘플 플랜으로 동일한 라이브 바·주변 추천·기록·이슈 흐름 사용 |
+
+### 1-7. 현장 기록 · 이슈 대응 (모바일)
+
+| 기능 | 내용 | DOM 훅 / 파일 |
+| --- | --- | --- |
+| 단계별 기록 줄 | 모든 단계 카드에 `기록 · 이슈` 버튼과 체크인 시각·상태 칩·메모 미리보기가 붙습니다 | `js/field.js`, `[data-field-row]`, `[data-field-open]`, `[data-issue-open]` |
+| 체크인 · 실제 소요 | `도착 · 완료로 기록` → 완료 시각이 체크인으로 남고, 실제 소요를 10·20·30·45·60분 칩이나 직접 입력으로 기록 | `[data-field-done]`, `[data-field-actual]`, `[data-field-actual-input]` |
+| 한줄 메모 | 단계마다 120자 메모(대기·맛·다음에 할 것). 단계 카드에 바로 보입니다 | `[data-field-memo]`, `[data-field-memosave]` |
+| 상태 표시 | `대체됨`(파란 왼선) · `건너뜀`(회색 취소선) · `변경됨`(금색 왼선) — 기록·이슈 처리 결과가 카드와 지도에 반영 | `.fstatus`, `[data-field-state]` |
+| 출발 시각 조정 | 단계의 출발 시각을 직접 바꾸면 이후 단계 시각이 같은 차이만큼 함께 밀리거나 당겨짐 | `[data-field-timetime]`, `[data-field-timesave]` |
+| 변경 이력 · 되돌리기 | 언제 무엇을 왜 바꿨는지(대체·건너뜀·시각 변경 + 사유) 남고, 스냅샷으로 `되돌리기` | `.changelist`, `[data-change-undo]` |
+| 내보내기 | `JSON 내려받기`(일정·실제 시각·메모·변경 이력) / `요약 복사`(여행기 붙여넣기용 텍스트) | `[data-field-export]`, `[data-field-copy]` |
+| 이슈 프리셋 | `휴무·대기 김` / `날씨·우천` / `교통 지연` / `일정 단축` — 라이브 바 `이슈` 또는 단계별 `이슈` 버튼 | `[data-live-issue]`, `[data-issue]` |
+| 대체 추천 | 고른 이슈에 맞춰 GPS 거리·현재 시간대 영업 여부·이슈 적합도(실내/맛집/짧은 머무름)로 다시 줄 세운 후보 5곳과 이유 문구 | `TripNearby.recommendFor()` |
+| 교체 · 건너뛰기 · 지연 | `이 대안으로 교체` → 단계 내용·구간이 바뀌고 지도 경로가 다시 그려지며 이동·머무름 차이만큼 이후 출발 시각이 재계산. `이 일정 건너뛰기` → 이후 시각이 당겨지고 상태가 `건너뜀`. `+10/20/30분 미루기`도 같은 경로로 기록 | `[data-alt-swap]`, `[data-issue-skip]`, `[data-issue-delay]` |
+| 저장 | 기록·변경 이력은 `localStorage`(`tripflow_field_v1`)에 플랜별로 저장되어 새로고침해도 남습니다 | `js/field.js` |
+
 ---
 
 ## 2. 폴더 구조
@@ -106,9 +148,11 @@
 ├─ about.html privacy.html contact.html 404.html   ← 생성됨
 ├─ community.html trip.html  ← 생성됨 (커뮤니티 피드 · 여행기 뷰어)
 ├─ sitemap.xml robots.txt ads.txt .nojekyll CNAME
+├─ manifest.webmanifest     ← 홈 화면에 추가(PWA) 메타데이터
 ├─ supabase/schema.sql        ← 커뮤니티 DB·회원 스키마 (Supabase SQL Editor)
 ├─ css/style.css             ← 디자인 (직접 수정)
 ├─ css/map.css               ← 경로 지도 · 라이브 바 · 플랜 스튜디오 스타일
+├─ css/live-tools.css       ← GPS 주변 추천 · 일정 알람 (모바일 전용) 스타일
 ├─ vendor/leaflet/           ← Leaflet 1.9.4 로컬 사본 (CDN 장애·오프라인 대비)
 ├─ js/
 │  ├─ config.js              ← 중앙 설정 (Supabase · AdSense · siteUrl)
@@ -124,19 +168,26 @@
 │  ├─ live.js                ← 라이브 컴패니언 (완료·시간 밀림·플랜B) + 타임라인 렌더
 │  ├─ planner.js             ← 플랜 스튜디오 (편집·저장·공유 링크·JSON 내보내기)
 │  ├─ live-page.js           ← live.html (#plan= 링크로 이동 모드 시작)
+│  ├─ nearby.js              ← GPS 주변 추천 (거리·시간대·지도 핀·일정 추가)
+│  ├─ field.js               ← 현장 기록(체크인·메모·상태) · 이슈 대응(대체·건너뜀·지연)
+│  ├─ alarms.js              ← 일정 출발 알람 · 타이머 · 배너·차임·진동
+│  ├─ places-data.js         ← data/places.json → 스크립트 (build.py 생성)
 │  ├─ transit-adapter.js     ← 실시간 교통 어댑터 (모듈형)
 │  └─ transit-config.js      ← 실시간 교통 설정 (API 키 넣는 곳)
 ├─ data/
 │  ├─ guides/*.json          ← 가이드 원본 데이터 (콘텐츠는 여기서 수정)
+│  ├─ places.json            ← 주변 추천 큐레이션 (지역 기준점 · 장소 · 영업시간 · 시간대)
 │  ├─ community-demo.json    ← Local Demo Mode 샘플 여행기 (build.py 생성)
 │  └─ quick-courses.json     ← 메인 '빠른 추천' 코스 목록
-├─ assets/                   ← 에디토리얼 커버·도판 SVG, 파비콘
+├─ assets/                   ← 에디토리얼 커버·도판 SVG, 파비콘, 홈 화면 아이콘(PNG)
 ├─ templates/
 │  ├─ page.html              ← 공통 레이아웃 (헤더/푸터/메타)
 │  └─ pages/*.html           ← 페이지별 본문 템플릿
 └─ tools/
    ├─ build.py               ← 정적 생성기 (표준 라이브러리만 사용)
    ├─ check-links.py         ← 내부 링크·앵커·sitemap 검사
+   ├─ make-icons.py          ← 홈 화면 아이콘 PNG 생성 (Pillow)
+   ├─ smoke-nearby.py        ← 주변 추천·알람 빠른 점검 (개발 반복용)
    └─ verify.py              ← Playwright 브라우저 검증 + 스크린샷
 ```
 
@@ -514,10 +565,16 @@ python3 tools/verify.py         # Playwright: 콘솔 오류·가로 오버플로
 - 커뮤니티: 샘플 피드·국내/해외 필터·검색·인기순, 여행기 지도/타임라인, 비로그인 좋아요 → 로그인 모달, 좋아요 반영
 - 게시: 플랜 스튜디오 → **커뮤니티에 게시하기** → `trip.html?id=local-…` 이동·타임라인 렌더·localStorage 저장
 - 모바일 가이드: 지도 렌더·높이, 일차 필터 동기화, `+30분` 시간 이동, 완료 처리, 구간 시트, 플랜B, 내 위치, 지도 펼치기
+- 모바일 주변 추천: GPS 좌표 결과(카드·지도 핀·거리/도보), 시간대 전환, 전체 시트·종류 필터, 일정 추가(시간표 순서 유지·경로선 증가), 위치 거부 시 기준점 대체·지역 전환
+- 모바일 일정 알람: 다음 일정·10/15분·정시 버튼, 예약 저장(`localStorage`), 끄기, 예약 시각을 지나게 만들어 배너 울림 확인
+- 모바일 현장 기록: 단계별 기록 버튼, 체크인·실제 소요·메모 저장, JSON 내보내기, 변경 이력·되돌리기
+- 모바일 이슈 대응: 이슈 프리셋 4종, 우천 → 실내 대안 추천, 대안 교체(상태·이후 시각·지도 경로 갱신), 건너뛰기로 이후 시각 당김
 - 모바일 커뮤니티: 피드 카드, 탭바 5개(홈·커뮤니티·실시간 교통·코스 추천·플랜 작성), 여행기 지도/타임라인
 
-를 확인하고 `/workspace/downloads/tripflow-screens-v5/` 에 스크린샷
-(`community-desktop.png`, `community-mobile.png`, `trip-desktop.png`, `trip-mobile.png` 포함)과
+를 확인하고 `/workspace/downloads/tripflow-screens-v6/` 에 스크린샷
+(`community-desktop.png`, `community-mobile.png`, `trip-desktop.png`, `trip-mobile.png`,
+`nearby-section-mobile.png`, `nearby-sheet-mobile.png`, `alarm-sheet-mobile.png`, `alarm-fired-mobile.png`,
+`field-record-mobile.png`, `issue-alternatives-mobile.png`, `issue-swapped-mobile.png`, `field-history-mobile.png` 포함)과
 `verify-report.json` 을 남깁니다.
 (Playwright 브라우저가 없다면 `python3 -m playwright install chromium`.)
 

@@ -22,10 +22,12 @@
 <meta name="format-detection" content="telephone=no">
 
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/map.css">
+<link rel="stylesheet" href="css/live-tools.css">
 </head>
 <body class="page-static">
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -43,7 +45,7 @@
         <span class="wordmark__ko">트립플로우</span>
       </span>
     </a>
-    <p class="dateline">2026년 12월 14일 월요일<span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
+    <p class="dateline">2026년 12월 15일 화요일<span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
     <nav class="site-nav" id="site-nav" data-nav aria-label="주요 메뉴">
       <a href="guides/index.html">가이드</a>
       <a href="community.html">커뮤니티</a>
@@ -88,6 +90,11 @@
     <p>
       회원 인증과 데이터베이스는 Supabase Inc.의 호스팅 서비스를 이용하며, 비밀번호는 사이트가 평문으로 보관하지 않습니다.
       여행기의 장소 좌표는 이용자가 일정에 추가한 공개 장소 정보입니다.
+    </p>
+    <p>
+      <strong>현재 위치(GPS) 정보.</strong> 이동 모드의 주변 추천은 이용자가 위치 권한을 허용한 경우에만 브라우저에서
+      현재 좌표를 읽어 거리를 계산합니다. 좌표와 알람 설정은 이용자 기기(브라우저 저장소) 안에서만 쓰고 서버로 전송하거나
+      저장하지 않습니다. 위치 권한을 허용하지 않아도 기준점을 직접 골라 같은 기능을 쓸 수 있습니다.
     </p>
 
     <h2>2. 쿠키 사용에 관한 사항</h2>

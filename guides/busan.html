@@ -24,10 +24,12 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://hwko.kr/index.html"}, {"@type": "ListItem", "position": 2, "name": "여행 가이드", "item": "https://hwko.kr/guides/index.html"}, {"@type": "ListItem", "position": 3, "name": "부산 1박 2일", "item": "https://hwko.kr/guides/busan.html"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "해변열차와 스카이캡슐은 무엇이 다른가요?", "acceptedAnswer": {"@type": "Answer", "text": "해변열차는 미포–청사포–송정 4.8km를 지상에서 달리는 열차(1인 8,000~10,000원)이고, 스카이캡슐은 미포↔청사포 구간만 공중에서 가는 캡슐(2인 1대 50,000원)입니다. 바다를 가까이 보려면 열차, 전망을 원하면 캡슐입니다."}}, {"@type": "Question", "name": "해변열차는 꼭 예약해야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "주말·성수기는 예약을 권합니다. 4주 뒤 날짜까지 매주 화요일 07:00에 예매가 열리고, 현장 판매분은 일찍 마감됩니다. 출발 10분 전에 탑승 대기가 마감됩니다."}}, {"@type": "Question", "name": "감천문화마을까지 대중교통으로 갈 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "1호선 토성역에서 마을버스 2-2로 10분입니다. 경사가 심해 도보로 오르는 것은 권하지 않습니다."}}, {"@type": "Question", "name": "1박 2일로 동쪽과 서쪽을 다 볼 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "이 코스처럼 하루씩 나누면 가능합니다. 같은 날 양쪽을 오가면 편도 50분씩 이동에만 두 시간이 걸립니다."}}]}</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../assets/favicon.svg">
+<link rel="apple-touch-icon" href="../assets/icon-192.png">
+<link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/map.css">
+<link rel="stylesheet" href="../css/live-tools.css">
 </head>
 <body class="page-guide">
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -45,7 +47,7 @@
         <span class="wordmark__ko">트립플로우</span>
       </span>
     </a>
-    <p class="dateline">2026년 12월 14일 월요일<span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
+    <p class="dateline">2026년 12월 15일 화요일<span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
     <nav class="site-nav" id="site-nav" data-nav aria-label="주요 메뉴">
       <a href="../guides/index.html" aria-current="page">가이드</a>
       <a href="../community.html">커뮤니티</a>
@@ -125,6 +127,8 @@
         <p class="routemap__note" data-map-note hidden>지도 타일을 불러오지 못했습니다. 경로와 지점은 그대로 표시됩니다.</p>
         <figcaption><b>지도 안내</b> 일차를 고르면 그날 동선으로 확대되고, 구간을 누르면 지도가 그 구간으로 이동합니다. 선은 지점 좌표를 이은 개략 동선입니다.</figcaption>
       </figure>
+
+      <div data-nearby-host></div>
 
       <figure class="article-cover">
         <img src="../assets/cover-busan.svg" alt="부산 해안선과 KTX·해변열차 노선을 가는 선으로 그린 에디토리얼 커버" width="1200" height="675" fetchpriority="high">
@@ -929,6 +933,10 @@
       </div>
       <div class="livebar__acts">
         <button type="button" class="livebar__btn livebar__btn--primary" data-live-done>완료</button>
+        <button type="button" class="livebar__btn" data-live-nearby hidden>주변</button>
+        <button type="button" class="livebar__btn" data-live-alarm hidden>알람</button>
+        <button type="button" class="livebar__btn" data-live-field hidden>기록</button>
+        <button type="button" class="livebar__btn" data-live-issue hidden>이슈</button>
         <button type="button" class="livebar__btn" data-live-shift="15">+15분</button>
         <button type="button" class="livebar__btn" data-live-shift="30">+30분</button>
         <button type="button" class="livebar__btn" data-live-shift="60">+1시간</button>
@@ -964,6 +972,62 @@
       <button class="sheet__close" type="button" data-sheet-close>닫기</button>
     </header>
     <div class="sheet__body" data-leg-sheet-body></div>
+  </section>
+</div>
+
+<!-- 모바일 엄지 시트: GPS 주변 추천 -->
+<div class="sheet-layer" data-sheet-layer="nearby">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--nearby" role="dialog" aria-modal="true" aria-labelledby="nearby-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">NEARBY<span data-near-sheet-sub>주변 추천</span></p>
+      <h2 id="nearby-sheet-h" data-near-sheet-title>주변 추천</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-near-sheet-body></div>
+  </section>
+</div>
+
+<!-- 모바일 엄지 시트: 일정 · 출발 알람 -->
+<div class="sheet-layer" data-sheet-layer="alarm">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--alarm" role="dialog" aria-modal="true" aria-labelledby="alarm-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">REMINDER<span>출발 알람</span></p>
+      <h2 id="alarm-sheet-h">일정 알람</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-alarm-body></div>
+  </section>
+</div>
+
+<!-- 모바일 엄지 시트: 현장 기록 -->
+<div class="sheet-layer" data-sheet-layer="record">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--record" role="dialog" aria-modal="true" aria-labelledby="record-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">FIELD LOG<span data-record-sub>현장 기록</span></p>
+      <h2 id="record-sheet-h">현장 기록</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-record-body></div>
+  </section>
+</div>
+
+<!-- 모바일 엄지 시트: 이슈 · 일정 변경 -->
+<div class="sheet-layer" data-sheet-layer="issue">
+  <div class="sheet-layer__scrim" data-sheet-close></div>
+  <section class="sheet sheet--issue" role="dialog" aria-modal="true" aria-labelledby="issue-sheet-h" tabindex="-1">
+    <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
+    <header class="sheet__head">
+      <p class="sheet__kicker">ISSUE<span data-issue-sub>일정 변경</span></p>
+      <h2 id="issue-sheet-h">이슈 · 일정 변경</h2>
+      <button class="sheet__close" type="button" data-sheet-close>닫기</button>
+    </header>
+    <div class="sheet__body" data-issue-body></div>
   </section>
 </div>
 
@@ -1021,6 +1085,10 @@
 <script src="../js/transit-adapter.js" defer></script>
 <script src="../js/live.js" defer></script>
 <script src="../js/guide.js" defer></script>
+<script src="../js/places-data.js" defer></script>
+<script src="../js/nearby.js" defer></script>
+<script src="../js/alarms.js" defer></script>
+<script src="../js/field.js" defer></script>
 <script src="../js/adsense.js" defer></script>
 </body>
 </html>

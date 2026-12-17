@@ -46,7 +46,7 @@
         <span class="wordmark__ko">트립플로우</span>
       </span>
     </a>
-    <p class="dateline"><span data-dateline>2026년 12월 16일 수요일</span><span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
+    <p class="dateline"><span data-dateline>2026년 12월 17일 목요일</span><span class="dateline__rule" aria-hidden="true"></span>여행 일정 · 실시간 교통</p>
     <nav class="site-nav" id="site-nav" data-nav aria-label="주요 메뉴">
       <a href="guides/index.html">가이드</a>
       <a href="community.html">커뮤니티</a>
@@ -210,7 +210,7 @@
           <span class="toolrow__go" aria-hidden="true">›</span>
         </button>
         <button class="toolrow" type="button" data-app-book>
-          <span class="toolrow__text"><b>여행북 미리보기</b><small>기록·사진을 책처럼 엮어 인쇄·PDF로</small></span>
+          <span class="toolrow__text"><b>인쇄용 일정표</b><small>기록·사진을 한 장씩 엮어 인쇄·PDF로</small></span>
           <span class="toolrow__go" aria-hidden="true">›</span>
         </button>
       </div>
@@ -225,24 +225,22 @@
 <div class="app" data-app-shell>
   <header class="app__top">
     <div class="app__topline">
-      <a class="app__back" href="index.html" aria-label="내 여행북 책장으로">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.4 5.6 8 12l6.4 6.4"/></svg>
+      <a class="app__back" href="index.html" aria-label="내 여행으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.4 5.6 8 12l6.4 6.4"/></svg>
       </a>
       <p class="app__trip" data-app-title>이동 모드</p>
       <button class="app__info" type="button" data-app-info aria-haspopup="dialog" aria-label="여행 정보 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 11.2v5.2M12 7.9v.4"/></svg><span>정보</span></button>
     </div>
     <div class="app__chapters" data-app-chapters role="tablist" aria-label="일차 선택"></div>
+    <div class="app__progress" aria-hidden="true"><i data-app-progress></i></div>
   </header>
 
   <div class="app__stage" data-app-stage>
-    <div class="app__book">
-      <div class="app__binding" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="app__viewport">
-        <div class="app__track" data-app-track></div>
-      </div>
+    <div class="app__viewport">
+      <div class="app__track" data-app-track></div>
     </div>
   </div>
-  <p class="app__loading" data-app-loading>여행북을 펴는 중…</p>
+  <p class="app__loading" data-app-loading>일정을 불러오는 중…</p>
 
   <div class="app__turn" role="group" aria-label="페이지 넘기기">
     <button class="app__turnbtn" type="button" data-app-prev disabled aria-label="이전 페이지"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.4 5.6 8 12l6.4 6.4"/></svg><span>이전</span></button>

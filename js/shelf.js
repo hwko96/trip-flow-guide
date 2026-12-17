@@ -1,12 +1,11 @@
 /*!
- * shelf.js — 모바일(<768px) 홈 '내 여행북 책장'
+ * shelf.js — 모바일(<768px) 홈 ‘내 여행’
  * ---------------------------------------------------------------------------
- *  · 서버가 그린 표지 3권(가이드)에 진행 상황(완료/전체 정류장)을 채웁니다.
- *  · 이 기기에 저장한 플랜(tripflow_custom_plans)을 책장 맨 앞에 꽂습니다.
- *  · 저장한 책이 없으면 맨 앞에 '새 여행북' 빈 표지를 둡니다.
+ *  · 서버가 그린 여행 카드 3장(가이드)에 진행 상황(완료/전체 스팟)을 채웁니다.
+ *  · 이 기기에 저장한 일정(tripflow_custom_plans)을 맨 앞에 놓습니다.
  *  · 진행은 현장 기록(tripflow_field_v1)의 체크인 수로 셉니다 — 서버가 필요 없습니다.
- *  · 표지를 누르면 바로 여행북이 펼쳐집니다(가이드는 그 페이지가 앱 셸을 켭니다).
- *  데스크톱(>=768px)이거나 ?view=web 이면 책장이 숨겨지므로 아무 일도 하지 않습니다.
+ *  · 카드를 누르면 그 일정이 바로 열립니다(가이드는 그 페이지가 앱 셸을 켭니다).
+ *  데스크톱(>=768px)이거나 ?view=web 이면 숨겨지므로 아무 일도 하지 않습니다.
  */
 (function () {
   'use strict';
@@ -49,7 +48,7 @@
       window.matchMedia('(max-width: 767px)').matches;
   }
 
-  /* ---------- 1. 표지의 진행 · 배지 ---------- */
+  /* ---------- 1. 카드의 진행 · 배지 · 이어보기 ---------- */
   function paintBook(card, done, total) {
     if (!card) return;
     var rate = total ? Math.min(100, Math.round(done / total * 100)) : 0;
@@ -59,18 +58,24 @@
     if (bar) bar.style.width = rate + '%';
     card.setAttribute('data-book-progress', String(rate));
 
-    var name = card.querySelector('.book__name');
-    var plain = name ? name.textContent.replace(/\s+/g, ' ').trim() : '여행북';
-    card.setAttribute('aria-label', plain + ' — ' + total + '개 정류장 중 ' + done + '개 완료. 열기');
+    var name = card.querySelector('.trip__title');
+    var plain = name ? name.textContent.replace(/\s+/g, ' ').trim() : '여행';
+    card.setAttribute('aria-label', plain + ' — ' + total + '곳 중 ' + done + '곳 완료. 열기');
 
-    var old = card.querySelector('.book__badge');
+    var cta = card.querySelector('[data-book-cta]');
+    if (cta) {
+      cta.textContent = done <= 0 ? '시작하기 →'
+        : (done >= total ? '다시 보기 →' : '계속 보기 →');
+    }
+
+    var old = card.querySelector('.trip__badge');
     if (old) old.remove();
     if (done > 0 && total > 0) {
       var badge = document.createElement('span');
-      badge.className = 'book__badge';
-      badge.textContent = done >= total ? '완독' : '읽는 중';
+      badge.className = 'trip__badge';
+      badge.textContent = done >= total ? '완료' : '여행 중';
       badge.setAttribute('data-state', done >= total ? 'done' : 'reading');
-      var cover = card.querySelector('.book__cover');
+      var cover = card.querySelector('.trip__cover');
       if (cover) cover.appendChild(badge);
     }
   }
@@ -82,45 +87,42 @@
     });
   }
 
-  /* ---------- 2. 저장한 플랜 · 빈 표지 ---------- */
-  function bookMarkup(plan, id) {
+  /* ---------- 2. 저장한 일정 ---------- */
+  function tripMarkup(plan, id) {
     var total = stepsOf(plan);
     var days = (plan.days || []).length;
-    var title = plan.shortTitle || plan.title || '내 여행북';
-    var short = title.length > 16 ? title.slice(0, 16) + '…' : title;
+    var title = plan.shortTitle || plan.title || '내 여행';
+    var short = title.length > 18 ? title.slice(0, 18) + '…' : title;
     var area = [plan.regionLabel || (plan.region === 'overseas' ? '해외' : '국내'), plan.area || plan.city || '']
       .filter(Boolean).join(' · ');
-    return '<a class="book book--mine" href="live.html?plan=' + encodeURIComponent(id) + '"'
+    return '<a class="trip trip--mine" href="live.html?plan=' + encodeURIComponent(id) + '"'
       + ' data-book-plan="' + esc(id) + '" data-book-steps="' + total + '" data-book-days="' + days + '"'
       + ' data-book-tone="ink">'
-      + '<span class="book__cover">'
-      + '<span class="book__frame" aria-hidden="true"></span>'
-      + '<span class="book__brand">MY PLAN · ' + days + ' DAYS</span>'
-      + '<span class="book__name">' + esc(short) + '</span>'
-      + '<span class="book__label">'
-      + '<span class="book__area">' + esc(area || '내가 만든 여행북') + '</span>'
-      + '<span class="book__chapters">1일차 ~ ' + days + '일차 · ' + total + '개 정류장</span>'
-      + '<span class="book__prog"><i data-book-bar></i></span>'
-      + '<span class="book__progtext"><b data-book-done>0</b> / ' + total + ' 완료</span>'
+      + '<span class="trip__cover" aria-hidden="true">'
+      + '<svg viewBox="0 0 300 148" fill="none" aria-hidden="true" focusable="false">'
+      + '<path d="M16 112C56 112 60 44 104 44s44 66 88 66 46-58 88-58" stroke="#191F28" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/>'
+      + '<circle cx="16" cy="112" r="11" fill="#fff" stroke="#191F28" stroke-opacity=".2"/>'
+      + '<circle cx="104" cy="44" r="11" fill="#fff" stroke="#191F28" stroke-opacity=".2"/>'
+      + '<circle cx="192" cy="110" r="11" fill="#fff" stroke="#191F28" stroke-opacity=".2"/>'
+      + '<circle cx="280" cy="52" r="11" fill="#fff" stroke="#191F28" stroke-opacity=".2"/>'
+      + '<g font-size="9.5" font-weight="700" fill="#191F28" fill-opacity=".55" text-anchor="middle">'
+      + '<text x="16" y="115.4">1</text><text x="104" y="47.4">2</text>'
+      + '<text x="192" y="113.4">3</text><text x="280" y="55.4">4</text></g>'
+      + '</svg></span>'
+      + '<span class="trip__body">'
+      + '<span class="trip__area">' + esc(area || '내가 만든 일정') + '</span>'
+      + '<span class="trip__title">' + esc(short) + '</span>'
+      + '<span class="trip__stops">1일차 ~ ' + days + '일차 · ' + total + '개 스팟</span>'
+      + '<span class="trip__prog"><i data-book-bar></i></span>'
+      + '<span class="trip__foot">'
+      + '<span class="trip__progtext"><b data-book-done>0</b> / ' + total + ' 완료</span>'
+      + '<span class="trip__cta" data-book-cta>시작하기 →</span>'
       + '</span>'
-      + '<span class="book__thread" aria-hidden="true"></span>'
-      + '<span class="book__pages" aria-hidden="true"></span>'
-      + '</span></a>';
-  }
-
-  function newBookMarkup() {
-    return '<a class="book book--new" href="planner.html">'
-      + '<span class="book__cover">'
-      + '<span class="book__brand">NEW TRAVEL BOOK</span>'
-      + '<span class="book__name">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
-      + '새 여행북<br>만들기</span>'
-      + '<span class="book__label"><span class="book__chapters">플랜 스튜디오에서 일정 짜기</span></span>'
       + '</span></a>';
   }
 
   function refreshMine(rail) {
-    Array.prototype.slice.call(rail.querySelectorAll('.book--mine, .book--new')).forEach(function (n) { n.remove(); });
+    Array.prototype.slice.call(rail.querySelectorAll('.trip--mine')).forEach(function (n) { n.remove(); });
 
     var store = readStore(PLAN_STORE);
     var rows = Object.keys(store).map(function (id) {
@@ -130,10 +132,8 @@
     rows.sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); });
     rows = rows.slice(0, 8);
 
-    var html = rows.map(function (r) { return bookMarkup(r.plan, r.id); }).join('');
+    var html = rows.map(function (r) { return tripMarkup(r.plan, r.id); }).join('');
     if (html) rail.insertAdjacentHTML('afterbegin', html);
-    /* 빈 표지는 항상 책장 끝에 — 첫 화면에는 실제 여행북이 먼저 보입니다 */
-    rail.insertAdjacentHTML('beforeend', newBookMarkup());
 
     Array.prototype.slice.call(rail.querySelectorAll('[data-book-plan]')).forEach(function (card) {
       var total = Number(card.getAttribute('data-book-steps')) || 0;
@@ -149,14 +149,14 @@
     if (!rail) return false;
     refreshGuides();
     var mine = refreshMine(rail);
-    /* 표지를 새로 꽂으면 브라우저가 스냅 위치를 다시 잡아 옆으로 밀립니다 — 첫 장으로 돌립니다 */
+    /* 카드를 새로 넣으면 브라우저가 스냅 위치를 다시 잡아 옆으로 밀립니다 — 첫 장으로 */
     if (shell.getAttribute('data-ready') !== 'true') rail.scrollLeft = 0;
     var count = shell.querySelector('[data-shelf-count]');
-    if (count) count.textContent = rail.querySelectorAll('.book:not(.book--new)').length + '권';
+    if (count) count.textContent = rail.querySelectorAll('.trip').length + '개';
     var empty = shell.querySelector('[data-shelf-empty]');
     if (empty) empty.hidden = true;
     shell.setAttribute('data-ready', 'true');
-    shell.setAttribute('data-books', String(rail.querySelectorAll('.book').length));
+    shell.setAttribute('data-books', String(rail.querySelectorAll('.trip').length));
     shell.setAttribute('data-mine', String(mine));
     return true;
   }

@@ -796,24 +796,22 @@ def app_shell(title: str, info_body: str = "", root: str = "") -> str:
     return f"""<div class="app" data-app-shell>
   <header class="app__top">
     <div class="app__topline">
-      <a class="app__back" href="{root}index.html" aria-label="내 여행북 책장으로">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.4 5.6 8 12l6.4 6.4"/></svg>
+      <a class="app__back" href="{root}index.html" aria-label="내 여행으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.4 5.6 8 12l6.4 6.4"/></svg>
       </a>
       <p class="app__trip" data-app-title>{esc(title)}</p>
       <button class="app__info" type="button" data-app-info aria-haspopup="dialog" aria-label="여행 정보 열기">{app_icon('info')}<span>정보</span></button>
     </div>
     <div class="app__chapters" data-app-chapters role="tablist" aria-label="일차 선택"></div>
+    <div class="app__progress" aria-hidden="true"><i data-app-progress></i></div>
   </header>
 
   <div class="app__stage" data-app-stage>
-    <div class="app__book">
-      <div class="app__binding" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="app__viewport">
-        <div class="app__track" data-app-track></div>
-      </div>
+    <div class="app__viewport">
+      <div class="app__track" data-app-track></div>
     </div>
   </div>
-  <p class="app__loading" data-app-loading>여행북을 펴는 중…</p>
+  <p class="app__loading" data-app-loading>일정을 불러오는 중…</p>
 
   <div class="app__turn" role="group" aria-label="페이지 넘기기">
     <button class="app__turnbtn" type="button" data-app-prev disabled aria-label="이전 페이지">{app_icon('prev')}<span>이전</span></button>
@@ -850,30 +848,43 @@ def app_shell(title: str, info_body: str = "", root: str = "") -> str:
 SHELF_TONE = ("forest", "sea", "clay")
 
 
+TRIP_COVER = (
+    '<span class="trip__cover" aria-hidden="true">'
+    '<svg viewBox="0 0 300 148" fill="none" aria-hidden="true" focusable="false">'
+    '<path d="M16 112C56 112 60 44 104 44s44 66 88 66 46-58 88-58" stroke="#191F28" stroke-opacity=".16"'
+    ' stroke-width="2" stroke-linecap="round"/>'
+    '<circle cx="16" cy="112" r="11" fill="#fff" stroke="#191F28" stroke-opacity=".2"/>'
+    '<circle cx="104" cy="44" r="11" fill="#fff" stroke="#191F28" stroke-opacity=".2"/>'
+    '<circle cx="192" cy="110" r="11" fill="#fff" stroke="#191F28" stroke-opacity=".2"/>'
+    '<circle cx="280" cy="52" r="11" fill="#fff" stroke="#191F28" stroke-opacity=".2"/>'
+    '<g font-size="9.5" font-weight="700" fill="#191F28" fill-opacity=".55" text-anchor="middle" font-family="var(--sans)">'
+    '<text x="16" y="115.4">1</text><text x="104" y="47.4">2</text>'
+    '<text x="192" y="113.4">3</text><text x="280" y="55.4">4</text></g>'
+    '</svg></span>'
+)
+
+
 def shelf_books(guides: list) -> str:
-    """홈(<768px) ‘내 여행북 책장’ — 표지 카드. 진행 수치는 js/shelf.js 가 채웁니다."""
+    """홈(<768px) ‘내 여행’ — 가로로 넘기는 여행 카드. 진행 수치는 js/shelf.js 가 채웁니다."""
     out = []
     for i, g in enumerate(guides):
         steps = sum(len(day.get("steps", [])) for day in g.get("days", []))
         days = len(g.get("days", []))
         tone = SHELF_TONE[i % len(SHELF_TONE)]
         label = g.get("shortTitle") or g["title"]
-        parts = label.split(" ", 1)
-        name = "<span>" + esc(parts[0]) + "</span>" + ("<span>" + esc(parts[1]) + "</span>" if len(parts) > 1 else "")
-        out.append(f"""<a class="book" href="guides/{esc(g['slug'])}.html" data-book-slug="{esc(g['slug'])}"
+        area = " · ".join(x for x in (g.get("regionLabel", ""), g.get("area", "")) if x)
+        out.append(f"""<a class="trip" href="guides/{esc(g['slug'])}.html" data-book-slug="{esc(g['slug'])}"
         data-book-steps="{steps}" data-book-days="{days}" data-book-tone="{tone}">
-        <span class="book__cover">
-          <span class="book__frame" aria-hidden="true"></span>
-          <span class="book__brand">TRIPFLOW · VOL.{i + 1:02d}</span>
-          <span class="book__name">{name}</span>
-          <span class="book__label">
-            <span class="book__area">{esc(g.get('regionLabel', ''))} · {esc(g.get('area', ''))}</span>
-            <span class="book__chapters">1일차 ~ {days}일차 · {steps}개 정류장</span>
-            <span class="book__prog"><i data-book-bar></i></span>
-            <span class="book__progtext"><b data-book-done>0</b> / {steps} 완료</span>
+        {TRIP_COVER}
+        <span class="trip__body">
+          <span class="trip__area">{esc(area)}</span>
+          <span class="trip__title">{esc(label)}</span>
+          <span class="trip__stops">1일차 ~ {days}일차 · {steps}개 스팟</span>
+          <span class="trip__prog"><i data-book-bar></i></span>
+          <span class="trip__foot">
+            <span class="trip__progtext"><b data-book-done>0</b> / {steps} 완료</span>
+            <span class="trip__cta" data-book-cta>시작하기 →</span>
           </span>
-          <span class="book__thread" aria-hidden="true"></span>
-          <span class="book__pages" aria-hidden="true"></span>
         </span>
       </a>""")
     return "\n      ".join(out)
@@ -900,30 +911,29 @@ def shelf_shell(guides: list) -> str:
     return f"""<div class="shelf" data-shelf-shell>
   <header class="shelf__head">
     <div class="shelf__headline">
-      <p class="shelf__kicker">MY TRAVEL BOOKS</p>
-      <a class="shelf__web" href="?view=web#top">웹 판</a>
+      <p class="shelf__kicker">TRIPFLOW</p>
+      <a class="shelf__web" href="?view=web#top">웹 판으로 보기</a>
     </div>
-    <h1 class="shelf__title">내 여행북 책장</h1>
-    <p class="shelf__hint">표지를 고르면 일정이 책처럼 펼쳐집니다</p>
+    <h1 class="shelf__title">내 여행</h1>
+    <p class="shelf__hint">가이드를 골라 일정을 펼쳐 보세요</p>
   </header>
 
   <div class="shelf__body">
     <div class="shelf__labelrow">
-      <p class="shelf__label">내 책장 <span data-shelf-count>{len(guides)}권</span></p>
+      <p class="shelf__label">내 일정 <span data-shelf-count>{len(guides)}개</span></p>
       <p class="shelf__label"><span>옆으로 넘겨 보세요</span></p>
     </div>
-    <div class="shelf__rail" data-shelf-rail aria-label="여행북 책장">
+    <div class="shelf__rail" data-shelf-rail aria-label="내 여행 일정">
       {shelf_books(guides)}
     </div>
-    <div class="shelf__plank" aria-hidden="true"></div>
-    <p class="shelf__tip"><b>여행 중</b> 표지를 눌러 펼치고, 장 아래 <b>✓ 도착·완료</b>로 한 장씩 넘기면 진행이 이 책에 남습니다.</p>
+    <p class="shelf__tip"><b>여행 중</b> 일정을 열고 <b>✓ 도착·완료</b>로 한 곳씩 넘기면 진행이 이 기기에 남습니다.</p>
     <p class="shelf__empty" data-shelf-empty hidden></p>
   </div>
 
   <div class="shelf__foot">
     <a class="shelf__new" href="planner.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      새 여행북 만들기
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      새 여행 일정 만들기
     </a>
     <p class="shelf__foot-hint">진행 상황은 이 기기에 저장됩니다</p>
   </div>
@@ -981,7 +991,7 @@ TOOLS_SHEET = """
           <span class="toolrow__go" aria-hidden="true">›</span>
         </button>
         <button class="toolrow" type="button" data-app-book>
-          <span class="toolrow__text"><b>여행북 미리보기</b><small>기록·사진을 책처럼 엮어 인쇄·PDF로</small></span>
+          <span class="toolrow__text"><b>인쇄용 일정표</b><small>기록·사진을 한 장씩 엮어 인쇄·PDF로</small></span>
           <span class="toolrow__go" aria-hidden="true">›</span>
         </button>
       </div>

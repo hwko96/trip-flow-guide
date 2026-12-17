@@ -41,6 +41,7 @@
   var refs = {
     title: qs('[data-app-title]', shell),
     chapters: qs('[data-app-chapters]', shell),
+    progress: qs('[data-app-progress]', shell),
     stage: qs('[data-app-stage]', shell),
     track: qs('[data-app-track]', shell),
     loading: qs('[data-app-loading]', shell),
@@ -173,20 +174,16 @@
       r.page.className = 'app__page';
       r.page.setAttribute('data-app-page', String(i));
       r.page.setAttribute('data-day', String(r.dayIndex));
-      r.page.setAttribute('aria-roledescription', '여행북 장');
+      r.page.setAttribute('aria-roledescription', '여행 일정 카드');
       var head = '<header class="app__pagehead">'
-        + '<p class="app__chapterline">'
-        + '<span class="app__chapno" data-app-chapter>CHAPTER ' + pad(r.dayIndex) + '</span>'
-        + '<span class="app__dayno">DAY ' + r.dayIndex + '</span>'
-        + '</p>'
-        + '<p class="app__pageno" data-app-count>p.' + pad(i + 1) + ' / ' + rows.length + '</p>'
+        + '<span class="app__daycap" data-app-chapter>' + esc(r.label) + '</span>'
+        + '<span class="app__pageno" data-app-count>p.' + pad(i + 1) + ' / ' + rows.length + '</span>'
+        + '<span class="app__donebadge" aria-hidden="true">✓ 방문 완료</span>'
         + '</header>'
         + (firstOfDay && (r.day.title || r.day.label)
           ? '<p class="app__daytitle"><span>' + esc(r.label) + '</span>' + esc(r.day.title || '') + '</p>'
           : '')
-        + '<div class="app__pagebody" data-app-pagebody></div>'
-        + '<span class="app__ribbon" aria-hidden="true"><i></i></span>'
-        + '<span class="app__stamp" aria-hidden="true"><b>완료</b><small>CHECKED</small></span>';
+        + '<div class="app__pagebody" data-app-pagebody></div>';
       r.page.innerHTML = head;
       var body = qs('[data-app-pagebody]', r.page);
       r.node.classList.add('app__card');
@@ -194,15 +191,12 @@
       var next = rows[i + 1];
       if (next) {
         r.page.insertAdjacentHTML('beforeend', '<button class="app__peek" type="button" data-app-peek="'
-          + esc(next.id) + '"><span class="app__peeklabel">다음 장</span>'
+          + esc(next.id) + '"><span class="app__peeklabel">다음</span>'
           + '<span class="app__peektext">' + esc((next.step.time ? next.step.time + ' ' : '') + next.step.title) + '</span>'
           + '<span class="app__peekico" aria-hidden="true">›</span></button>');
       } else {
-        r.page.insertAdjacentHTML('beforeend', '<p class="app__theend"><span>— 끝 —</span>마지막 장입니다</p>');
+        r.page.insertAdjacentHTML('beforeend', '<p class="app__theend"><span>— 끝 —</span>마지막 일정입니다</p>');
       }
-      var rate = (i + 1) / rows.length;
-      var ribbon = qs('.app__ribbon', r.page);
-      if (ribbon) ribbon.style.setProperty('--p', rate.toFixed(3));
       refs.track.appendChild(r.page);
       if (!dayDone[r.dayIndex]) dayDone[r.dayIndex] = { done: 0, total: 0 };
       dayDone[r.dayIndex].total++;
@@ -213,6 +207,7 @@
     state.rows = rows;
     state.index = Math.max(0, Math.min(rows.length - 1, idx));
     if (refs.loading) refs.loading.hidden = rows.length > 0;
+    shell.setAttribute('data-empty', rows.length ? 'false' : 'true');
     state.building = false;
     buildTabs(rows, dayDone);
     if (!rows.length) emptyState(plan);
@@ -253,6 +248,7 @@
     if (refs.loading.getAttribute('data-kind') === 'empty') return;
     refs.loading.setAttribute('data-kind', 'empty');
     refs.loading.hidden = false;
+    shell.setAttribute('data-empty', 'true');
     refs.loading.innerHTML = '<b>공유된 플랜이 없습니다</b>'
       + '<span>플랜 스튜디오에서 「모바일로 열기」 링크를 열면 이 화면에서 이동 모드가 시작됩니다.</span>'
       + '<a href="planner.html">플랜 스튜디오로 가기</a>';
@@ -320,7 +316,7 @@
       r.page.classList.toggle('is-current', i === state.index);
       r.page.setAttribute('data-done', isDone ? 'true' : 'false');
       r.page.setAttribute('data-reading', i < state.index ? 'read' : (i === state.index ? 'now' : 'next'));
-      r.page.setAttribute('aria-label', 'CHAPTER ' + pad(r.dayIndex) + ' · ' + r.label + ' · p.'
+      r.page.setAttribute('aria-label', r.label + ' · p.'
         + pad(i + 1) + ' / ' + total + ' · ' + r.step.title + (isDone ? ' · 완료' : ''));
       /* 사용자가 방금 완료한 장에는 도장이 쿵 찍히는 애니메이션 */
       if (isDone && !wasDone && state.stamped) stamp(r.page);
@@ -351,6 +347,13 @@
       if (c && span) span.textContent = c.done + '/' + c.total;
       btn.setAttribute('data-complete', c && c.done >= c.total && c.total > 0 ? 'true' : 'false');
     });
+
+    /* 위 진행 막대 — 오늘 몇 곳을 지났는지 */
+    var bar = refs.progress;
+    if (bar) {
+      var doneAll = state.rows.filter(function (r) { return r.step.done; }).length;
+      bar.style.width = (total ? Math.round(doneAll / total * 100) : 0) + '%';
+    }
 
     if (refs.mapTitle) refs.mapTitle.textContent = row.label + ' 동선';
     if (state.mapOpen) syncMap();

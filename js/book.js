@@ -1,5 +1,5 @@
 /*!
- * book.js — 여행북 미리보기 · 인쇄용 보기
+ * book.js — 인쇄용 일정표 미리보기
  *  · 현장 기록(체크인·메모)과 사진·영상을 한 권의 책처럼 엮어 화면에 보여 주고,
  *    그대로 인쇄하거나 PDF로 저장할 수 있게 합니다.
  *  · 페이지 나눔: 표지 → CHAPTER(일차)마다 한 장 → 맺음말
@@ -102,7 +102,7 @@
 
     return '<div class="bookview__bar">'
       + '<button class="bookview__close" type="button" data-book-close>닫기</button>'
-      + '<p class="bookview__title">여행북 미리보기</p>'
+      + '<p class="bookview__title">인쇄용 일정표</p>'
       + '<button class="bookview__print" type="button" data-book-print>인쇄 · PDF</button>'
       + '</div>'
       + '<div class="bookview__body">' + cover + chapters + closing + '</div>';
@@ -112,7 +112,7 @@
   function open(plan) {
     var target = plan || currentPlan();
     if (!target) {
-      if (window.TripLive && window.TripLive.toast) window.TripLive.toast('여행북으로 만들 일정이 없습니다', 'warn');
+      if (window.TripLive && window.TripLive.toast) window.TripLive.toast('인쇄할 일정이 없습니다', 'warn');
       return null;
     }
     close();
@@ -121,7 +121,7 @@
     el.className = 'bookview';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', '여행북 미리보기');
+    el.setAttribute('aria-label', '인쇄용 일정표');
     el.innerHTML = markup(target);
     document.body.appendChild(el);
     document.documentElement.setAttribute('data-book', 'on');

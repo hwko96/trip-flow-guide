@@ -372,30 +372,34 @@ def main() -> int:
                 mpage.wait_for_timeout(1300)
                 shelf0 = mpage.evaluate("""() => {
                   const sh = document.querySelector('[data-shelf-shell]');
-                  const books = Array.from(document.querySelectorAll('.book'));
+                  const cards = Array.from(document.querySelectorAll('.trip'));
                   return { on: document.documentElement.getAttribute('data-app'),
                     shelf: sh ? getComputedStyle(sh).display : 'none',
                     h: sh ? Math.round(sh.getBoundingClientRect().height) : 0,
                     main: getComputedStyle(document.querySelector('main')).display,
-                    books: books.length, guides: document.querySelectorAll('[data-book-slug]').length,
-                    newBook: document.querySelectorAll('.book--new').length,
-                    progs: Array.from(document.querySelectorAll('.book[data-book-slug] .book__progtext')).map(e => e.textContent.trim()),
-                    chapters: Array.from(document.querySelectorAll('.book[data-book-slug] .book__chapters')).map(e => e.textContent.trim()),
+                    books: cards.length, guides: document.querySelectorAll('[data-book-slug]').length,
+                    progs: Array.from(document.querySelectorAll('.trip[data-book-slug] .trip__progtext')).map(e => e.textContent.trim()),
+                    stops: Array.from(document.querySelectorAll('.trip[data-book-slug] .trip__stops')).map(e => e.textContent.trim()),
+                    ctas: Array.from(document.querySelectorAll('.trip[data-book-slug] [data-book-cta]')).map(e => e.textContent.trim()),
                     railScroll: !!document.querySelector('.shelf__rail') && getComputedStyle(document.querySelector('.shelf__rail')).overflowX,
+                    railY: !!document.querySelector('.shelf__rail') && getComputedStyle(document.querySelector('.shelf__rail')).overflowY,
+                    bg: getComputedStyle(sh || document.body).backgroundColor,
                     docH: document.documentElement.scrollHeight, docW: document.documentElement.scrollWidth,
                     vh: window.innerHeight, winW: window.innerWidth }; }
                 """)
-                check("모바일 홈(index.html)이 책장으로 열림 — 매거진 스크롤 아님",
+                check("모바일 홈(index.html)이 '내 여행' 한 화면으로 열림 — 매거진 스크롤 아님",
                       shelf0["on"] == "on" and shelf0["shelf"] == "flex" and shelf0["main"] == "none"
                       and shelf0["h"] == shelf0["vh"],
                       {k: shelf0[k] for k in ("on", "shelf", "h", "main")})
-                check("책장 — 가이드 표지 3권 + 새 여행북 + 진행 수치(0/23 · 1일차~3일차)",
-                      shelf0["guides"] == 3 and shelf0["newBook"] == 1
+                check("홈은 흰 바탕(#FFFFFF)", shelf0["bg"] == "rgb(255, 255, 255)", shelf0["bg"])
+                check("여행 카드 3장 + 진행 수치(0 / 23 완료) + 일정 범위(1일차 ~ 3일차)",
+                      shelf0["guides"] == 3
                       and len(shelf0["progs"]) == 3 and all("/" in p and "완료" in p for p in shelf0["progs"])
-                      and any("3일차" in c for c in shelf0["chapters"]),
-                      {"books": shelf0["books"], "progs": shelf0["progs"], "chapters": shelf0["chapters"][:3]})
-                check("책장 가로 스와이프(스냅) · 세로 스크롤 없음",
-                      shelf0["railScroll"] in ("auto", "scroll")
+                      and any("3일차" in c and "스팟" in c for c in shelf0["stops"])
+                      and all("시작하기" in c for c in shelf0["ctas"]),
+                      {"cards": shelf0["books"], "progs": shelf0["progs"], "stops": shelf0["stops"], "ctas": shelf0["ctas"]})
+                check("카드 가로 스와이프(스냅) · 세로 스크롤 없음",
+                      shelf0["railScroll"] in ("auto", "scroll") and shelf0["railY"] in ("hidden", "clip")
                       and shelf0["docH"] <= shelf0["vh"] + 1 and shelf0["docW"] <= shelf0["winW"] + 1,
                       {"overflowX": shelf0["railScroll"], "docH": shelf0["docH"], "vh": shelf0["vh"]})
                 mpage.screenshot(path=str(SHOTS / "home-bookshelf-mobile.png"), full_page=False)
@@ -422,21 +426,21 @@ def main() -> int:
                 }""", demo_plan)
                 mpage.reload(wait_until="load")
                 mpage.wait_for_timeout(1300)
-                mine = mpage.evaluate("""() => ({ n: document.querySelectorAll('.book--mine').length,
-                  first: (document.querySelector('.book .book__name') || {}).textContent.trim() || '',
-                  firstLabel: (document.querySelector('.book .book__area') || {}).textContent || '',
-                  firstProg: (document.querySelector('.book .book__progtext') || {}).textContent.trim() || '',
-                  firstW: Math.round((document.querySelector('.book--mine') || {getBoundingClientRect: () => ({width: 0})}).getBoundingClientRect().width),
-                  href: (document.querySelector('.book--mine') || {}).getAttribute ? document.querySelector('.book--mine').getAttribute('href') : '' })""")
-                check("저장한 플랜이 '내 책'으로 책장 맨 앞에 꽂힘(진행 1/3)",
+                mine = mpage.evaluate("""() => ({ n: document.querySelectorAll('.trip--mine').length,
+                  first: (document.querySelector('.trip .trip__title') || {}).textContent.trim() || '',
+                  firstLabel: (document.querySelector('.trip .trip__area') || {}).textContent || '',
+                  firstProg: (document.querySelector('.trip .trip__progtext') || {}).textContent.trim() || '',
+                  firstW: Math.round((document.querySelector('.trip--mine') || {getBoundingClientRect: () => ({width: 0})}).getBoundingClientRect().width),
+                  href: (document.querySelector('.trip--mine') || {}).getAttribute ? document.querySelector('.trip--mine').getAttribute('href') : '' })""")
+                check("저장한 일정이 '내 일정'으로 맨 앞에(진행 1 / 3 완료)",
                       mine["n"] == 1 and "제주 서쪽" in mine["first"] and "1 / 3 완료" in mine["firstProg"]
                       and "plan=my-jeju-loop" in mine["href"], mine)
-                mpage.click(".book--mine")
+                mpage.click(".trip--mine")
                 mpage.wait_for_timeout(2200)
                 mine_open = mpage.evaluate("""() => ({ pages: document.querySelectorAll('.app__page').length,
                   title: (document.querySelector('[data-app-title]') || {}).textContent || '',
                   docH: document.documentElement.scrollHeight, vh: window.innerHeight })""")
-                check("책장의 내 책 → 이동 모드(live.html?plan=) 여행북이 펼쳐짐",
+                check("카드의 내 일정 → 이동 모드(live.html?plan=) 일정이 열림",
                       mine_open["pages"] == 3 and "제주 서쪽" in mine_open["title"]
                       and mine_open["docH"] <= mine_open["vh"] + 1,
                       {"pages": mine_open["pages"], "title": mine_open["title"], "url": mpage.url[-40:]})
@@ -451,7 +455,7 @@ def main() -> int:
                 from_shelf = mpage.evaluate("""() => ({ pages: document.querySelectorAll('.app__page').length,
                   shown: document.querySelectorAll('.app__page.is-current').length,
                   title: (document.querySelector('[data-app-title]') || {}).textContent || '' })""")
-                check("책장 표지를 누르면 그 가이드의 여행북이 바로 펼쳐짐",
+                check("홈 카드를 누르면 그 가이드의 일정이 바로 열림",
                       from_shelf["pages"] >= 20 and from_shelf["shown"] == 1
                       and "제주" in from_shelf["title"], from_shelf)
 
@@ -480,20 +484,28 @@ def main() -> int:
                         title: (q('[data-app-title]') || {}).textContent || '',
                         chapter: (q('.app__page.is-current [data-app-chapter]') || {}).textContent || '',
                         count: (q('.app__page.is-current [data-app-count]') || {}).textContent || '',
-                        dayNo: (q('.app__page.is-current .app__dayno') || {}).textContent || '',
                         back: (q('.app__back') || {getAttribute: () => ''}).getAttribute('href') || '',
                         dayTab: (q('.app__tab[aria-selected="true"]') || {}).textContent || '',
                         tabN: document.querySelectorAll('.app__tab').length,
-                        ribbonH: q('.app__page.is-current .app__ribbon') ? Math.round(q('.app__page.is-current .app__ribbon').getBoundingClientRect().height) : 0,
-                        bindingW: Math.round((box('.app__binding') || {width: 0}).width),
-                        stack: (() => { const vp = box('.app__viewport'); const pg = box('.app__page.is-current');
-                          return vp && pg ? Math.round(vp.right - pg.right) : 0; })(),
-                        stamp: (() => { const st = q('.app__page.is-current .app__stamp');
-                          return st ? getComputedStyle(st).opacity : null; })(),
-                        ribbonCol: (() => { const rb = q('.app__page.is-current .app__ribbon');
-                          return rb ? getComputedStyle(rb).backgroundImage : ''; })(),
+                        tabRadius: (() => { const t = q('.app__tab[aria-selected="true"]');
+                          return t ? parseFloat(getComputedStyle(t).borderRadius) : 0; })(),
+                        badge: (() => { const b = q('.app__page.is-current .app__donebadge');
+                          return b ? getComputedStyle(b).display : null; })(),
+                        badgeText: (() => { const b = q('.app__page.is-current .app__donebadge');
+                          return b ? b.textContent.trim() : ''; })(),
+                        badgeBg: (() => { const b = q('.app__page.is-current .app__donebadge');
+                          return b ? getComputedStyle(b).backgroundColor : ''; })(),
+                        prog: (q('.app__donetext [data-live-progress]') || {}).textContent || '',
+                        barW: (() => { const b = q('[data-app-progress]');
+                          return b ? Math.round(b.getBoundingClientRect().width) : -1; })(),
+                        stageBg: (() => { const s = q('.app__stage'); return s ? getComputedStyle(s).backgroundColor : ''; })(),
+                        cardBg: cur ? getComputedStyle(cur).backgroundColor : '',
+                        cardRadius: cur ? parseFloat(getComputedStyle(cur).borderRadius) : 0,
+                        bleed: (() => { const vp = box('.app__viewport'); const pg = box('.app__page.is-current');
+                          return vp && pg ? Math.round(vp.right - pg.right) : -1; })(),
                         idx: window.TripApp ? window.TripApp.index() : -1,
                         doneH: Math.round((box('[data-app-done]') || {height: 0}).height),
+                        doneBg: (() => { const b = q('[data-app-done]'); return b ? getComputedStyle(b).backgroundColor : ''; })(),
                         turnH: Math.round((box('.app__turn') || {height: 0}).height),
                         dockH: Math.round((box('.app__dock') || {height: 0}).height),
                         dockMin: Math.min.apply(null, Array.from(document.querySelectorAll('.app__dockbtn'))
@@ -527,23 +539,28 @@ def main() -> int:
                 check("한 장 = 한 정류장 (페이지 수 = 단계 수 · 동시에 한 장만)",
                       shell["pages"] == shell["steps"] and shell["steps"] >= 20 and shell["shown"] == 1,
                       {"pages": shell["pages"], "steps": shell["steps"], "shown": shell["shown"]})
-                check("책 장 머리(CHAPTER 01 · DAY 1 / p.01 / 23) + 일차 색인 탭 3장 + 책갈피 리본",
-                      "제주" in shell["title"] and "CHAPTER 01" in shell["chapter"]
+                check("카드 머리(1일차 · p.01 / 23) + 일차 알약 탭 3장",
+                      "제주" in shell["title"] and "1일차" in shell["chapter"]
                       and shell["count"].strip() == f"p.01 / {shell['pages']}"
                       and shell["tabN"] == 3 and "1일차" in shell["dayTab"]
-                      and shell["ribbonH"] >= 20 and shell["stack"] >= 4,
+                      and shell["tabRadius"] >= 100 and shell["bleed"] <= 1,
                       {"title": shell["title"], "chapter": shell["chapter"], "count": shell["count"],
-                       "tabs": shell["tabN"], "ribbonH": shell["ribbonH"], "stack": shell["stack"]})
-                check("책등(제본)이 왼쪽에 붙어 있음", 10 <= shell["bindingW"] <= 18, shell["bindingW"])
-                check("책에서 책장으로 돌아가는 길(‹ 책장)", shell["back"] in ("../index.html", "index.html"), shell["back"]),
-                check("엄지 존 — 큰 완료 버튼(56px 이상) + 넘김 줄 + 독 4개(44px 이상)",
-                      shell["doneH"] >= 56 and shell["dockN"] == 4 and shell["dockMin"] >= 44,
+                       "tabs": shell["tabN"], "tabRadius": shell["tabRadius"], "bleed": shell["bleed"]})
+                check("흰 카드 덱 — 연한 회색 무대 위 흰 카드(20px 모서리)",
+                      shell["stageBg"] == "rgb(247, 248, 250)" and shell["cardBg"] == "rgb(255, 255, 255)"
+                      and shell["cardRadius"] >= 18,
+                      {"stage": shell["stageBg"], "card": shell["cardBg"], "radius": shell["cardRadius"]})
+                check("일정에서 홈으로 돌아가는 길(‹ 내 여행)", shell["back"] in ("../index.html", "index.html"), shell["back"])
+                check("엄지 존 — 큰 완료 버튼(50px 이상) + 넘김 줄 + 독 4개(44px 이상)",
+                      shell["doneH"] >= 50 and shell["dockN"] == 4 and shell["dockMin"] >= 44,
                       {"doneH": shell["doneH"], "dockN": shell["dockN"], "dockMin": shell["dockMin"]})
+                check("완료 버튼은 상용 앱의 파란 기본 버튼(#2563EB)",
+                      shell["doneBg"] == "rgb(37, 99, 235)", shell["doneBg"])
                 check("하단 고정 영역은 화면의 20% 이내",
                       (shell["turnH"] + shell["dockH"]) / shell["vh"] <= 0.20,
                       {"turn": shell["turnH"], "dock": shell["dockH"], "vh": shell["vh"]})
-                check("책 페이지 가독성(제목 20px 이상 · 본문 15px 이상)",
-                      shell["titlePx"] >= 20 and shell["bodyPx"] >= 15
+                check("카드 가독성(제목 22px 이상 · 본문 15.5px 이상)",
+                      shell["titlePx"] >= 22 and shell["bodyPx"] >= 15.5
                       and shell["cardTime"] and shell["peek"],
                       {"titlePx": shell["titlePx"], "bodyPx": shell["bodyPx"], "time": shell["cardTime"]})
                 mpage.screenshot(path=str(SHOTS / "app-page-mobile.png"), full_page=False)
@@ -558,7 +575,7 @@ def main() -> int:
                 page2 = shell_state()
                 check("다음 › → 2장으로 넘김",
                       page2["idx"] == 1 and page2["cardTitle"] != first_title
-                      and page2["shown"] == 1 and page2["dayNo"] == "DAY 1",
+                      and page2["shown"] == 1 and "1일차" in page2["chapter"],
                       {"count": page2["count"], "title": page2["cardTitle"]})
                 mpage.click("[data-app-prev]")
                 mpage.wait_for_timeout(500)
@@ -603,32 +620,32 @@ def main() -> int:
                 undone2 = shell_state()
                 check("한 번 더 누르면 완료 취소", undone2["prog"].startswith("0/"), undone2["prog"])
 
-                # ---------- 잉크 도장 · 책갈피 리본 색 ----------
+                # ---------- 완료 배지 · 진행 막대 ----------
                 mpage.click("[data-app-done]")
                 mpage.wait_for_timeout(900)
                 stamped = mpage.evaluate("""() => { const p = document.querySelector('.app__page[data-app-page="0"]');
-                  const st = p.querySelector('.app__stamp'); const rb = p.querySelector('.app__ribbon');
-                  return { done: p.getAttribute('data-done'), opacity: getComputedStyle(st).opacity,
-                    text: st.textContent.replace(/\\s+/g, ' ').trim(),
-                    ribbon: getComputedStyle(rb).backgroundImage,
-                    ribbon2: getComputedStyle(document.querySelector('.app__page[data-app-page="1"] .app__ribbon')).backgroundImage }; }""")
-                check("도착·완료 → 장 위에 잉크 도장(완료 / CHECKED) + 리본 색이 바뀜",
-                      stamped["done"] == "true" and stamped["opacity"] == "1"
-                      and "완료" in stamped["text"] and "CHECKED" in stamped["text"]
-                      and "124, 42, 30" in stamped["ribbon"] and "124, 42, 30" not in stamped["ribbon2"],
+                  const b = p.querySelector('.app__donebadge');
+                  return { done: p.getAttribute('data-done'), display: getComputedStyle(b).display,
+                    text: b.textContent.replace(/\\s+/g, ' ').trim(),
+                    bg: getComputedStyle(b).backgroundColor,
+                    bar: Math.round(document.querySelector('[data-app-progress]').getBoundingClientRect().width) }; }""")
+                check("도착·완료 → 카드에 초록 '✓ 방문 완료' 배지 + 진행 막대 증가",
+                      stamped["done"] == "true" and stamped["display"] in ("inline-flex", "flex")
+                      and "방문 완료" in stamped["text"]
+                      and stamped["bg"] == "rgb(236, 253, 245)" and stamped["bar"] > 0,
                       stamped)
                 mpage.click("[data-app-prev]")
                 mpage.wait_for_timeout(700)
                 mpage.evaluate("() => document.querySelectorAll('.livetoast').forEach(e => e.remove())")
-                mpage.screenshot(path=str(SHOTS / "book-stamped-mobile.png"), full_page=False)
-                report["shots"].append(str(SHOTS / "book-stamped-mobile.png"))
+                mpage.screenshot(path=str(SHOTS / "app-card-done-mobile.png"), full_page=False)
+                report["shots"].append(str(SHOTS / "app-card-done-mobile.png"))
 
                 # ---------- 일차 색인 탭 → 챕터 넘김 ----------
                 mpage.click('[data-app-day="2"]')
                 mpage.wait_for_timeout(800)
                 tab2 = shell_state()
-                check("2일차 색인 탭 → CHAPTER 02 첫 장으로 넘김",
-                      tab2["idx"] == 9 and "CHAPTER 02" in tab2["chapter"]
+                check("2일차 알약 탭 → 2일차 첫 카드로 넘김",
+                      tab2["idx"] == 9 and "2일차" in tab2["chapter"]
                       and tab2["count"].strip().startswith("p.10") and "2일차" in tab2["dayTab"],
                       {"idx": tab2["idx"], "chapter": tab2["chapter"], "count": tab2["count"]})
                 mpage.screenshot(path=str(SHOTS / "book-daytab-mobile.png"), full_page=False)
@@ -752,7 +769,7 @@ def main() -> int:
                 book = mpage.evaluate("""() => ({ open: !!document.querySelector('.bookview'),
                   pages: document.querySelectorAll('.bookpage').length,
                   print: !!document.querySelector('[data-book-print]') })""")
-                check("여행북 미리보기(표지·CHAPTER·인쇄)", book["open"] and book["pages"] >= 4 and book["print"], book)
+                check("인쇄용 일정표 미리보기(표지·CHAPTER·인쇄)", book["open"] and book["pages"] >= 4 and book["print"], book)
                 mpage.screenshot(path=str(SHOTS / "app-book-mobile.png"), full_page=False)
                 report["shots"].append(str(SHOTS / "app-book-mobile.png"))
                 mpage.click("[data-book-close]")
@@ -1347,10 +1364,10 @@ def main() -> int:
                     """() => ({ shelf: getComputedStyle(document.querySelector('[data-shelf-shell]')).display,
                       main: getComputedStyle(document.querySelector('main')).display,
                       tabbar: getComputedStyle(document.querySelector('.tabbar')).display,
-                      books: document.querySelectorAll('.book').length,
+                      books: document.querySelectorAll('.trip').length,
                       app: document.documentElement.getAttribute('data-app') })"""
                 )
-                check("모바일 홈은 책장 한 화면(탭바·매거진 숨김)",
+                check("모바일 홈은 내 여행 한 화면(탭바·매거진 숨김)",
                       home_m["shelf"] == "flex" and home_m["main"] == "none"
                       and home_m["tabbar"] == "none" and home_m["books"] >= 3, home_m)
                 mpage.screenshot(path=str(SHOTS / "home-mobile.png"), full_page=False)

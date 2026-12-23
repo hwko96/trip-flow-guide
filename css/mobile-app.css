@@ -1252,3 +1252,971 @@
   html[data-app="on"] .trip__prog i,
   html[data-app="on"] .app__page.is-just-stamped .app__donebadge { transition: none; animation: none; }
 }
+
+/* =========================================================================
+   27. 모바일 — 커뮤니티 · 여행기 · 플래너 · 안내 페이지 (흰 바탕 앱 톤 통일)
+   -------------------------------------------------------------------------
+   앱 셸(html[data-app="on"])이 켜지지 않는 나머지 화면도 <768px 에서는
+   홈·일정 카드와 같은 흰 바탕(#FFFFFF) · 연회색 면(#F7F8FA) · 파랑(#2563EB)
+   · 완료 초록(#10B981) 톤을 씁니다.
+   본문(body)에서 공통 토큰을 갈아 끼우면 style.css · map.css · live-tools.css 의
+   컴포넌트가 그대로 따라오고, 종이 톤으로 굳어 있던 몇 곳만 아래에서 덮어씁니다.
+   대상: body.page-community · page-trip · page-planner · page-static · page-guides
+   데스크톱(>= 768px) 매거진 판면은 건드리지 않습니다.
+   ========================================================================= */
+@media (max-width: 767px) {
+  /* ---------- 27-0. 토큰 ---------- */
+  body.page-community,
+  body.page-trip,
+  body.page-planner,
+  body.page-static,
+  body.page-guides {
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --app-bg: #ffffff;
+    --ink: #191f28;
+    --ink-2: #4e5968;
+    --ink-3: #8b95a1;
+    --line: #eef1f5;
+    --line-2: #e5e8eb;
+    --fill: #f2f4f6;
+    --fill-2: #f7f8fa;
+    --accent: #2563eb;
+    --accent-2: #1d4ed8;
+    --accent-soft: #eaf2fe;
+    --warn: #b45309;
+    --radius-sm: 10px;
+    --radius: 14px;
+    --radius-lg: 18px;
+    --serif: var(--sans);
+    background: #ffffff;
+    color: var(--ink);
+  }
+
+  /* ---------- 27-1. 상단 바 · 하단 탭바 · 푸터 ---------- */
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .topbar {
+    background: rgba(255, 255, 255, .96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .wordmark__mark {
+    width: 24px;
+    height: 24px;
+    color: var(--accent);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .wordmark__ko {
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .topbar__live {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .topbar__live .live-dot {
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .14);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .topbar__menu {
+    min-height: 36px;
+    padding: 0 14px;
+    background: var(--fill);
+    border: 0;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .site-nav[data-open="true"] {
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 16px 32px -24px rgba(15, 23, 42, .35);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .site-nav[data-open="true"] a {
+    border-bottom: 1px solid var(--line);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .site-nav[data-open="true"] a[aria-current="page"] {
+    color: var(--accent);
+  }
+
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .tabbar {
+    background: #ffffff;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px -20px rgba(15, 23, 42, .35);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .tabbar a {
+    color: #8b95a1;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .tabbar a[aria-current="page"] {
+    color: var(--accent);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .tabbar a[aria-current="page"]::before {
+    width: 20px;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: var(--accent);
+  }
+
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .site-footer {
+    margin-top: 24px;
+    background: var(--fill-2);
+    border-top: 1px solid var(--line);
+    color: #8b95a1;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .site-footer a {
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .site-footer a:hover {
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .footer-brand__mark {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    color: var(--accent);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .footer-brand__name,
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .footer-brand__desc {
+    color: #8b95a1;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .footer-grid h2 {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: #8b95a1;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .footer-bottom {
+    border-top: 1px solid var(--line-2);
+    color: #8b95a1;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .footer-disclosure {
+    color: #8b95a1;
+  }
+
+  /* ---------- 27-2. 공통 버튼 · 칩 · 글자 ---------- */
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .btn {
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .btn--sm {
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-size: 12.5px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .btn--solid {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, .22);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .btn--solid:hover {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .btn--line {
+    background: #fff;
+    border-color: var(--line-2);
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .btn--line:hover {
+    border-color: var(--line-2);
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .btn:active {
+    transform: scale(.98);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .btn[disabled] {
+    opacity: .5;
+  }
+
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .kicker {
+    gap: 6px;
+    margin-bottom: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .kicker::before {
+    width: 14px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .page-head {
+    background: #ffffff;
+    border-bottom: 0;
+    padding: 16px 0 6px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .page-head h1 {
+    margin-bottom: 8px;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -.045em;
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .page-head p:not(.kicker) {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .search-field svg {
+    left: 13px;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .search-field input {
+    min-height: 46px;
+    padding: 0 14px 0 38px;
+    background: var(--fill);
+    border: 0;
+    border-radius: 14px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .search-field input::placeholder {
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .search-field input:focus {
+    background: #fff;
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .ad-slot {
+    margin-block: 14px;
+    background: var(--fill-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .ad-slot__label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    color: #b0b8c1;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .empty-state {
+    border: 0;
+    border-radius: 18px;
+    background: var(--fill-2);
+  }
+
+  /* ---------- 27-3. 커뮤니티 피드 ---------- */
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-head {
+    padding-top: 14px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-head__inner {
+    gap: 12px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-head .standfirst {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-head__acts {
+    gap: 8px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-head__acts > .btn,
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-head__acts .btn--sm {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 14px;
+    font-size: 13.5px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-banner {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--fill-2);
+    border: 0;
+    border-radius: 16px;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-banner__acts a {
+    color: var(--accent);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-banner__acts button {
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-toolbar {
+    margin-top: 10px;
+    padding: 8px 0 12px;
+    border-bottom: 0;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-sort {
+    padding: 3px;
+    background: var(--fill);
+    border: 0;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-sort button {
+    min-height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-sort button[aria-pressed="true"] {
+    background: var(--ink);
+    color: #fff;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-count {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-feed {
+    gap: 12px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card {
+    padding: 18px 16px 12px;
+    background: #ffffff;
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 24px -12px rgba(15, 23, 42, .12);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__kicker {
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    text-transform: none;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__region {
+    color: var(--accent);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .02em;
+    color: #b0b8c1;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__title {
+    margin-bottom: 8px;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.32;
+    letter-spacing: -.04em;
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__sum {
+    margin-bottom: 10px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    -webkit-line-clamp: 2;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__route {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: var(--fill-2);
+    border-left: 0;
+    border-radius: 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__route span {
+    margin-right: 6px;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__tags {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__meta {
+    gap: 2px 8px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__author {
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__acts {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-like {
+    gap: 6px;
+    min-height: 36px;
+    padding: 4px 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-like svg {
+    width: 17px;
+    height: 17px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-like[aria-pressed="true"] {
+    color: #f43f5e;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-card__open {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* ---------- 27-4. 로그인 모달 · 내 여행기 드로어 ---------- */
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-scrim {
+    background: rgba(15, 23, 42, .48);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-panel,
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-drawer {
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -18px 50px rgba(15, 23, 42, .16);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-panel__head h2 {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-close {
+    min-height: 36px;
+    padding: 0 13px;
+    background: var(--fill);
+    border: 0;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-tabs {
+    background: var(--fill);
+    border: 0;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-tabs button {
+    min-height: 38px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-field {
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-field input {
+    min-height: 46px;
+    background: var(--fill-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-field input:focus {
+    background: #fff;
+    border-color: var(--accent);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-mytrip {
+    padding: 14px;
+    background: var(--fill-2);
+    border: 0;
+    border-radius: 16px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-msg {
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-msg[data-tone="info"] {
+    background: var(--accent-soft);
+    color: var(--accent-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-panel__reason {
+    border-radius: 12px;
+  }
+
+  /* ---------- 27-5. 여행기 뷰어 (trip.html) ---------- */
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .crumb {
+    gap: 5px;
+    padding-top: 10px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .crumb a {
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .article-head {
+    padding: 8px 0 10px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .article-head h1 {
+    margin-bottom: 10px;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -.045em;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .article-head .standfirst {
+    margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 1.62;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .article-meta {
+    gap: 4px 8px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .article-head .tags {
+    margin-top: 12px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-trip-actions {
+    gap: 8px;
+    margin-top: 14px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .cm-like-btn[aria-pressed="true"] {
+    border-color: #fecdd3;
+    background: #fff1f2;
+    color: #e11d48;
+  }
+
+  /* ---------- 27-6. 경로 지도 · 라이브 바 ---------- */
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .routemap {
+    margin-bottom: 16px;
+    background: #ffffff;
+    border-color: var(--line);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 24px -14px rgba(15, 23, 42, .12);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .routemap__kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .routemap__btn {
+    min-height: 36px;
+    padding: 0 13px;
+    background: var(--fill);
+    border: 0;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .routemap__btn:hover {
+    border: 0;
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .routemap__canvas,
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .routemap .leaflet-container {
+    background: #f2f4f6;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .routemap__note {
+    background: var(--fill-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .routemap figcaption {
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.58;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .rm-pin--dot {
+    background: #8b95a1;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .rm-pin--air {
+    background: #4e5968;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .rm-pin.is-current {
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, .18), 0 1px 4px rgba(15, 23, 42, .35);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .livebar {
+    background: rgba(255, 255, 255, .97);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -12px 26px -24px rgba(15, 23, 42, .35);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .livebar__primary {
+    background: var(--accent);
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, .22);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .livebar__primary:active {
+    background: var(--accent-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .livebar__tools {
+    background: var(--fill);
+    border-radius: 16px;
+  }
+
+  /* ---------- 27-7. 일차 타임라인 카드 — 종이 톤(#fffdf8 · 금색) 걷어내기 ---------- */
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .day {
+    margin: 14px 0;
+    padding: 18px 16px 12px;
+    background: #ffffff;
+    border: 0;
+    border-radius: 22px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 24px -14px rgba(15, 23, 42, .12);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .day__head {
+    padding-top: 0;
+    border-top: 0;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .day__label {
+    gap: 0;
+    margin-bottom: 10px;
+    font-family: var(--sans);
+    font-size: 0;
+    letter-spacing: 0;
+    color: transparent;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .day__label span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--accent-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .day__label .day__page {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .day__head h2 {
+    margin-bottom: 6px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .day__summary {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .steps {
+    gap: 0;
+    margin-top: 10px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step {
+    padding: 16px 0 18px;
+    border-top: 1px solid var(--line);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step:first-child {
+    padding-top: 6px;
+    border-top: 0;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__time {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.34;
+    letter-spacing: -.035em;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__type {
+    padding: 3px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__type[data-type="출발"] {
+    background: var(--accent-soft);
+    color: var(--accent-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__type[data-type="이동"] {
+    background: #e6f7f0;
+    color: #059669;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__type[data-type="스팟"],
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__type[data-type="관광"] {
+    background: #fff2e2;
+    color: #b45309;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__type[data-type="식사"] {
+    background: #fdeef4;
+    color: #be185d;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__type[data-type="숙소"] {
+    background: var(--ink);
+    color: #fff;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__meta {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__body {
+    font-size: 14.5px;
+    line-height: 1.64;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__tips {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__done {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step__done[aria-pressed="true"] {
+    background: #10b981;
+    color: #fff;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step.is-current {
+    margin-left: 0;
+    padding-left: 12px;
+    border-left: 0;
+    border-top-color: transparent;
+    border-radius: 14px;
+    background: #f5f9ff;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .step.is-active {
+    margin-left: 0;
+    padding-left: 12px;
+    border-radius: 14px;
+    background: #eef4ff;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .leg {
+    background: var(--fill-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .leg::after {
+    background: #fff;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .daypager {
+    border-top: 1px solid var(--line);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .daypager__btn {
+    background: var(--fill);
+    border-radius: 999px;
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .daypager__btn[disabled] {
+    background: var(--fill-2);
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .daypager__pos {
+    color: var(--ink-3);
+  }
+
+  /* ---------- 27-8. 바텀 시트 · 현장 도구 시트 ---------- */
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .sheet {
+    border-radius: 24px 24px 0 0;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .sheet__grab span {
+    background: #d1d6db;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .sheet__head {
+    border-bottom: 1px solid var(--line);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .sheet__kicker {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .sheet__head h2 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .sheet__close {
+    background: var(--fill);
+    font-weight: 700;
+    color: var(--ink);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .sheet__label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .thumb-act {
+    border-radius: 14px;
+    background: var(--fill-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .thumb-act--solid {
+    background: var(--accent);
+    color: #fff;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .thumb-act--refresh {
+    background: var(--fill);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .toolcard {
+    background: var(--fill-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .toolcard__ico {
+    border-radius: 12px;
+    background: #fff;
+    color: var(--accent);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .toolchip {
+    border-radius: 12px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .toolrow {
+    background: var(--fill-2);
+    border: 0;
+    border-radius: 14px;
+  }
+
+  /* ---------- 27-9. 플랜 스튜디오 (planner.html) ---------- */
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .studio__role {
+    margin: 8px 0 12px;
+    padding: 12px 14px;
+    background: var(--fill-2);
+    border: 0;
+    border-radius: 16px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    line-height: 1.58;
+    letter-spacing: -.01em;
+    color: var(--ink-2);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .studio__role a {
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .studio__view {
+    padding: 6px 16px 24px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .studio__summary {
+    margin-bottom: 12px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .studio__stats {
+    gap: 8px;
+    background: transparent;
+    border: 0;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .studio__stats > div {
+    padding: 12px 12px 10px;
+    background: var(--fill-2);
+    border-radius: 16px;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .studio__stats dt {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    color: var(--ink-3);
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .studio__stats dd {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+  }
+  :is(body.page-community, body.page-trip, body.page-planner, body.page-static, body.page-guides) .studio__stats dd span {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  /* ---------- 27-10. 가이드 목록 (guides/index.html) — 카드 목록으로 ---------- */
+  :is(body.page-guides) .section {
+    margin-block: 0;
+    padding-block: 10px 18px;
+    background: transparent;
+    border: 0;
+  }
+  :is(body.page-guides) .mag-grid {
+    gap: 12px;
+    border-top: 0;
+  }
+  :is(body.page-guides) .guide-card {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+    background: #ffffff;
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 24px -14px rgba(15, 23, 42, .12);
+  }
+  :is(body.page-guides) .guide-card__media {
+    background: var(--fill);
+    border: 0;
+    border-radius: 12px;
+  }
+  /* 종이빛 표지 그림은 모바일 카드에서 회색 톤으로 가라앉혀 흰 바탕과 어울리게 */
+  :is(body.page-guides) .guide-card__media img {
+    filter: grayscale(1) brightness(1.08) contrast(.92);
+  }
+  :is(body.page-guides) .guide-card__kicker {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-3);
+  }
+  :is(body.page-guides) .guide-card__num {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--accent);
+  }
+  :is(body.page-guides) .guide-card__title {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.34;
+    letter-spacing: -.04em;
+  }
+  :is(body.page-guides) .guide-card__sum {
+    font-size: 13.5px;
+    line-height: 1.58;
+    color: var(--ink-2);
+  }
+  :is(body.page-guides) .guide-card__meta {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  /* ---------- 27-11. 안내 페이지 (about · privacy · contact · 404) ---------- */
+  :is(body.page-static) .page-head {
+    padding-bottom: 10px;
+  }
+  :is(body.page-static) .prose {
+    padding-bottom: 36px;
+  }
+  :is(body.page-static) .prose h2 {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 18.5px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+  }
+  :is(body.page-static) .prose p,
+  :is(body.page-static) .prose li {
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: var(--ink-2);
+  }
+  :is(body.page-static) .prose a {
+    font-weight: 600;
+    color: var(--accent);
+  }
+  :is(body.page-static) .prose th {
+    background: var(--fill-2);
+  }
+}
+
